@@ -10,16 +10,14 @@ from __future__ import annotations
 import collections
 import datetime as dt
 import json
+import os
 import re
 import sys
 
-from lib import paths
+from lib import new_products_list, paths
+from lib.weekly_products import _weeks
 
-# till (pos_config name, lower case) → the New Products page's shop code
-SHOP_CODE = {"starmall": "STR", "mombasa": "MSA", "nakuru": "NAK", "eldoret": "ELD", "kisumu": "KSM", "meru": "MER",
-             "thika": "THK", "hazina": "HAZ", "kitengela": "KIT", "website": "WEB", "website sales": "WEB",
-             "nanyuki": "NAN", "kakamega": "KAK", "hilton": "HTN", "sinza": "SNZ", "dar-es-alam": "SNZ",
-             "uganda": "UGD", "kisii": "KSII", "ktda shop": "KTD", "busia": "BSA", "rongai": "RGI", "nyeri": "NYR"}
+SHOP_CODE = new_products_list.TILL_CODE    # till (pos_config name, lower case) → the New Products page's shop code
 SKIP_TILLS = {"staff pos"}
 MIN_STOCK = 5          # colours with less stock aren't judged on slide 5
 COVER_OK = 2           # could move well: stock lasts at least this many weeks of last week's pace
@@ -69,25 +67,28 @@ def _lines(s, e):
     return pp.load_lines(s, e, runway_bags.type_fn())
 
 
-def _weeks(m1, end):
-    out, s, i = [], m1, 1
-    while s <= end:
-        e = min(s + dt.timedelta(days=(5 - s.weekday()) % 7), end)
-        out.append((f"Wk {i}", s, e))
-        s, i = e + dt.timedelta(days=1), i + 1
-    return out
-
-
 def slides(week_start: dt.date, week_end: dt.date) -> list:
     NP = _np_fields()
-    names = [str(n).upper() for n in NP.get("productNames") or []]
+    m1 = week_end.replace(day=1)
+    # The list and targets are the slide month's own (data/new_products.txt has no month, so today's list);
+    # stock, colour sales, posts and the Corporate column come from the New Products page — say when that
+    # page is old or built for another month.
+    names = new_products_list.names()
     if not names:
         return []
-    targets = {str(p["name"]).upper(): p for p in NP.get("productTargets") or []}
-    from lib import report_period
+    from lib import product_targets, report_period
+    targets = {n: {"target": t} for n, t in product_targets.load_targets(m1).items()}
+    page_note = ""
+    age = (dt.datetime.now().timestamp() - os.path.getmtime(paths.html("new_products.html"))) / 86400
+    same_month = NP.get("month") == m1.strftime("%Y-%m")
+    if not same_month:
+        page_note = f" Stock, colour sales and posts are from the New Products page built for {NP.get('month') or 'another month'}, not {m1:%B}."
+    elif age > 2:
+        page_note = f" The New Products page is {age:.0f} days old: stock, colour sales and posts are as of then."
+    if page_note:
+        print("  WARNING:" + page_note)
     P = report_period.active()           # the report period and the one it is compared with (docs › Period picker)
     WHEN, PREV, WK = P.when, P.prev, P.key == "last_week"
-    m1 = week_end.replace(day=1)
     pw_s, pw_e = P.cs, P.ce
     lines = [x for x in _lines(min(m1, pw_s), week_end) if x["bag"] in names]
     weeks = _weeks(m1, week_end)
@@ -111,8 +112,9 @@ def slides(week_start: dt.date, week_end: dt.date) -> list:
     for r in colours:
         stock[str(r["bagType"]).upper()] += (r.get("sKenya") or 0) + (r.get("sOutside") or 0)
     hist = {h["weekStart"]: h for h in NP.get("weeklyPostsHistory") or []}
-    wtarget = float(str(NP.get("weeklyTarget") or 0).replace(",", "") or 0)
-    src = "Odoo tills (combo bags included) to the report Saturday; targets, stock and posts from the New Products page."
+    wtarget = sum(t["target"] for n, t in targets.items() if n in names) / new_products_list.complete_weeks(m1)
+    src = ("Odoo tills (combo bags included) to the report Saturday; Odoo bag targets for the month; stock and posts "
+           "from the New Products page." + page_note)
     out = []
 
     # ── 1. Month to date and week by week ──
@@ -256,8 +258,9 @@ def slides(week_start: dt.date, week_end: dt.date) -> list:
     sh_m, sh_l, sh_p = units(m1, week_end, "shop"), units(week_start, week_end, "shop"), units(pw_s, pw_e, "shop")
     ss = NP.get("shopSales") or {}
     corp = lambda p: sum((r or {}).get("CORP", 0) or 0 for r in ((ss.get(p) or {}).get("rows") or {}).values())  # noqa: E731
-    sh_m["CORP"] += corp("monthly")
-    sh_l["CORP"] += corp("lastweek")
+    if same_month:                       # the page's Corporate figures are its own month's
+        sh_m["CORP"] += corp("monthly")
+        sh_l["CORP"] += corp("lastweek")
     shops = [s for s in sorted(set(sh_m) | set(sh_l) | set(sh_p), key=lambda s: -sh_m[s]) if sh_m[s] or sh_l[s] or sh_p[s]]
     s3 = {"id": "np-shops", "kicker": "New products: sales by shop, week to week and month to date", "tone": "neutral",
           "insight": [], "rec": [], "source": src + " CORP = Corporate app (the period before is not split by product, left blank).",
@@ -370,7 +373,7 @@ def slides(week_start: dt.date, week_end: dt.date) -> list:
     movers = sorted((c for c in col if c["sold"] > 0 and c["stock"] >= COVER_OK * max(c["last"], 1)), key=lambda c: -c["sold"])[:5]
     least = sorted((c for c in col if c not in movers), key=lambda c: (-(c["stock"] / max(c["sold"], 1)), -c["stock"]))[:LEAST_N]
     s5 = {"id": "np-stock", "kicker": "New products in stock: could move well vs least performers", "tone": "neutral",
-          "insight": [], "rec": [], "source": "The New Products page: colour sales this month, last week, stock (Kenya shops + Sinza and Uganda) and posts.",
+          "insight": [], "rec": [], "source": "The New Products page: colour sales this month, last week, stock (Kenya shops + Sinza and Uganda) and posts." + page_note,
           "graph": {"ok": bool(movers or least), "kind": "npstock", "movers": movers, "least": least}}
     if movers or least:
         s5["headline"] = ((f"{movers[0]['name']} leads the new colours with stock to keep selling ({_fmt(movers[0]['sold'])} sold, "

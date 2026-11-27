@@ -11,9 +11,9 @@ report so figures agree:
   • order states done / invoiced / paid (cancelled orders never counted).
   • dates bucketed in Africa/Nairobi local time (date_order is stored UTC).
 
-NOTE (basis): value is each order's own currency total (Sinza/Uganda not yet
-converted to KES); the BAGS figure is currency-agnostic and is what the weekly
-card uses. Master-list-only scoping isn't applied yet — that lands when we
+NOTE (basis): WEEKLY_BAGS_SOLD's value is each order's own currency (not
+converted to KES); the sql/*.sql files convert with the order's Odoo
+currency_rate. Master-list-only scoping isn't applied yet — that lands when we
 migrate the rest of the dashboard.
 """
 
@@ -144,22 +144,6 @@ _BAGS_WHERE = """
   AND l.full_product_name NOT ILIKE '%customization%'
   AND l.full_product_name NOT ILIKE '%strap%'
 """
-
-# One number: the week's total bags + value (used by the Weekly Sales card).
-WEEKLY_BAGS_TOTAL = f"""
-SELECT COALESCE(SUM(l.qty), 0)::numeric              AS bags,
-       COALESCE(SUM(l.price_subtotal_incl), 0)::numeric AS value,
-       COUNT(*)                                       AS lines
-FROM pos_order o
-JOIN POS_LINES(o) l ON l.order_id = o.id
-WHERE {_BAGS_WHERE}
-"""
-
-# Monthly total — the SAME bags query, just fed a whole-month date window
-# (first→last day of the month). Used by monthly_sales.py for the current
-# month's Sales / target-achievement figure. Kept as its own name so callers
-# read clearly, but the SQL is identical because _BAGS_WHERE is window-driven.
-MONTHLY_BAGS_TOTAL = WEEKLY_BAGS_TOTAL
 
 # Per-product detail for the same window (bags + value per product name).
 WEEKLY_BAGS_SOLD = f"""

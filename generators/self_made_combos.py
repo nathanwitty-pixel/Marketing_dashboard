@@ -140,11 +140,14 @@ HAVING SUM(pl.qty) <> 0
 # pos_order_line.combo_product_attribute_values (e.g. "Mini Umbra Grey", "Mega Black").
 # This lets us attribute a combo like "Mega + Man Bag or Mini Umbra or Neo Man Bag"
 # to the specific bag the customer picked, instead of the bundle as a whole.
+# A refund line's own list is "[]", so `orig_attrs` carries the refunded sale line's list (_line_attrs).
 COMBO_COMPONENTS_SQL = """
 SELECT pt.id AS tmpl_id, pl.qty::int AS qty,
-       COALESCE(pl.combo_product_attribute_values, '') AS attrs
+       COALESCE(pl.combo_product_attribute_values, '') AS attrs,
+       COALESCE(orig.combo_product_attribute_values, '') AS orig_attrs
 FROM pos_order p
 JOIN POS_LINES(p) pl ON pl.order_id = p.id
+LEFT JOIN pos_order_line orig ON orig.id = pl.refunded_orderline_id
 LEFT JOIN pos_session ps ON p.session_id = ps.id
 LEFT JOIN pos_config pc ON ps.config_id = pc.id
 LEFT JOIN product_product pp ON pl.product_id = pp.id
@@ -291,6 +294,7 @@ LEFT JOIN pos_config  pc ON pc.id = r.config_id
 LEFT JOIN res_users   ru ON ru.id = r.user_id
 LEFT JOIN res_partner rp ON rp.id = ru.partner_id
 WHERE r.create_date::date BETWEEN :start_date AND :end_date
+  AND lower(COALESCE(pc."name", '')) NOT IN ('sinza', 'dar-es-alam', 'uganda')
 ORDER BY r.create_date DESC, r.id DESC
 """
 
@@ -342,15 +346,17 @@ def _dstr(v):
         return s[:10] if s and s.lower() != "nat" else ""
 
 
-def _read_offer_analysis():
+def _read_offer_analysis(month_name=None):
     """Pull the Kenya offer-sheet combos + bag targets + Kenya stock from the
     Offer Type Analysis page, so the Running combos can be rendered as the same
     target cards (price · weekly sold · stock ★ · monthly/weekly target · verdict).
-    We aggregate stock to a {bagType: kenyaStock} map to keep the payload small."""
+    We aggregate stock to a {bagType: kenyaStock} map to keep the payload small.
+    month_name picks that month's offer lists (default: the live month)."""
     try:
         from lib import offer_data
-        oa = offer_data.build()[0]
-    except Exception:
+        oa = offer_data.build(month_name)[0]
+    except Exception as e:                                   # noqa: BLE001
+        print(f"  WARNING: offer lists unavailable ({e}) — combos split by the old include_all rule")
         return None
     stock_map = {}
     for s in oa.get("stockData", []):
@@ -383,8 +389,6 @@ def _read_offer_analysis():
         "sinzaComboHeaders":  oa.get("sinzaComboHeaders", []),
         "sinzaSingles":       oa.get("sinzaSingles", []),
         "sinzaSinglesHeaders":oa.get("sinzaSinglesHeaders", []),
-        "sinzaSpecials":      oa.get("sinzaSpecials", []),
-        "sinzaSpecialHeaders":oa.get("sinzaSpecialHeaders", []),
         "ugCombos":           oa.get("ugCombos", []),
         "ugComboHeaders":     oa.get("ugComboHeaders", []),
         "ugSingles":          oa.get("ugSingles", []),
@@ -397,17 +401,6 @@ def _read_offer_analysis():
         "sinzaComboTitle":    oa.get("sinzaComboTitle", ""),
     }
 
-
-
-# Manual Power-Deal supplements, per month — bags that DO run as a Power Deal but aren't in the
-# deals sheet for that month yet. The reporting service account is read-only, so these can't be
-# written back to the sheet from here. Added only when not already present (so once the sheet
-# gets the row, this is a no-op), and enriched with live Odoo sales like any other deal.
-# Cathy: 2,000 → 1,600 (400 off), same as its July/August rows.
-MANUAL_POWER_DEALS = {
-    "September": [{"tier": "All", "product": "Cathy", "location": "All",
-                   "orig": 2000, "now": 1600, "disc": 400}],
-}
 
 # All Kenya bag sales this month by product template — to attach real sold/revenue
 # to each deal product (matched by name prefix, like the new-products page).
@@ -875,15 +868,6 @@ def _read_deals(month_name):
             if loc and loc not in e["locations"]:
                 e["locations"].append(loc)
 
-    # Manual Power-Deal supplements for the month (sheet is read-only from here) — added only if
-    # the sheet doesn't already carry that product as a power deal this month.
-    _existing_pd = {str(p["product"]).strip().upper() for p in power}
-    for m in MANUAL_POWER_DEALS.get(month_name, []):
-        if str(m["product"]).strip().upper() not in _existing_pd:
-            power.append({"tier": m.get("tier", "All"), "product": m["product"],
-                          "location": m.get("location", "All"),
-                          "orig": _pn(m.get("orig")), "now": _pn(m.get("now")), "disc": _pn(m.get("disc"))})
-
     # A mirror shop inherits every DoW product its parent runs.
     for parent, shops in DOW_MIRROR.items():
         for e in dow.values():
@@ -964,6 +948,13 @@ def _build_sheet_slots(offer):
     return out
 
 
+def _month_slots(month_name):
+    """[(label, slots)] for that month's Kenya running combos (offers_monthly.csv, no sheet read) —
+    so a week or month is classified against its OWN month's list, not the live one."""
+    from lib import offer_data
+    return _build_sheet_slots({"combos": offer_data._offer_tables(month_name)["kenya"][1]})
+
+
 _OPT_TOO_VAGUE = {"MINI", "BIG", "SMALL", "BABY", "NEO", "SAMPLE"}
 
 
@@ -1010,27 +1001,39 @@ def _matches_sheet(name, sheet_slots):
 
 
 _BAG_PRICES = None
+_ODOO_PRICES = {}   # every Odoo bag family with a price, {FAMILY_UPPER: price}; filled by _load_bag_prices
 
 
 def _load_bag_prices():
-    """{BAG_UPPER: original full price} from bag_original_prices.json — the baseline the
-    combo monetary-implication measures the bundling discount against. Editable there."""
-    global _BAG_PRICES
+    """{BAG_UPPER: original full price} for the catalogue bags (bag_original_prices.json keys — also
+    bag_classifier's bag list) — the baseline the combo monetary-implication measures the bundling
+    discount against. Price = Odoo's product_family.original_price (the bag family, e.g. "Jumbo");
+    the JSON's price only for bags Odoo has no price for (printed)."""
+    global _BAG_PRICES, _ODOO_PRICES
     if _BAG_PRICES is not None:
         return _BAG_PRICES
-    path = paths.data("bag_original_prices.json")
     out = {}
     try:
-        for k, v in json.load(open(path, encoding="utf-8")).items():
+        for k, v in json.load(open(paths.data("bag_original_prices.json"), encoding="utf-8")).items():
             if str(k).startswith("_"):
                 continue
             try:
                 out[str(k).strip().upper()] = int(v)
             except (ValueError, TypeError):
                 pass
-    except Exception:                                        # noqa: BLE001
-        out = {}
-    _BAG_PRICES = out
+    except Exception as e:                                   # noqa: BLE001
+        print(f"  bag_original_prices.json unreadable ({e})")
+    df = db.run_query("""SELECT DISTINCT ON (UPPER(TRIM(name))) UPPER(TRIM(name)) AS name, original_price
+                         FROM product_family WHERE original_price > 0 AND name NOT ILIKE '%[REJECT]%'
+                         ORDER BY UPPER(TRIM(name)), active DESC, id DESC""")
+    odoo = {} if df is None else {str(n): int(round(p)) for n, p in zip(df["name"], df["original_price"])}
+    fell_back = sorted(k for k in out if k not in odoo)
+    if not odoo:
+        print("  Bag prices: Odoo product_family unreadable — all from bag_original_prices.json")
+    elif fell_back:
+        print(f"  Bag prices: Odoo product_family; JSON fallback for {len(fell_back)}: {', '.join(fell_back)}")
+    out.update({k: v for k, v in odoo.items() if k in out})
+    _BAG_PRICES, _ODOO_PRICES = out, odoo
     return out
 
 
@@ -1130,7 +1133,7 @@ def _bags_not_on_offer(m_start, m_end, on_offer_raw, sql=BAG_SALES_SQL, currency
 
     `on_offer_raw` = the raw product/bag names that ARE on offer for that market:
       • Kenya  — running-combo components + Deal-of-Week + Power-Deal products.
-      • Sinza / Uganda — the component bags of that region's sheet combos/singles/specials.
+      • Sinza / Uganda — the component bags of that region's sheet combos/singles.
     Each Odoo product is resolved to its bag type via the price-list catalogue
     (longest-prefix match); the catalogue bag NAMES are shared across markets, so the
     same keys resolve Sinza/Uganda products too (revenue stays in the local `currency`)."""
@@ -1192,7 +1195,7 @@ def _bags_not_on_offer(m_start, m_end, on_offer_raw, sql=BAG_SALES_SQL, currency
 
 
 def _region_on_offer_bags(payload, region_key):
-    """The component bag names across a region's sheet combos/singles/specials cards
+    """The component bag names across a region's sheet combos/singles cards
     (already catalogue names) — the 'on offer' set for that region."""
     names = set()
     reg = (payload.get("regions") or {}).get(region_key) or {}
@@ -1232,29 +1235,6 @@ WHERE p.date_order::date BETWEEN :s AND :e AND p.state IN ('done', 'invoiced', '
   AND pt."name" NOT LIKE '%+%'
 GROUP BY shop, UPPER(pt."name")
 """
-
-# Week-1 Jumbo+Jumbo "combos sold as singles": before the official combo button was in
-# use, staff rang the pair as two separate single Jumbos. Count them at the RECEIPT level
-# — a sale with 2+ single Jumbos on it = floor(units/2) combos (so a lone Jumbo, a genuine
-# one-bag customer, is NOT counted). Kenya tills, week 1 only.
-JJ_WK1_PAIRS_SQL = f"""
-WITH jj AS (
-  SELECT p.id AS oid, SUM(pl.qty)::int AS jumbos
-  FROM pos_order p JOIN POS_LINES(p) pl ON pl.order_id = p.id
-  LEFT JOIN pos_session ps ON p.session_id = ps.id
-  LEFT JOIN pos_config pc ON ps.config_id = pc.id
-  LEFT JOIN product_product pp ON pl.product_id = pp.id
-  LEFT JOIN product_template pt ON pp.product_tmpl_id = pt.id
-  WHERE {_WK_EXPR} = 1
-    AND p.date_order::date BETWEEN :start_date AND :end_date
-    AND p.state IN ('done', 'invoiced', 'paid') AND pl.qty > 0 AND NOT COALESCE(pl.sub_product_line, false)
-    AND pt."name" ILIKE '%jumbo%' AND pt."name" NOT LIKE '%+%'
-    AND lower(COALESCE(pc."name", '')) NOT IN ('sinza', 'dar-es-alam', 'uganda')
-  GROUP BY p.id
-)
-SELECT COALESCE(SUM(jumbos / 2), 0)::int AS pairs FROM jj WHERE jumbos >= 2
-"""
-
 
 _LAST_SHOP_TOK = {}   # shop -> {token: units}; set by _combo_button_usage, read by combos_by_shop()
 
@@ -1367,6 +1347,54 @@ def _combo_button_usage(m_start, m_end, offer, sheet_slots, running, week_totals
     return out
 
 
+def _combo_full_price(name, match_bag, price):
+    """(full price of one combo, [parts with no price]) — each '+' group is one bag: its first option
+    that is a known bag. A group with no known bag ("School Combo") or a bag with no price goes to the
+    missing list instead of being valued at 0."""
+    full, miss = 0, []
+    for g in re.split(r"\s*\+\s*|\s+[x×]\s+", str(name), flags=re.I):
+        g = re.sub(r"\s+combo$", "", g.strip(), flags=re.I)
+        if not g:
+            continue
+        b = next((m for m in (match_bag(a) for a in re.split(r"\s+or\s+|/", g, flags=re.I)) if m), None)
+        if b is None or not price(b):
+            miss.append(b or g)
+        else:
+            full += price(b)
+    return full, miss
+
+
+def _line_attrs(qty, own, original):
+    """A combo line's bag list (combo_product_attribute_values). A refund line's own list is "[]", so a
+    refund (qty < 0) takes the refunded sale line's list — the refund then takes its bags off too."""
+    own = str(own or "").strip()
+    if qty < 0 and own in ("", "[]"):
+        return str(original or "").strip()
+    return own
+
+
+def _attr_bag_names(raw):
+    """Bag names printed in a combo_product_attribute_values string ([{…: {"full_name_product": …}}])."""
+    import ast
+    try:
+        parsed = ast.literal_eval(raw) if raw else []
+    except (ValueError, SyntaxError):
+        return []
+    return [str(v["full_name_product"]) for d in (parsed if isinstance(parsed, list) else [parsed])
+            if isinstance(d, dict) for v in d.values() if isinstance(v, dict) and v.get("full_name_product")]
+
+
+def _cur_tier(deals):
+    """The Deal-of-the-Week tier running now — same rule as smcCurTier on the page: the latest tierCompare
+    tier in progress that has deals (Tier 2's default window stays "in progress" with no deals once the
+    regional waves run), else the first in progress, else the last with weeks elapsed, else "2"."""
+    tiers = ((deals or {}).get("tierCompare") or {}).get("tiers") or []
+    t = next((x for x in reversed(tiers) if x.get("inProgress") and x.get("products")), None) or \
+        next((x for x in tiers if x.get("inProgress")), None) or \
+        next((x for x in reversed(tiers) if (x.get("weeksElapsed") or 0) > 0), None)
+    return str(t["tier"]) if t else "2"
+
+
 def combos_by_shop(running_cards, deals):
     """Per-shop view for Shops Efficiency, keyed by shop-location label (e.g. 'Hilton'):
       - combos : each running combo rung at that shop — rung vs 'could-have' (pot), whether it
@@ -1376,7 +1404,7 @@ def combos_by_shop(running_cards, deals):
       - powerDeals / dow : how the shop's Power Deals / Deal-of-the-Week are selling (soldByLoc).
     Built from data already computed for the combos page (usage.shops + deals.soldByLoc), so it
     needs no extra queries."""
-    cur = "2"                                  # current DoW tier (matches smcCurTier on the page)
+    cur = _cur_tier(deals)
     dow   = (deals or {}).get("dealOfWeek", [])
     power = (deals or {}).get("powerDeals", [])
 
@@ -1433,23 +1461,23 @@ def combos_by_shop(running_cards, deals):
              for d in dow if shop in (d.get("locations") or [])],
             key=lambda x: -x["sold"])
         out[shop] = {"combos": combos, "best": (combos[0] if combos else None),
-                     "powerDeals": pd, "dow": dw,
+                     "powerDeals": pd, "dow": dw, "curTier": cur,   # the tier running now (_cur_tier)
                      "region": (combos[0]["region"] if combos else "")}
     return out
 
 
-# Local currency per Kenya shilling, from the user's own price lists (TSh 42,500 = KSh 1,700;
-# USh 76,500 = KSh 2,186) — the Sinza / Uganda views show KSh in brackets with these.
-FX_PER_KSH = {"TSh": 25, "USh": 35}
+def _fx_per_ksh():
+    """{"TSh": TZS per KES, "USh": UGX per KES} — Odoo's rates (lib/fx); Sinza / Uganda show KSh in brackets."""
+    from lib import fx
+    r = fx.rates()
+    return {"TSh": r["TZ"], "USh": r["UG"]}
 
 
-def _region_goal(key, summ, m_start, m_end, infer, anchor, last_wk):
+def _region_goal(summ, prev, m_start, m_end, last_wk):
     """Kenya's combosGoal for a Sinza / Uganda market, from receipts: last month's combos (running +
-    self-made) as the target to beat, this month so far, weekly pace needed, week-by-week detail."""
-    from lib import receipt_combos
+    self-made, `prev`) as the target to beat, this month so far, weekly pace needed, week-by-week detail."""
     prev_end = m_start - datetime.timedelta(days=1)
     prev_start = prev_end.replace(day=1)
-    prev = receipt_combos.market_summary(key, prev_start, prev_end, infer, month_name=m_start.strftime("%B")) or {}
 
     def weekly(sm, n_weeks=None):
         w = {}
@@ -1486,11 +1514,9 @@ def _region_goal(key, summ, m_start, m_end, infer, anchor, last_wk):
 _TILL_OF = {"sinza": "DAR-ES-ALAM", "uganda": "UGANDA"}
 
 
-def _till_targets(key, m_start, m_end, summ, currency):
+def _till_targets(key, m_start, m_end, summ, prev, currency):
     """{prev, cur}: the till's Odoo monthly target (KES + bags) vs what it sold (bags; revenue in
-    KSh via FX_PER_KSH) — last month and this month to date. None for a month with no target."""
-    from lib import receipt_combos
-    infer, _ = bag_classifier(set())
+    KSh at Odoo's rate) — last month (`prev`) and this month to date. None for a month with no target."""
     prev_end = m_start - datetime.timedelta(days=1)
     prev_start = prev_end.replace(day=1)
     # lib/product_targets.till_targets: a month with only a KES target in Odoo gets its bags estimated
@@ -1502,8 +1528,7 @@ def _till_targets(key, m_start, m_end, summ, currency):
         if t:
             tg[ms.isoformat()] = (t["amt"], t["qty"])
             est[ms.isoformat()] = t["estimated"]
-    rate = FX_PER_KSH.get(currency) or 1
-    prev = receipt_combos.market_summary(key, prev_start, prev_end, infer, month_name=m_start.strftime("%B")) or {}
+    rate = _fx_per_ksh().get(currency) or 1
     today = min(datetime.date.today(), m_end)
     out = {}
     for k, start, end, sm in (("prev", prev_start, prev_end, prev), ("cur", m_start, m_end, summ)):
@@ -1569,11 +1594,10 @@ def _apply_receipt_offers(regions, m_start, m_end, stocks):
                             "connUnits": sum(x["qty"] for x in seen.values()),
                             "connValue": sum(x["value"] for x in seen.values())})
             return out
-        specials = [g for g in reg.get("groups", []) if g["key"] == "specials"]
         reg["groups"] = [g for g in (
             {"key": "combos", "label": "Combos", "cards": cards(summ["offers"]["combos"], summ["running"])},
             {"key": "singles", "label": "Singles", "cards": cards(summ["offers"]["singles"], summ["singlesOffer"], connections=False)},
-        ) if g["cards"]] + specials
+        ) if g["cards"]]
         sm = sorted(({"name": k, "count": v["count"], "revenue": v["revenue"], "dates": sorted(v.get("days", {}).items())}
                      for k, v in summ["selfMade"].items()),
                     key=lambda x: (-x["count"], -x["revenue"], x["name"]))
@@ -1608,8 +1632,11 @@ def _apply_receipt_offers(regions, m_start, m_end, stocks):
                            "selfMadeCount": sum(x["count"] for x in sm),
                            "runningCount": sum(v["count"] for v in summ["running"].values()),
                            "bulk": summ["bulk"], "receipts": summ["receipts"]}
-        reg["goal"] = _region_goal(key, summ, m_start, m_end, infer, anchor, last_wk)
-        reg["tillTarget"] = _till_targets(key, m_start, m_end, summ, reg.get("currency", ""))
+        prev_end = m_start - datetime.timedelta(days=1)
+        prev = receipt_combos.market_summary(key, prev_end.replace(day=1), prev_end, infer,
+                                             month_name=m_start.strftime("%B")) or {}
+        reg["goal"] = _region_goal(summ, prev, m_start, m_end, last_wk)
+        reg["tillTarget"] = _till_targets(key, m_start, m_end, summ, prev, reg.get("currency", ""))
         print(f"  {reg['label']}: offers from offers_monthly.csv — running {reg['receipts']['runningCount']}, "
               f"self-made {reg['receipts']['selfMadeCount']}, bulk receipts {summ['bulk']['receipts']}")
 
@@ -1621,7 +1648,7 @@ def build_payload(m_start, m_end):
     month, possibly pinned to a past month), so both stay in sync."""
     month = m_start.strftime("%B %Y")
     # The authoritative running-combo list for the month comes from the offer sheet.
-    offer = _read_offer_analysis() or {}
+    offer = _read_offer_analysis(m_start.strftime("%B")) or {}
     sheet_slots = _build_sheet_slots(offer)
     df = db.run_query(COMBO_SQL, {"start_date": m_start.isoformat(),
                                   "end_date": m_end.isoformat()})
@@ -1718,7 +1745,6 @@ def build_payload(m_start, m_end):
                 "avgColours": round(sum(_co) / len(_co), 1) if _co else 0}
 
     # ── Weekly sales (Sun-Sat) + beat-August goal + running-combo cards ──
-    offer = _read_offer_analysis() or {}
     stock_map = offer.get("stockMap", {})
     bag_targets = offer.get("bagTargets", {})
     # Recognise any bag that has stock OR a target, so 0-stock bags (e.g. NEO MAN,
@@ -1740,6 +1766,8 @@ def build_payload(m_start, m_end):
         tok = tok.strip().upper()
         if len(tok) < 2:
             return None
+        if tok == "SAFIRI":            # bare "Safiri" is the Safiri Travel (not Safiri Bp, which is stocked first)
+            tok = "SAFIRI TRAVEL"
         if tok in BAG_ALIASES:
             tok = BAG_ALIASES[tok]
         else:
@@ -1842,24 +1870,6 @@ def build_payload(m_start, m_end):
             _lbl = _matches_sheet(_nm, sheet_slots) or _nm
             _wc = week_combos.setdefault(w, {})
             _wc[_lbl] = _wc.get(_lbl, 0) + u
-
-    # ── Week-1 JUMBO+JUMBO backfill: combos rung as two single Jumbos ──────────
-    # In week 1 the official Jumbo+Jumbo button wasn't in use yet, so the pairs were rung
-    # as separate single Jumbos. Count them at the receipt level and credit JUMBO+JUMBO's
-    # week-1 sales (units only; revenue stays button-based — see monetary_implication).
-    # Week 1 ONLY: from week 2 the button is used, so those weeks need no adjustment.
-    jj_wk1_pairs = 0
-    try:
-        _pdf = db.run_query(JJ_WK1_PAIRS_SQL, {"start_date": m_start.isoformat(),
-                                               "end_date": m_end.isoformat(),
-                                               "anchor": _anchor_sunday(m_start)})
-        if _pdf is not None and not _pdf.empty:
-            jj_wk1_pairs = int(_pdf.iloc[0]["pairs"] or 0)
-    except Exception:                                        # noqa: BLE001
-        jj_wk1_pairs = 0
-    if jj_wk1_pairs:
-        _w1 = week_combos.setdefault(1, {})
-        _w1["JUMBO+JUMBO"] = _w1.get("JUMBO+JUMBO", 0) + jj_wk1_pairs
 
     # September-so-far combos (all combos) + August baseline
     sept_wk = _month_weekly(m_start, m_end)
@@ -2008,7 +2018,6 @@ def build_payload(m_start, m_end):
     # chosen components in combo_product_attribute_values, so a bundle like
     # "Mega + Man Bag or Mini Umbra or Neo Man Bag" is attributed to the exact bag
     # the customer picked, not just the bundle.
-    import ast as _ast
     comp_by_tmpl, comp_by_bag = {}, {}
     _cc = db.run_query(COMBO_COMPONENTS_SQL, {"start_date": m_start.isoformat(),
                                               "end_date": m_end.isoformat()})
@@ -2016,19 +2025,7 @@ def build_payload(m_start, m_end):
         for _, _cr in _cc.iterrows():
             _tid = int(_cr["tmpl_id"]) if pd.notna(_cr["tmpl_id"]) else None
             _q = int(_cr["qty"] or 0)
-            _raw = str(_cr["attrs"] or "").strip()
-            _names = []
-            if _raw:
-                try:
-                    _parsed = _ast.literal_eval(_raw)
-                    for _d in (_parsed if isinstance(_parsed, list) else [_parsed]):
-                        if isinstance(_d, dict):
-                            for _v in _d.values():
-                                if isinstance(_v, dict) and _v.get("full_name_product"):
-                                    _names.append(str(_v["full_name_product"]))
-                except (ValueError, SyntaxError):
-                    _names = []
-            for _nm in _names:
+            for _nm in _attr_bag_names(_line_attrs(_q, _cr["attrs"], _cr["orig_attrs"])):
                 _bag = _match_bag(_nm) or _nm.strip().upper().split(" ")[0]
                 _d = comp_by_tmpl.setdefault(_tid, {})
                 _d[_bag] = _d.get(_bag, 0) + _q
@@ -2164,7 +2161,6 @@ def build_payload(m_start, m_end):
             "groups": _groups([
                 ("combos",   "Combos",   "sinzaCombos",   "sinzaComboHeaders"),
                 ("singles",  "Singles",  "sinzaSingles",  "sinzaSinglesHeaders"),
-                ("specials", "Specials", "sinzaSpecials", "sinzaSpecialHeaders"),
             ], _sz_stock),
         },
         "uganda": {
@@ -2182,7 +2178,7 @@ def build_payload(m_start, m_end):
     # ── Monetary implication: the full-price value of the bags a combo contains vs the
     #    combo's actual revenue = the money given away by bundling. Split self-made vs
     #    running. Baseline prices from bag_original_prices.json. ──
-    _prices = _load_bag_prices()
+    _prices = {**_load_bag_prices(), **_ODOO_PRICES}   # catalogue + any other Odoo-priced family
 
     def _bag_price(b):
         return _prices.get(str(b).strip().upper(), 0)
@@ -2202,17 +2198,18 @@ def build_payload(m_start, m_end):
         mi_running.append(_mi_row(rc.get("sheetLabel") or rc["name"], rc["total"], rc["value"], exp, miss))
     mi_self = []
     for r in self_made:
-        _bags, _ = _combo_bags(r["name"])
-        unit_full = sum(_bag_price(b) for b in _bags)
-        miss = [b for b in _bags if _bag_price(b) == 0]
+        unit_full, miss = _combo_full_price(r["name"], _match_bag, _bag_price)
         mi_self.append(_mi_row(r["name"], r["qty"], r["value"], unit_full * r["qty"], miss))
 
     def _mi_tot(rows):
-        e = sum(x["expected"] for x in rows)
-        a = sum(x["actual"] for x in rows)
+        # A combo with a bag we can't price (missingPrice) would show a made-up "given away" (even negative),
+        # so it stays in the table but out of the totals; `unpriced` = how many were left out.
+        ok = [x for x in rows if not x["missingPrice"]]
+        e = sum(x["expected"] for x in ok)
+        a = sum(x["actual"] for x in ok)
         return {"expected": e, "actual": a, "implication": e - a,
                 "discPct": round((e - a) / e * 100, 1) if e else 0.0,
-                "units": sum(x["units"] for x in rows), "combos": len(rows)}
+                "units": sum(x["units"] for x in ok), "combos": len(ok), "unpriced": len(rows) - len(ok)}
 
     monetary_implication = {
         "running": sorted(mi_running, key=lambda x: -x["implication"]),
@@ -2282,19 +2279,6 @@ def build_payload(m_start, m_end):
     except Exception as _e:                                  # noqa: BLE001 — the panel just hides
         print(f"  Self-made by shop unavailable ({_e})")
 
-    # Credit the week-1 "sold as singles" Jumbo+Jumbo pairs to the JUMBO+JUMBO card's
-    # week-1 sold + unit total. Done AFTER monetary_implication so revenue/discount stay
-    # on the actual button-rung combos (the pairs' money is already counted as singles).
-    if jj_wk1_pairs:
-        for _rc in running_cards:
-            if (_rc.get("sheetLabel") or "").upper() == "JUMBO+JUMBO":
-                if _rc.get("weeks"):
-                    _rc["weeks"][0]["sold"] = (_rc["weeks"][0]["sold"] or 0) + jj_wk1_pairs
-                _rc["total"] = (_rc.get("total") or 0) + jj_wk1_pairs
-                _rc["avg"] = round(_rc["total"] / max_wk) if max_wk else 0
-                _rc["wk1SoldAsSingles"] = jj_wk1_pairs
-                break
-
     return {
         "month": month,
         "monthStart": m_start.isoformat(), "monthEnd": m_end.isoformat(),
@@ -2312,7 +2296,7 @@ def build_payload(m_start, m_end):
         # Component bags across the running combos — deal bags matching these are excluded
         # from the "Deal units sold" headline (already counted under the combos).
         "comboBags": sorted({str(b["name"]).upper() for rc in running_cards for b in rc.get("bags", [])}),
-        "fx": FX_PER_KSH,   # local currency per KSh — Sinza / Uganda show KSh in brackets
+        "fx": _fx_per_ksh(),   # local currency per KSh (Odoo's rate) — Sinza / Uganda show KSh in brackets
     }
 
 
@@ -2353,7 +2337,7 @@ def fetch():
     payload["bagsNotOnOffer"] = _bags_not_on_offer(
         m_start, m_end, kenya_on, BAG_SALES_SQL, "KES", stock_map=_AUGMENTED_STOCK,
         daily_sql=BAG_SALES_DAILY_SQL)
-    # Sinza & Uganda: the region's sheet combos/singles/specials component bags are "on offer".
+    # Sinza & Uganda: the region's sheet combos/singles component bags are "on offer".
     payload["bagsNotOnOfferSinza"] = _bags_not_on_offer(
         m_start, m_end, _region_on_offer_bags(payload, "sinza"), BAG_SALES_SINZA_SQL, "TSh",
         stock_map=_SZ_STOCK, daily_sql=BAG_SALES_DAILY_SINZA_SQL)
@@ -2504,8 +2488,8 @@ def inject(payload):
         oa_block = offer_data.build()[1]
         html = re.sub(r"<!-- OFFER_DATA_START -->.*?<!-- OFFER_DATA_END -->",
                       lambda _m: oa_block, html, flags=re.DOTALL)
-    except Exception:
-        pass
+    except Exception as e:                                   # noqa: BLE001 — the page keeps its old block
+        print(f"  WARNING: OFFER_DATA block not refreshed ({e}) — the Monthly Report reads the old one")
     paths.write_atomic(HTML, html)
 
 

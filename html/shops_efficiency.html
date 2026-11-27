@@ -853,7 +853,7 @@ const SE = {"generatedOn":"18 Nov 2026","shops":["STARMALL","MOMBASA","NAKURU","
     + '<div class="filter-bar" style="border:1px solid #2d3148;border-radius:8px;background:#13151f;margin-bottom:0.8rem">'
     +   '<label style="font-size:0.68rem;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:0.06em">Shop</label>'
     +   '<select id="cs-shop">' + shops.map(function(s){ return '<option value="'+esc(String(s).toUpperCase())+'">'+esc(s)+'</option>'; }).join('') + '</select>'
-    +   '<span style="font-size:0.72rem;color:#64748b">pick a shop to see its best combo, the under-ringing (red) note, its Tier 2 (latest) Deal-of-the-Week, and which bags to push</span>'
+    +   '<span style="font-size:0.72rem;color:#64748b">pick a shop to see its best combo, the under-ringing (red) note, its current Deal-of-the-Week, and which bags to push</span>'
     + '</div>'
     + '<div id="cs-body"></div>'
     + '</div>';
@@ -889,11 +889,12 @@ const SE = {"generatedOn":"18 Nov 2026","shops":["STARMALL","MOMBASA","NAKURU","
     } else {
       out += '<div style="color:#64748b;font-size:0.8rem">No running combos rung at this shop this month.</div>';
     }
-    // Deals here — the CURRENT / latest tier (Tier 2). Power deals run the whole month (tier
-    // "All"); the tiered deals are the Deal of the Week, and Tier 2 is the latest 2-week window.
-    var dw2 = (d.dow||[]).filter(function(x){ return /2/.test(String(x.tier||'')); })
+    // Deals here — the tier running now (d.curTier, self_made_combos._cur_tier; Tier 4 in Nov 2026). Power
+    // deals run the whole month (tier "All"); the tiered deals are the Deal of the Week.
+    var curT = String(d.curTier || '2');
+    var dw2 = (d.dow||[]).filter(function(x){ return (String(x.tier||'').match(/\d/)||[''])[0] === curT; })
       .slice().sort(function(a,b){ return (b.sold||0) - (a.sold||0); });
-    out += '<div style="font-size:0.75rem;font-weight:700;color:#cbd5e1;margin:0.9rem 0 0.4rem">Deal of the Week here — <span style="color:#a78bfa">Tier 2 (latest)</span>, units sold</div>';
+    out += '<div style="font-size:0.75rem;font-weight:700;color:#cbd5e1;margin:0.9rem 0 0.4rem">Deal of the Week here — <span style="color:#a78bfa">Tier ' + esc(curT) + ' (running now)</span>, units sold</div>';
     if (dw2.length) {
       var th = 'text-align:left;padding:0.4rem 0.6rem;color:#64748b;font-size:0.66rem;text-transform:uppercase;letter-spacing:0.06em;border-bottom:1px solid #2d3148';
       out += '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:0.82rem">'

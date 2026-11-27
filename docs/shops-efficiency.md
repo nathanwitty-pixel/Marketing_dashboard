@@ -36,7 +36,7 @@ A per-shop panel (`#combo-shop`, at the bottom of the page) with a **shop select
   under-ringing** flag (rings below half its region's best shop → "ring the combo button instead
   of separate bags"), and its **Deal-of-the-Week overlap** using that shop's own solo-sale counts
   (the same red-chip explanation from the Self-Made Combos page, now shop-scoped).
-- **Deal of the Week here — Tier 2 (latest)** — **only the deals assigned to this shop** (its own
+- **Deal of the Week here — the current tier (the latest in-progress tier that has deals; `curTier` in combos_by_shop.json)** — **only the deals assigned to this shop** (its own
   DoW lineup, ~6 deals), bag · tier · units sold there, highest first — not every deal that
   happened to sell at the shop. `combos_by_shop()` filters `dealOfWeek` by each deal's `locations`
   (the shops it runs at, incl. the `DOW_MIRROR` expansion Starmall→Hazina/Hilton/KTDA); the page

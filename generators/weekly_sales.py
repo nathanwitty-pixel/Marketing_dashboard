@@ -8,8 +8,7 @@ Sales card stops showing the whole month / 494.5%.
 Run:
     python weekly_sales.py
 
-Needs: a .env with the DB connection (see .env.example) AND the sale-line
-table/columns filled into lib/queries.py (it ships with {{placeholders}}).
+Needs a .env with the DB connection (see .env.example).
 """
 from __future__ import annotations
 
@@ -33,19 +32,21 @@ def week_window(ref: datetime.date | None = None) -> tuple[datetime.date, dateti
     return start, start + datetime.timedelta(days=6)
 
 
-def _query_ready(sql: str) -> bool:
-    return "{{" not in sql
+def month_split(today: datetime.date):
+    """This Sun–Sat week cut at the month change, through `today`:
+    ((this month's start, today), (week start, last day of last month) or None).
+    The second window is None when the week starts inside this month (no straddle)."""
+    ws = week_window(today)[0]
+    m1 = today.replace(day=1)
+    if ws >= m1:
+        return (ws, today), None
+    return (m1, today), (ws, m1 - datetime.timedelta(days=1))
 
 
 def main() -> None:
     ok, detail = db.check_connection()
     if not ok:
         print(f"Postgres not reachable — {detail}")
-        return
-    if not _query_ready(queries.BAGS_SOLD_TOTAL):
-        print("lib/queries.py still has {{placeholders}}.")
-        print("Fill in your sale-line table/columns (or paste your real BAGS_SOLD")
-        print("SQL) and re-run — see the comments at the top of lib/queries.py.")
         return
 
     start, end = week_window()

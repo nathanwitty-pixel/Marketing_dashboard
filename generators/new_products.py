@@ -1,23 +1,14 @@
-"""
-new_products.py
-─────────────────────────────────────────────────────────────────
-New products = data/new_products.txt (lib/new_products_list); targets = Odoo bag targets
-(lib/product_targets); runway bags = bag types first created in Odoo in the last 30 days
-(lib/runway_bags). Google Sheets is read only for posts:
+"""new_products.py — the New Products page (spec: docs/new-products.md).
 
-  MONTHLY_MARKETING_POST→ col D=BAG TYPE, col E=KENYA posts, col H=OUTSIDE KENYA posts
-  STOCK_LEVELS          → col D=BAG TYPE, col A=COLOUR
-                          col Y=KENYA, col Z=OUTSIDE KENYA, col AA=RESTOCK
-  WEEKLY_MARKETING_POST → col A=COLOUR, col D=BAG TYPE
-                          col E=KENYA posts, col H=OUTSIDE KENYA posts
-  WEEKLY_SALES          → col A=COLOUR, col B=CATEGORY, col C=PRODUCT NAME
-                          col D=BAG TYPE, col X=weekly bags sold
-  (MONTHLY_SALES / WEEKLY_SALES rows are now built from Odoo by lib/odoo_tabs.py,
-   same layout; the sheet tabs are only a fallback when Postgres is down.)
+New products = data/new_products.txt (lib/new_products_list); targets = Odoo bag targets for the month
+(lib/product_targets); sales, stock and colours from Odoo; runway bags = bag types first created in Odoo in
+the last 30 days (lib/runway_bags). Google Sheets is read only for posts (the MONTHLY_ / WEEKLY_MARKETING_POST
+tabs). One month everywhere: report_month.live_month_window() (today's month), the month the targets are for.
 
-  monthly_combined: bag-type level rows (target/sales/deficit + posts + stock)
-  weekly_combined:  colour-level rows merging WEEKLY_SALES + posts + stock
-─────────────────────────────────────────────────────────────────
+  monthly_combined: colour rows of the new products (this month's sales + posts + stock)
+  weekly_combined:  the same colours with this week / last week / custom-range sales + posts + stock
+
+If Odoo can't be read for the month's sales the run stops and the last good page stays.
 """
 
 import re, webbrowser, os, pathlib, json, sys
@@ -35,7 +26,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) 
 from lib import paths
 from lib import marketing_posts
 from lib.google_auth import get_gspread_client
-from lib import odoo_tabs   # MONTHLY_SALES / WEEKLY_SALES rebuilt from Odoo
+from lib import odoo_tabs   # catalogue labels, Odoo name matching
+odoo_tabs.no_offer_flags()    # posts rows carry ✅/x cells this page never reads: MONTHLY_TARGET stays closed
+from lib import new_products_list
 from lib import oos_callbacks   # WhatsApp "Out of stock — call back" demand per shop
 
 
@@ -47,15 +40,6 @@ def safe_int(val):
     except (ValueError, TypeError):
         return 0
 
-def is_checked(val):
-    v = str(val).strip()
-    return (
-        '✅' in v or   # ✅
-        '✔' in v or   # ✔
-        '✓' in v or   # ✓
-        v.upper() in ('TRUE', '1', 'YES')
-    )
-
 def fmt_int(n):
     return f"{n:,}"
 
@@ -64,62 +48,31 @@ def fmt_pct(p):
 
 
 # ── ODOO SALES (source of truth for new-product sold) ─────────
-def odoo_combo_product_bags(start_date, end_date):
-    """[(product name, bags)] for bags sold INSIDE combos (sub_product_line) in the window.
-    queries.WEEKLY_BAGS_SOLD leaves these out (they're combo sales there), but a new bag
-    sold in a combo still counts on this page, so callers add these to that list. Same
-    filters otherwise (states, Nairobi dates, straps/gift bags/etc. excluded)."""
+NP_WARNINGS = []      # shown in a banner on the page (NP.warning): what couldn't be read this run
+
+
+def warn(msg):
+    print(f"  WARNING: {msg}")
+    NP_WARNINGS.append(msg)
+
+
+def odoo_product_bags(start, end):
+    """[(product name, bags)] sold in [start, end]: single bags (queries.WEEKLY_BAGS_SOLD) plus the bags
+    INSIDE combos (sub_product_line), which that query leaves out but this page counts. None if either
+    query can't be read — never a partial list."""
     from lib import db, queries
-    sql = queries.WEEKLY_BAGS_SOLD.replace(
-        "COALESCE(l.sub_product_line, false)   = false",
-        "COALESCE(l.sub_product_line, false)   = true")
-    df = db.run_query(sql, {"start_date": start_date, "end_date": end_date})
-    if df is None or df.empty:
-        return []
-    return [(str(r["product"]), int(round(float(r["bags"] or 0)))) for _, r in df.iterrows()]
-
-
-def odoo_month_product_bags():
-    """Reporting month's bags per product from Odoo (Postgres), or None if the DB
-    isn't reachable. The product list comes from data/new_products.txt; only the SOLD
-    figure is sourced here.
-
-    The window comes from lib/report_month.py so this matches the month the
-    report is labelled with — anchoring on today made the 1-Sep run report zero
-    new-product sales for August."""
-    try:
-        from lib import db, queries, report_month
-    except Exception:
-        return None
-    ok, _ = db.check_connection()
-    if not ok:
-        return None
-    start, end = report_month.month_window()
-    df = db.run_query(queries.WEEKLY_BAGS_SOLD,   # grouped by full_product_name
-                      {"start_date": start.isoformat(), "end_date": end.isoformat()})
-    if df is None:
-        return None
-    return ([(str(r["product"]), int(round(float(r["bags"] or 0)))) for _, r in df.iterrows()]
-            + odoo_combo_product_bags(start.isoformat(), end.isoformat()))
-
-
-def odoo_lifetime_product_bags():
-    """All-time bags per product from Odoo (no month window) — the lifetime sales
-    of each new product since it launched. Same query/scope as the monthly figure,
-    just an open date range. None if Postgres isn't reachable."""
-    try:
-        from lib import db, queries
-    except Exception:
-        return None
-    ok, _ = db.check_connection()
-    if not ok:
-        return None
-    df = db.run_query(queries.WEEKLY_BAGS_SOLD,   # grouped by full_product_name
-                      {"start_date": "2000-01-01", "end_date": date.today().isoformat()})
-    if df is None:
-        return None
-    return ([(str(r["product"]), int(round(float(r["bags"] or 0)))) for _, r in df.iterrows()]
-            + odoo_combo_product_bags("2000-01-01", date.today().isoformat()))
+    combo_sql = queries.WEEKLY_BAGS_SOLD.replace("COALESCE(l.sub_product_line, false)   = false",
+                                                 "COALESCE(l.sub_product_line, false)   = true")
+    assert combo_sql != queries.WEEKLY_BAGS_SOLD, "queries.WEEKLY_BAGS_SOLD changed: combo bags can't be split out"
+    p = {"start_date": str(start), "end_date": str(end)}
+    out = []
+    for sql in (queries.WEEKLY_BAGS_SOLD, combo_sql):
+        df = db.run_query(sql, p)
+        if df is None:
+            print(f"  Odoo bags-sold query failed for {start} – {end}" + (f": {db.DRIVER_ERROR}" if db.DRIVER_ERROR else ""))
+            return None
+        out += [(str(r["product"]), int(round(float(r["bags"] or 0)))) for _, r in df.iterrows()]
+    return out
 
 
 # One matching key for sheet/catalogue names and Odoo names alike: odoo_tabs.base_name folds
@@ -151,87 +104,7 @@ def _odoo_colour(product_name, bag_type, fallback=""):
     return " ".join(t if t in _COLOUR_QUALIFIER_TOKENS or t.isdigit() else t.title() for t in rest.split())
 
 
-# ── Colour canonicalisation for the per-colour table's variant merge ──────────
-# Several sheet/Odoo rows are shade/edition variants of the same base colour
-# ("Zula Black", "Zula CN Black", "Zula Black 018"). _base_colour() reduces any
-# of them to one stable grouping key ("Black"), used ONLY when building the
-# merged copies injected as NP.pc*Combined below — never applied to ms_base/
-# weekly_combined/monthly_combined/weekly_combined/all_monthly_combined/
-# all_weekly_combined themselves.
-_COLOUR_QUALIFIER_TOKENS = {"CN", "TT", "CROC"}   # edition/texture prefixes, never colours
-
-_PRIMARY_COLOURS = [
-    # multi-word / must be checked before their single-word component
-    "DARK BROWN", "D BROWN", "SKY BLUE", "SKYE BLUE", "RED PATTERN", "AMBER BROWN",
-    "YELLOW DOTTED", "DENIM BLUE", "WINE RED",
-    # single-word
-    "CHOCOLATE", "MUSTARD", "MAROON", "PURPLE", "CRACKED", "DOTTED",
-    "CRIMSON", "CARAMEL", "LILAC", "AMBER", "CREAM", "BROWN", "BLACK",
-    "GREEN", "BEIGE", "SPICE", "WOVEN", "WOOVEN", "GREY", "GRAY", "NUDE",
-    "CHOCO", "NAVY", "BLUE", "PINK", "RED", "YELLOW", "ORANGE", "WHITE",
-    "GOLD", "SILVER",
-]
-_PRIMARY_COLOURS_SORTED = sorted(_PRIMARY_COLOURS, key=len, reverse=True)
-
-
-def _strip_colour_qualifiers(raw):
-    """Upper-case, punctuation-normalised string with known qualifier tokens
-    (CN/TT/CROC) and bare numeric variant codes (e.g. '018') removed."""
-    up = re.sub(r"[^A-Z0-9 ]+", " ", str(raw).upper())
-    toks = [t for t in up.split() if t and t not in _COLOUR_QUALIFIER_TOKENS and not t.isdigit()]
-    return " ".join(toks)
-
-
-def _base_colour(raw):
-    """Canonical base-colour grouping key: 'Black 018'/'CN Black' -> 'Black';
-    'Sky Blue' -> 'Sky Blue' (own entry, not folded into 'Blue'); 'Antelope
-    Brown' -> 'Brown' (substring match). Falls back to the qualifier-stripped
-    string itself (Title Case) when no known colour word matches, so nothing
-    is silently dropped — becomes its own single-row group. A named shade in brackets
-    ('Red (Garnet)', 'Wine Red (Mulberry)') is its own colour and is kept whole."""
-    if "(" in str(raw):
-        return str(raw).strip()
-    stripped = _strip_colour_qualifiers(raw)
-    padded = " " + stripped + " "
-    for c in _PRIMARY_COLOURS_SORTED:
-        if (" " + c + " ") in padded:
-            return c.title()
-    return stripped.title() if stripped else str(raw).strip().title()
-
-
-def _merge_rows_by_base_colour(rows, numeric_fields):
-    """Group rows by (bagType upper, base-colour upper) and SUM numeric_fields
-    across each group — lossless: no row dropped, no double count, so any
-    total computed from the merged output equals the total computed from the
-    unmerged input."""
-    order, groups = [], {}
-    for r in rows:
-        bag_type = str(r.get("bagType", "")).strip()
-        if not bag_type:
-            continue
-        base = _base_colour(r.get("colour", ""))
-        key = (bag_type.upper(), base.upper())
-        if key not in groups:
-            groups[key] = []
-            order.append(key)
-        groups[key].append(r)
-
-    merged = []
-    for key in order:
-        grp = groups[key]
-        bag_type_disp = grp[0]["bagType"]
-        base_colour_disp = _base_colour(grp[0]["colour"])
-        category_disp = next((g.get("category", "") for g in grp if g.get("category")), "")
-        out = {
-            "colour":      base_colour_disp,
-            "category":    category_disp,
-            "productName": (bag_type_disp + " " + base_colour_disp).strip(),
-            "bagType":     bag_type_disp,
-        }
-        for f in numeric_fields:
-            out[f] = sum(int(g.get(f, 0) or 0) for g in grp)
-        merged.append(out)
-    return merged
+_COLOUR_QUALIFIER_TOKENS = {"CN", "TT", "CROC"}   # edition/texture prefixes, kept upper case in a colour name
 
 
 def match_odoo_bags(bag_type, odoo_list):
@@ -307,6 +180,10 @@ _custom_range.from_argv("new_products")
 NP_CUSTOM = _custom_range.load("new_products")              # (from, to) or None
 NP_CUSTOM_BLOCK = _custom_range.block("new_products")
 
+# One month for every monthly figure on the page: today's month (lib/report_month), the month the targets are for.
+from lib import report_month as _report_month
+M_START, M_END = _report_month.live_month_window()
+
 
 # ── FETCH ─────────────────────────────────────────────────────
 
@@ -322,7 +199,7 @@ def fetch_new_products_data():
     listed = new_products_list.names()
     if not listed:
         print("  WARNING: data/new_products.txt lists no bags — the New Products page will be empty.")
-    targets = _pt.load_targets()
+    targets = _pt.load_targets(M_START)
     if not targets:
         print("  WARNING: bag targets unavailable (product_targets CSV missing and Odoo down) — targets show 0.")
     missing = [n for n in listed if n not in targets]
@@ -347,69 +224,47 @@ def fetch_new_products_data():
 
     names_upper = {n.upper() for n in new_product_names}
 
-    # ── SALES from Odoo (source of truth) ─────────────────────
-    # The SOLD figure comes from Odoo (this month's bags for that product); 0 if
-    # Postgres isn't reachable.
-    odoo_list = odoo_month_product_bags()
-    if odoo_list is not None:
-        total_sales = 0
-        print("  Sales source          : Odoo (this month)")
-        for p in product_targets:
-            sold, hits = match_odoo_bags(p["name"], odoo_list)
-            p["sold"]      = sold
-            p["remaining"] = max(p["target"] - sold, 0)
-            total_sales   += sold
-            tag = ("← " + ", ".join(hits)) if hits else "(no Odoo match)"
-            print(f"    - {p['name']:<16} {sold:>5} sold  {tag}")
-        total_deficit = sum(p["remaining"] for p in product_targets)
-    else:
-        print("  Sales source          : none — Odoo unreachable, sold shows 0")
+    # ── SALES from Odoo (source of truth): this month's bags per product — the targets' month ──
+    odoo_list = odoo_product_bags(M_START, M_END)
+    if odoo_list is None:
+        raise SystemExit("  ERROR: Odoo month sales couldn't be read — New Products not rebuilt, the last good page stays.")
+    print(f"  Sales source          : Odoo ({M_START:%d %b} – {M_END:%d %b})")
+    for p in product_targets:
+        sold, hits = match_odoo_bags(p["name"], odoo_list)
+        p["sold"]      = sold
+        p["remaining"] = max(p["target"] - sold, 0)
+        total_sales   += sold
+        tag = ("← " + ", ".join(hits)) if hits else "(no Odoo match)"
+        print(f"    - {p['name']:<16} {sold:>5} sold  {tag}")
+    total_deficit = sum(p["remaining"] for p in product_targets)
 
     # ── LIFETIME sales (all-time, per product) ────────────────
-    odoo_life = odoo_lifetime_product_bags()
-    if odoo_life is not None:
-        for p in product_targets:
-            life, _ = match_odoo_bags(p["name"], odoo_life)
-            p["lifetime"] = life
-        print(f"  Lifetime sales source : Odoo (all-time) — total {sum(p['lifetime'] for p in product_targets):,}")
+    odoo_life = odoo_product_bags("2000-01-01", date.today().isoformat())
+    for p in product_targets:
+        p["lifetime"] = match_odoo_bags(p["name"], odoo_life)[0] if odoo_life is not None else None
+    if odoo_life is None:
+        warn("Lifetime sales couldn't be read from Odoo — Lifetime shows no figures this run.")
     else:
-        for p in product_targets:      # fall back to this month's figure
-            p["lifetime"] = p["sold"]
+        print(f"  Lifetime sales source : Odoo (all-time) — total {sum(p['lifetime'] for p in product_targets):,}")
 
     print(f"  New products found    : {len(new_product_names)}")
     for name in new_product_names:
         print(f"    - {name}")
 
-    # ── MONTHLY_SALES ─────────────────────────────────────────
-    # col A (idx  0) = COLOUR
-    # col B (idx  1) = PRODUCT NAME
-    # col C (idx  2) = BAG TYPE  ← matched against names_upper
-    # col X (idx 23) = KENYA monthly sales
-    # col AA (idx 26) = OUTSIDE KENYA monthly sales
-
-    # Built from Odoo for the reporting month (lib/odoo_tabs); the sheet tab only if Postgres is down.
-    ms_rows = odoo_tabs.get_rows(sh, "MONTHLY_SALES")
+    # ── COLOUR ROWS: the catalogue's colours of the new products (lib/odoo_tabs.catalog_rows — labels only,
+    # no sheet); sales / stock are filled from Odoo below and Odoo colours the catalogue lacks are added.
+    cat_rows = [r for r in odoo_tabs.catalog_rows()[1:] if str(r[3]).strip().upper() in names_upper]
 
     ms_base = []   # colour-level rows; posts + stock merged in later
-
-    for row in ms_rows[1:]:
-        if len(row) < 3:
-            continue
-        bag_type = str(row[2]).strip()   # col C
-        if not bag_type or bag_type.upper() in ("SUM TOTAL", "TOTAL", "GRAND TOTAL"):
-            continue
-        # Build rows for EVERY product; the new-products subset is derived later.
-        colour       = str(row[0]).strip()
-        product_name = str(row[1]).strip()
-        if "total" in product_name.lower():   # skip subtotal/grand-total rows
-            continue
+    for colour, _cat, product_name, bag_type in cat_rows:
+        bag_type = str(bag_type).strip()
         ms_base.append({
-            "colour":       _odoo_colour(product_name, bag_type, colour),
+            "colour":       _odoo_colour(product_name, bag_type, str(colour).strip()),
             "category":     category_lookup.get(bag_type.upper(), ''),
-            "productName":  product_name,
+            "productName":  str(product_name).strip(),
             "bagType":      bag_type,
-            "kenyaSales":   safe_int(row[23]) if len(row) > 23 else 0,
-            "outsideKenya": safe_int(row[26]) if len(row) > 26 else 0,
+            "kenyaSales":   0,
+            "outsideKenya": 0,
             "mpostKenya":   0,
             "mpostOutside": 0,
             "sKenya":       0,
@@ -483,35 +338,15 @@ def fetch_new_products_data():
 
     wpost_lookup = _post_lookup(wmp_rows)
 
-    # ── WEEKLY_SALES ──────────────────────────────────────────
-    # col A (idx  0) = COLOUR
-    # col B (idx  1) = CATEGORY
-    # col C (idx  2) = PRODUCT NAME
-    # col D (idx  3) = BAG TYPE
-    # col X (idx 23) = TOTAL
-
-    # Built from Odoo for the last complete Sun–Sat week (lib/odoo_tabs); sheet tab only if Postgres is down.
-    ws_rows = odoo_tabs.get_rows(sh, "WEEKLY_SALES")
-
     weekly_combined = []
-
-    for row in ws_rows[1:]:
-        if len(row) < 4:
-            continue
-        bag_type = str(row[3]).strip()
-        if not bag_type or bag_type.upper() in ("SUM TOTAL", "TOTAL", "GRAND TOTAL"):
-            continue
-        product_name = str(row[2]).strip()
-        if "total" in product_name.lower():
-            continue
-        colour  = str(row[0]).strip()
-        post    = wpost_lookup.get(_key(product_name), {"kenya": 0, "outsideKenya": 0})
+    for colour, category, product_name, bag_type in cat_rows:
+        post = wpost_lookup.get(_key(product_name), {"kenya": 0, "outsideKenya": 0})
         weekly_combined.append({
-            "colour":       _odoo_colour(product_name, bag_type, colour),
-            "category":     str(row[1]).strip(),
-            "productName":  product_name,
-            "bagType":      bag_type,
-            "weeklySales":  safe_int(row[23]) if len(row) > 23 else 0,
+            "colour":       _odoo_colour(product_name, bag_type, str(colour).strip()),
+            "category":     str(category).strip(),
+            "productName":  str(product_name).strip(),
+            "bagType":      str(bag_type).strip(),
+            "weeklySales":  0,    # set from Odoo below
             "wpostKenya":   post["kenya"],
             "wpostOutside": post["outsideKenya"],
             "sKenya":       0,    # set from live Odoo stock below
@@ -553,29 +388,28 @@ def fetch_new_products_data():
             r["sRestock"] = int(_srn.get(k, 0))
     _apply_stock(ms_base)
     _apply_stock(weekly_combined)
-    print("  Stock source          : Odoo (live on-hand; restock = CBD/Stock, no sheet)"
-          if (_sk_odoo or _so_odoo) else
-          "  Stock source          : Odoo unreachable — stock shown as 0 (no sheet fallback)")
+    if _sk_odoo or _so_odoo:
+        print("  Stock source          : Odoo (live on-hand; restock = CBD/Stock, no sheet)")
+    else:
+        warn("Stock couldn't be read from Odoo — stock shows 0.")
 
-    try:
-        from lib import report_month as _rm
-        _m_start, _m_end = _rm.month_window()
-    except Exception:
-        _m_start = _m_end = None
-    _odoo_m = odoo_sales_window(_m_start, _m_end)
-    if _odoo_m is not None:
-        _mn = _keyed(_odoo_m, _add_units)
-        for r in ms_base:
-            s = _mn.get(_key(r["productName"]))
-            r["kenyaSales"]   = s["kenya"]   if s else 0
-            r["outsideKenya"] = s["outside"] if s else 0
-        print("  Monthly sales source  : Odoo (Kenya tills vs outside)")
+    _odoo_m = odoo_sales_window(M_START, M_END)
+    if _odoo_m is None:
+        raise SystemExit("  ERROR: Odoo colour sales couldn't be read — New Products not rebuilt, the last good page stays.")
+    _mn = _keyed(_odoo_m, _add_units)
+    for r in ms_base:
+        s = _mn.get(_key(r["productName"]))
+        r["kenyaSales"]   = s["kenya"]   if s else 0
+        r["outsideKenya"] = s["outside"] if s else 0
+    print("  Monthly sales source  : Odoo (Kenya tills vs outside)")
 
     # Weekly = the current Sun-Sat week, to date
     _today   = date.today()
     _wk_start = _today - timedelta(days=(_today.weekday() + 1) % 7)
     _odoo_w  = odoo_sales_window(_wk_start, _today)
-    if _odoo_w is not None:
+    if _odoo_w is None:
+        warn("This week's colour sales couldn't be read from Odoo — they show 0.")
+    else:
         _wn = _keyed(_odoo_w, _add_units)
         for r in weekly_combined:
             s = _wn.get(_key(r["productName"]))
@@ -587,7 +421,9 @@ def fetch_new_products_data():
     _lw_end   = _wk_start - timedelta(days=1)          # Saturday before this week
     _lw_start = _lw_end - timedelta(days=6)            # that week's Sunday
     _odoo_lw  = odoo_sales_window(_lw_start, _lw_end)
-    if _odoo_lw is not None:
+    if _odoo_lw is None:
+        warn("Last week's colour sales couldn't be read from Odoo — they show 0.")
+    else:
         _lwn = _keyed(_odoo_lw, _add_units)
         for r in weekly_combined:
             s = _lwn.get(_key(r["productName"]))
@@ -606,104 +442,94 @@ def fetch_new_products_data():
         print(f"  Custom-range sales    : Odoo ({NP_CUSTOM_BLOCK['label']})")
 
     # ── Capture EVERY Odoo colour variant of the new products ────────────────────────────
-    # The sheet only lists the colours someone typed; Odoo is the source of truth for what
+    # The catalogue only lists the colours someone typed; Odoo is the source of truth for what
     # actually sold. Any Odoo variant of a tracked new product that has NO matching sheet row
     # (e.g. "Zula Black 018") is added here as its own colour row with its live Odoo sales /
     # last-week / stock, so no colour is missed. Combos ("+") and rejects ("[REJECT]") are not
     # colour variants and are skipped. (The bag-type totals already include these via prefix
     # match; this only completes the per-colour breakdown.)
-    if _odoo_m is not None or _odoo_w is not None:
-        _bts = sorted(names_upper, key=len, reverse=True)          # new-product bag types
-        _sib = {}                                                  # bagType_upper -> (display, category)
-        for r in ms_base + weekly_combined:
-            _btk = str(r["bagType"]).upper().strip()
-            _sib.setdefault(_btk, (str(r["bagType"]).strip(), r.get("category", "")))
-        _have = {_key(r["productName"]) for r in ms_base}
-        _have |= {_key(r["productName"]) for r in weekly_combined}
-        _names = set()
-        for _src in ((_odoo_m or {}), (_odoo_w or {}), (_odoo_lw or {}), (_odoo_c or {}), _sk_odoo, _so_odoo):
-            _names |= set(_src.keys())
-        # …plus every ACTIVE sellable Odoo colour, even with no sale or shop stock yet (a colour
-        # sitting only in the warehouse — e.g. Amora Orange — is still one of its colours).
-        try:
-            from lib import db as _db
-            _cat_df = _db.run_query_cached(
-                """SELECT DISTINCT UPPER(pt."name") AS n FROM product_template pt
-                   WHERE pt.active AND pt.sale_ok AND pt.available_in_pos AND pt."name" NOT LIKE '%+%'""",
-                {}, ttl_min=60)
-            if _cat_df is not None:
-                _names |= set(_cat_df["n"])
-        except Exception:                                    # noqa: BLE001 — sold/stocked colours still show
-            pass
-        _mn_  = _keyed(_odoo_m,  _add_units)
-        _wn_  = _keyed(_odoo_w,  _add_units)
-        _lwn_ = _keyed(_odoo_lw, _add_units)
-        _cn_  = _keyed(_odoo_c,  _add_units) if _odoo_c is not None else {}
-        def _bt_of(u):
-            for _bt in _bts:
-                if u == _bt or u.startswith(_bt + " "):
-                    return _bt
-            return None
-        _added = 0
-        for _nm in sorted(_names):
-            _u = str(_nm).upper().strip()
-            if "+" in _u or "[REJECT]" in _u:
-                continue
-            _bt = _bt_of(_u)
-            _k = _key(_u)
-            if not _bt or _k in _have:
-                continue
-            _btd, _cat = _sib.get(_bt, (_bt.title(), ""))
-            _colour = _odoo_colour(_u, _bt, "—")
-            _m  = _mn_.get(_k) or {}
-            _w  = _wn_.get(_k) or {}
-            _lw = _lwn_.get(_k) or {}
-            _c  = _cn_.get(_k) or {}
-            _sk = int(_skn.get(_k, 0))
-            _so = int(_son.get(_k, 0))
-            _sr = int(_srn.get(_k, 0))
-            ms_base.append({"colour": _colour, "category": _cat, "productName": str(_nm).title(),
-                            "bagType": _btd, "kenyaSales": _m.get("kenya", 0), "outsideKenya": _m.get("outside", 0),
-                            "mpostKenya": 0, "mpostOutside": 0, "sKenya": _sk, "sOutside": _so, "sRestock": _sr})
-            weekly_combined.append({"colour": _colour, "category": _cat, "productName": str(_nm).title(),
-                            "bagType": _btd, "weeklySales": _w.get("kenya", 0) + _w.get("outside", 0), "wpostKenya": 0, "wpostOutside": 0,
-                            "sKenya": _sk, "sOutside": _so, "sRestock": _sr,
-                            "lastWeekKenya": _lw.get("kenya", 0), "lastWeekOutside": _lw.get("outside", 0),
-                            **({"customKenya": _c.get("kenya", 0), "customOutside": _c.get("outside", 0)}
-                               if _odoo_c is not None else {})})
-            _have.add(_k)
-            _added += 1
-        if _added:
-            print("  Colour variants added : %d Odoo colour(s) missing from the sheet" % _added)
+    _bts = sorted(names_upper, key=len, reverse=True)          # new-product bag types
+    _sib = {}                                                  # bagType_upper -> (display, category)
+    for r in ms_base + weekly_combined:
+        _btk = str(r["bagType"]).upper().strip()
+        _sib.setdefault(_btk, (str(r["bagType"]).strip(), r.get("category", "")))
+    _have = {_key(r["productName"]) for r in ms_base}
+    _have |= {_key(r["productName"]) for r in weekly_combined}
+    _names = set()
+    for _src in ((_odoo_m or {}), (_odoo_w or {}), (_odoo_lw or {}), (_odoo_c or {}), _sk_odoo, _so_odoo):
+        _names |= set(_src.keys())
+    # …plus every ACTIVE sellable Odoo colour, even with no sale or shop stock yet (a colour
+    # sitting only in the warehouse — e.g. Amora Orange — is still one of its colours).
+    try:
+        from lib import db as _db
+        _cat_df = _db.run_query_cached(
+            """SELECT DISTINCT UPPER(pt."name") AS n FROM product_template pt
+               WHERE pt.active AND pt.sale_ok AND pt.available_in_pos AND pt."name" NOT LIKE '%+%'""",
+            {}, ttl_min=60)
+        if _cat_df is not None:
+            _names |= set(_cat_df["n"])
+    except Exception as _e:                              # noqa: BLE001 — sold/stocked colours still show
+        print(f"  Odoo colour list unavailable ({_e}) — only sold / stocked colours listed")
+    _mn_  = _keyed(_odoo_m,  _add_units)
+    _wn_  = _keyed(_odoo_w,  _add_units)
+    _lwn_ = _keyed(_odoo_lw, _add_units)
+    _cn_  = _keyed(_odoo_c,  _add_units) if _odoo_c is not None else {}
+    def _bt_of(u):
+        for _bt in _bts:
+            if u == _bt or u.startswith(_bt + " "):
+                return _bt
+        return None
+    _added = 0
+    for _nm in sorted(_names):
+        _u = str(_nm).upper().strip()
+        if "+" in _u or "[REJECT]" in _u:
+            continue
+        _bt = _bt_of(_u)
+        _k = _key(_u)
+        if not _bt or _k in _have:
+            continue
+        _btd, _cat = _sib.get(_bt, (_bt.title(), ""))
+        _colour = _odoo_colour(_u, _bt, "—")
+        _m  = _mn_.get(_k) or {}
+        _w  = _wn_.get(_k) or {}
+        _lw = _lwn_.get(_k) or {}
+        _c  = _cn_.get(_k) or {}
+        _sk = int(_skn.get(_k, 0))
+        _so = int(_son.get(_k, 0))
+        _sr = int(_srn.get(_k, 0))
+        ms_base.append({"colour": _colour, "category": _cat, "productName": str(_nm).title(),
+                        "bagType": _btd, "kenyaSales": _m.get("kenya", 0), "outsideKenya": _m.get("outside", 0),
+                        "mpostKenya": 0, "mpostOutside": 0, "sKenya": _sk, "sOutside": _so, "sRestock": _sr})
+        weekly_combined.append({"colour": _colour, "category": _cat, "productName": str(_nm).title(),
+                        "bagType": _btd, "weeklySales": _w.get("kenya", 0) + _w.get("outside", 0), "wpostKenya": 0, "wpostOutside": 0,
+                        "sKenya": _sk, "sOutside": _so, "sRestock": _sr,
+                        "lastWeekKenya": _lw.get("kenya", 0), "lastWeekOutside": _lw.get("outside", 0),
+                        **({"customKenya": _c.get("kenya", 0), "customOutside": _c.get("outside", 0)}
+                           if _odoo_c is not None else {})})
+        _have.add(_k)
+        _added += 1
+    if _added:
+        print("  Colour variants added : %d Odoo colour(s) missing from the catalogue" % _added)
 
-    # Full catalogue (every product) vs. the new-products subset used by cards/charts
-    all_monthly_combined = ms_base
-    all_weekly_combined  = weekly_combined
     monthly_combined = [r for r in ms_base         if r["bagType"].upper() in names_upper]
     weekly_combined  = [r for r in weekly_combined if r["bagType"].upper() in names_upper]
 
     return (new_product_names, total_target, total_sales, total_deficit,
-            monthly_combined, weekly_combined, product_targets,
-            all_monthly_combined, all_weekly_combined)
+            monthly_combined, weekly_combined, product_targets)
 
 
 # ── RUN ───────────────────────────────────────────────────────
 
 print("Fetching data from Google Sheets...")
 (new_product_names, total_target, total_sales, total_deficit,
- monthly_combined, weekly_combined, product_targets,
- all_monthly_combined, all_weekly_combined) = fetch_new_products_data()
+ monthly_combined, weekly_combined, product_targets) = fetch_new_products_data()
 
 product_count    = len(new_product_names)
-total_lifetime   = sum(p.get("lifetime", 0) for p in product_targets)
 sales_pct        = (total_sales / total_target * 100) if total_target else 0
 monthly_kenya    = sum(r["kenyaSales"]   for r in monthly_combined)
 monthly_outside  = sum(r["outsideKenya"] for r in monthly_combined)
 mpost_kenya      = sum(r["mpostKenya"]   for r in monthly_combined)
 mpost_outside    = sum(r["mpostOutside"] for r in monthly_combined)
-m_skenya         = sum(r["sKenya"]       for r in monthly_combined)
-m_soutside       = sum(r["sOutside"]     for r in monthly_combined)
-m_srestock       = sum(r["sRestock"]     for r in monthly_combined)
 weekly_total     = sum(r["weeklySales"]  for r in weekly_combined)
 wpost_kenya      = sum(r["wpostKenya"]   for r in weekly_combined)
 wpost_outside    = sum(r["wpostOutside"] for r in weekly_combined)
@@ -722,23 +548,6 @@ WEEKLY_POSTS_HISTORY = paths.data("new_products_weekly_history.json")
 
 def _np_week_start(d):
     return d - timedelta(days=(d.weekday() + 1) % 7)
-
-def _np_complete_weeks_in_month(ref=None):
-    """Total perfect weeks in the month (Sun–Sat weeks with >=5 days in it)."""
-    d = ref or (date.today() - timedelta(days=1))
-    year, month = d.year, d.month
-    ms = date(year, month, 1)
-    me = (date(year + 1, 1, 1) if month == 12 else date(year, month + 1, 1)) - timedelta(days=1)
-    ws = ms - timedelta(days=(ms.weekday() + 1) % 7)
-    n = 0
-    while ws <= me:
-        days_in = sum(1 for i in range(7)
-                      if (ws + timedelta(days=i)).year == year
-                      and (ws + timedelta(days=i)).month == month)
-        if days_in >= 5:
-            n += 1
-        ws += timedelta(days=7)
-    return max(n, 1)
 
 def _np_perfect_week_index(d):
     """Ordinal among the month's perfect weeks (>=5 days in month), so the first
@@ -783,17 +592,19 @@ def update_np_weekly_history():
     This month's weeks are RECALCULATED from Odoo on every run (Kenya + outside), so a week's
     bags/% always match the live last-week figure — nothing frozen mid-week. Posts follow the
     posting rule: WEEKLY_MARKETING_POST (read now) is the LAST COMPLETE week's posting work, so
-    it is written to that week; the current week carries 0 posts."""
+    it is written to that week; the current week carries 0 posts. The month is the page's (M_START,
+    the targets' month): on the 1st the new month's weeks start and last month's stay as stored."""
     today = date.today()
     cur_ws = _np_week_start(today)
     last_ws = cur_ws - timedelta(days=7)
-    ref = today - timedelta(days=1)
+    ref = min(today, M_END)
     weeks = []
     if os.path.exists(WEEKLY_POSTS_HISTORY):
         try:
-            with open(WEEKLY_POSTS_HISTORY, "r") as f:
+            with open(WEEKLY_POSTS_HISTORY, encoding="utf-8") as f:
                 weeks = json.load(f).get("weeks", [])
-        except (ValueError, OSError):
+        except (ValueError, OSError) as e:
+            warn(f"Weekly history unreadable ({e}) — started again.")
             weeks = []
     by_ws = {w.get("weekStart"): w for w in weeks}
 
@@ -801,7 +612,7 @@ def update_np_weekly_history():
         return by_ws.setdefault(ws.isoformat(), {"weekStart": ws.isoformat(), "month": ws.strftime("%b"),
                                                  "weeklyTotal": 0, "kenyaPosts": 0, "outsidePosts": 0})
 
-    # The week the run belongs to (ref = yesterday) and the week the posting sheet describes.
+    # The week the run belongs to (ref = today) and the week the posting sheet describes.
     _row(_np_week_start(ref))["month"] = ref.strftime("%b")
     lw = _row(last_ws)
     lw["kenyaPosts"], lw["outsidePosts"] = wpost_kenya, wpost_outside
@@ -824,54 +635,20 @@ def update_np_weekly_history():
                 if bags is not None:
                     w["weeklyTotal"] = bags
             if live or w.get("pct") is None:
-                _wcw = _np_complete_weeks_in_month(ref=_idx_day)
+                _wcw = new_products_list.complete_weeks(_idx_day)
                 _wtgt = round(total_target / _wcw) if _wcw else 0
                 w["pct"] = round(safe_int(w.get("weeklyTotal")) / _wtgt * 100, 2) if _wtgt else 0
-        except Exception:
-            pass
-    with open(WEEKLY_POSTS_HISTORY, "w") as f:
-        json.dump({"weeks": weeks}, f, indent=2)
+        except Exception as e:                         # noqa: BLE001 — keep the stored figures for that week
+            warn(f"Week of {w.get('weekStart')} not recalculated ({e}) — its stored figures are shown.")
+    paths.write_atomic(WEEKLY_POSTS_HISTORY, json.dumps({"weeks": weeks}, indent=2, ensure_ascii=False))
     return weeks
 
 np_weekly_history = update_np_weekly_history()
 
 # Weekly target = new-product monthly target ÷ perfect weeks in the month
-np_complete_weeks   = _np_complete_weeks_in_month()
+np_complete_weeks   = new_products_list.complete_weeks(M_START)
 weekly_target       = round(total_target / np_complete_weeks) if np_complete_weeks else 0
 weekly_sales_pct    = (weekly_total / weekly_target * 100) if weekly_target else 0
-
-# ── Prior-month comparison line (dotted, like Current Performance's weekly chart) ──
-# Sourced from this file's OWN weekly-history snapshot (new_products_weekly_history.json) rather
-# than monthly_report_history.json, which doesn't carry a per-new-product weekly breakdown.
-np_prev_weekly, np_prev_label, np_cur_label = [], "", ""
-if np_weekly_history:
-    _cur_mo = np_weekly_history[-1].get("month", "")
-    np_cur_label = _cur_mo
-    _prev_mo = next((w.get("month", "") for w in reversed(np_weekly_history) if w.get("month") != _cur_mo), "")
-    if _prev_mo:
-        np_prev_label = _prev_mo
-        np_prev_weekly = [{"label": w.get("label", ""), "pct": w.get("pct") or 0}
-                          for w in np_weekly_history if w.get("month") == _prev_mo]
-
-# ── Merged copies for the per-colour table ONLY (new_products.html's "Sales
-# vs Posts (per Colour)" table). Built from monthly_combined/weekly_combined/
-# all_monthly_combined/all_weekly_combined AFTER every total above (monthly_kenya,
-# mpost_kenya, m_skenya, weekly_total, ...) has already been computed from the
-# UNMERGED lists, so those totals are unaffected. Injected under separate NP.pc*
-# keys — NP.monthlyCombined/NP.weeklyCombined/NP.allMonthlyCombined/
-# NP.allWeeklyCombined stay exactly as they were, for the Top 10 chart,
-# dead-stock/runway guidance, colour-guidance trend and product-targets chart,
-# which all read those keys directly and must keep showing every variant.
-_MONTHLY_NUMERIC_FIELDS = ["kenyaSales", "outsideKenya", "mpostKenya", "mpostOutside",
-                           "sKenya", "sOutside", "sRestock"]
-_WEEKLY_NUMERIC_FIELDS  = ["weeklySales", "wpostKenya", "wpostOutside",
-                           "sKenya", "sOutside", "sRestock",
-                           "lastWeekKenya", "lastWeekOutside"] + (["customKenya", "customOutside"] if NP_CUSTOM else [])
-pc_monthly_combined     = _merge_rows_by_base_colour(monthly_combined,     _MONTHLY_NUMERIC_FIELDS)
-pc_weekly_combined      = _merge_rows_by_base_colour(weekly_combined,      _WEEKLY_NUMERIC_FIELDS)
-pc_all_monthly_combined = _merge_rows_by_base_colour(all_monthly_combined, _MONTHLY_NUMERIC_FIELDS)
-pc_all_weekly_combined  = _merge_rows_by_base_colour(all_weekly_combined,  _WEEKLY_NUMERIC_FIELDS)
-
 
 # ── OUT OF STOCK — CALL BACK (WhatsApp Monitoring) ────────────
 # Distinct people who asked for each new product while it was out of stock, per shop. Same
@@ -898,19 +675,15 @@ print(f"  OOS call-backs        : {sum(v['total'] for v in np_oos.get('lifetime'
 
 
 # ── SALES BY SHOP (new product × shop table — docs/new-products.md › Sales by Shop) ──
-SHOP_CODES = [("STR", "starmall"), ("MSA", "mombasa"), ("NAK", "nakuru"), ("ELD", "eldoret"), ("KSM", "kisumu"),
-              ("MER", "meru"), ("THK", "thika"), ("HAZ", "hazina"), ("KIT", "kitengela"), ("WEB", "website sales"),
-              ("NAN", "nanyuki"), ("KAK", "kakamega"), ("HTN", "hilton"), ("SNZ", "sinza"), ("UGD", "uganda"),
-              ("KSII", "kisii"), ("KTD", "ktda shop"), ("BSA", "busia"), ("RGI", "rongai"), ("NYR", "nyeri")]
-_TILL_CODE = {t: c for c, t in SHOP_CODES}
-_TILL_CODE.update({"dar-es-alam": "SNZ", "ktda": "KTD", "website": "WEB"})
+SHOP_CODES, _TILL_CODE = new_products_list.SHOP_CODES, new_products_list.TILL_CODE
 SHOP_SALES_SQL = """
 SELECT pt."name" AS product, lower(COALESCE(pc."name", '')) AS till, SUM(pl.qty) AS q
 FROM pos_order p JOIN POS_LINES(p) pl ON pl.order_id = p.id
 LEFT JOIN pos_session ps ON p.session_id = ps.id LEFT JOIN pos_config pc ON ps.config_id = pc.id
 JOIN product_product pp ON pp.id = pl.product_id JOIN product_template pt ON pt.id = pp.product_tmpl_id
 LEFT JOIN product_category pcat ON pcat.id = pt.categ_id
-WHERE p.state IN ('done', 'invoiced', 'paid') AND pl.qty <> 0 AND p.date_order::date BETWEEN :s AND :e
+WHERE p.state IN ('done', 'invoiced', 'paid') AND pl.qty <> 0
+  AND (p.date_order AT TIME ZONE 'UTC' AT TIME ZONE 'Africa/Nairobi')::date BETWEEN :s AND :e
   AND pt."name" NOT LIKE '%+%' AND COALESCE(pcat."name", '') NOT ILIKE '%Pos%'
   AND lower(COALESCE(pc."name", '')) <> 'staff pos'
 GROUP BY 1, 2
@@ -928,9 +701,13 @@ def shop_sales(names, start, end):
     params = {"s": start.isoformat(), "e": end.isoformat()}
     rows = []                                             # (product, shop code, units)
     df = db.run_query(SHOP_SALES_SQL, params)
-    for r in (df.itertuples() if df is not None else []):
+    if df is None:
+        raise RuntimeError("Odoo till sales by shop couldn't be read")
+    for r in df.itertuples():
         rows.append((r.product, _TILL_CODE.get(str(r.till), "OTH"), float(r.q)))
     df = db.run_query(queries.CORPORATE_BAG_LINES, {"start_date": params["s"], "end_date": params["e"]})
+    if df is None:
+        warn(f"Corporate app sales couldn't be read for {start:%d %b} – {end:%d %b} — CORP shows 0.")
     for r in (df.itertuples() if df is not None else []):
         if float(r.bags or 0):
             rows.append((r.product, "CORP", float(r.bags)))
@@ -966,7 +743,7 @@ try:
     _lw = shop_sales_data["lastweek"]["rows"]
     print(f"  Sales by shop (last week): {sum(sum(v.values()) for v in _lw.values())} bags across {len(_lw)} new products")
 except Exception as _err:                                     # noqa: BLE001 — the table just hides
-    print(f"  Sales by shop unavailable ({_err})")
+    warn(f"Sales by shop unavailable ({_err}).")
     shop_sales_data = {}
 
 
@@ -1012,16 +789,12 @@ inline_script = (
     f'  productCount:    {product_count},\n'
     f'  totalTarget:     "{fmt_int(total_target)}",\n'
     f'  totalSales:      "{fmt_int(total_sales)}",\n'
-    f'  totalLifetime:   "{fmt_int(total_lifetime)}",\n'
     f'  totalDeficit:    "{fmt_int(total_deficit)}",\n'
     f'  salesPct:        "{fmt_pct(sales_pct)}",\n'
     f'  monthlyKenya:    "{fmt_int(monthly_kenya)}",\n'
     f'  monthlyOutside:  "{fmt_int(monthly_outside)}",\n'
     f'  mpostKenya:      "{fmt_int(mpost_kenya)}",\n'
     f'  mpostOutside:    "{fmt_int(mpost_outside)}",\n'
-    f'  mSKenya:         "{fmt_int(m_skenya)}",\n'
-    f'  mSOutside:       "{fmt_int(m_soutside)}",\n'
-    f'  mSRestock:       "{fmt_int(m_srestock)}",\n'
     f'  productTargets:  {json.dumps(product_targets, ensure_ascii=False, separators=(",", ":"))},\n'
     f'  weeklyTotal:     "{fmt_int(weekly_total)}",\n'
     f'  weeklyTarget:    "{fmt_int(weekly_target)}",\n'
@@ -1039,20 +812,13 @@ inline_script = (
     f'  productNames:    {json.dumps(new_product_names, ensure_ascii=False, separators=(",", ":"))},\n'
     f'  monthlyCombined: {json.dumps(monthly_combined, ensure_ascii=False, separators=(",", ":"))},\n'
     f'  weeklyCombined:  {json.dumps(weekly_combined, ensure_ascii=False, separators=(",", ":"))},\n'
-    f'  allMonthlyCombined: {json.dumps(all_monthly_combined, ensure_ascii=False, separators=(",", ":"))},\n'
-    f'  allWeeklyCombined:  {json.dumps(all_weekly_combined, ensure_ascii=False, separators=(",", ":"))},\n'
-    f'  pcMonthlyCombined: {json.dumps(pc_monthly_combined, ensure_ascii=False, separators=(",", ":"))},\n'
-    f'  pcWeeklyCombined:  {json.dumps(pc_weekly_combined, ensure_ascii=False, separators=(",", ":"))},\n'
-    f'  pcAllMonthlyCombined: {json.dumps(pc_all_monthly_combined, ensure_ascii=False, separators=(",", ":"))},\n'
-    f'  pcAllWeeklyCombined:  {json.dumps(pc_all_weekly_combined, ensure_ascii=False, separators=(",", ":"))},\n'
     f'  weeklyPostsHistory: {json.dumps(np_weekly_history, separators=(",", ":"))},\n'
-    f'  npPrevWeekly: {json.dumps(np_prev_weekly, ensure_ascii=False, separators=(",", ":"))},\n'
-    f'  npPrevLabel:  {json.dumps(np_prev_label, ensure_ascii=False)},\n'
-    f'  npCurLabel:   {json.dumps(np_cur_label, ensure_ascii=False)},\n'
     f'  oos:          {json.dumps(np_oos, ensure_ascii=False, separators=(",", ":"))},\n'
     f'  shopSales:    {json.dumps(shop_sales_data, ensure_ascii=False, separators=(",", ":"))},\n'
     f'  runway:       {json.dumps(np_runway, ensure_ascii=False, separators=(",", ":"))},\n'
     f'  whyMoved:     {json.dumps(np_why_moved, ensure_ascii=False, separators=(",", ":"))},\n'
+    f'  month:        {json.dumps(M_START.strftime("%Y-%m"))},\n'
+    f'  warning:      {json.dumps(" ".join(NP_WARNINGS), ensure_ascii=False)},\n'
     f'  custom:       {json.dumps(NP_CUSTOM_BLOCK, ensure_ascii=False)}\n'
     "};\n"
     "</script>\n"

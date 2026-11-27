@@ -6,7 +6,7 @@
 - **Data markers:** `<!-- PERF_DATA_START -->…<!-- PERF_DATA_END -->` (const `PERF`) and
   `<!-- PROJ_DATA_START -->…<!-- PROJ_DATA_END -->` (const `PROJ`, from
   `forward_projections.py`)
-- **State files:** `previous_snapshot.json` (last period's values),
+- **State files:** `previous_snapshot.json` (last week's bags, fallback only),
   `monthly_report_history.json` (prior-month weekly series for the comparison chart)
 
 ## What the page shows
@@ -438,7 +438,25 @@ the quote in Odoo is unchanged (Won only shows in the Sales figures once Odoo in
 
 ## Data sources
 
-- **MONTHLY_TARGET** sheet: col C target, D sales, E deficit (summed).
+- **Target:** the month's Odoo targets split per bag (docs/product-targets.md). No Odoo target yet → the cards say
+  so (`targetNote`: "No December 2026 bag target from Odoo yet"), Sales % shows "No target" rather than 0%.
+- **Weekly Sales** = `weekly_sales_db.json` only (written by `weekly_sales.py`); missing or another week's file →
+  0 with a warning in the build log. The WEEKLY_SALES sheet tab is no longer read.
+- **Dates and money (26 Nov 2026):** every sales query buckets orders by **Nairobi day**
+  (`date_order AT TIME ZONE 'UTC' AT TIME ZONE 'Africa/Nairobi'`; Odoo stores UTC, so orders between midnight and 03:00
+  Kenya time used to land on the previous day — 7 Nyeri orders on Sun 8 Nov counted Sat 7 Nov). TZS / UGX money is
+  turned into KES with **the order's own Odoo rate** (`pos_order.currency_rate`: 25 TZS, 34.48 UGX per KES), not a
+  hard-coded ÷25 / ÷29 on till names.
+- **Corporate unavailable:** if a Corporate-app read fails (e.g. a `denri_corporate_*` column renamed) the build
+  prints the error and sets `corporateError`; the Sales card says "corporate unavailable" and the Forecasted card
+  "corporate unavailable: tills only" instead of quietly showing tills only.
+- **Weekly Sales across a month change** (26 Nov 2026): when this Sun–Sat week started last month, its two parts
+  come straight from Odoo (`BAGS_SOLD_TOTAL`): this month = 1st → today (`weeklyThisMonth`,
+  `weeklyThisMonthDays`), last month = week start → last day of last month (`weeklyCarryover` = `prevMonthWeekly`,
+  `prevMonthDays`, `carryoverMonth`). E.g. Tue 1 Dec 2026: 1 Dec (1 day) and 29–30 Nov (2 days). A week that starts
+  on the 1st (Sun 1 Nov 2026) has no last-month part. *Replaced* `month_boundary.json`, which saved whatever the last
+  run of a month saw (Oct kept 2,193 against a real 25–31 Oct 3,365), showed 31 days on 1 Nov, and caused git merge
+  conflicts between the two PCs.
 - Real weekly/monthly **bags** are refreshed from Postgres first (`weekly_sales.py`,
   `monthly_sales.py`) so the sales figures are live, not stale sheet values.
 - **The page's Refresh also rebuilds the offer split** (`self_made_combos.py` → `bags_on_offer.py`, before
@@ -458,8 +476,8 @@ the quote in Odoo is unchanged (Won only shows in the Sales figures once Odoo in
 
 ## Manual inputs
 
-- The week's minimum bags target: set it in the **Actions** panel under the page (see "Acting on the page").
-  `bare_minimum` in `current_performance.py` is only the fallback when Supabase can't be read.
+- The week's minimum bags target: set it in the **Actions** panel under the page (see "Acting on the page");
+  `forward_projections.py` works out the floor when none is set.
 - `forward_projections.py` holds the projection assumptions (re-run to pick up edits).
 
 ## Month scope

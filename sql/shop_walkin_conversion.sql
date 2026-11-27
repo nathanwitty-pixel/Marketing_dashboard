@@ -26,7 +26,7 @@ counts AS (
   GROUP BY 1, 2
 ),
 receipts AS (
-  SELECT s.shop, p.date_order::date AS day, p.id,
+  SELECT s.shop, (p.date_order AT TIME ZONE 'UTC' AT TIME ZONE 'Africa/Nairobi')::date AS day, p.id,
     SUM(CASE WHEN pl.qty > 0
               AND COALESCE(pt."name", '') NOT ILIKE '%Delivery%'
               AND COALESCE(pt."name", '') NOT ILIKE '%Gift Bag%'
@@ -40,7 +40,7 @@ receipts AS (
   LEFT JOIN product_product pp ON pp.id = pl.product_id
   LEFT JOIN product_template pt ON pt.id = pp.product_tmpl_id
   CROSS JOIN params dr
-  WHERE p.date_order::date BETWEEN dr.start_date AND dr.end_date
+  WHERE (p.date_order AT TIME ZONE 'UTC' AT TIME ZONE 'Africa/Nairobi')::date BETWEEN dr.start_date AND dr.end_date
     AND p.state IN ('done', 'invoiced', 'paid')
     AND p.amount_total > 0
   GROUP BY 1, 2, 3

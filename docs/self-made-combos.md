@@ -57,24 +57,19 @@ Three areas, all scoped to the **current live month** (`report_month.live_month_
      rolls into one **JUMBO+JUMBO** row per week — week 1 carries the early self-made-style
      CBRs that ran before the official product existed, and it keeps tracking as
      JUMBO+JUMBO from week 2 on. Self-made combos keep their own name in the breakdown.
-   - **Week-1 JUMBO+JUMBO "sold as singles" backfill** (`JJ_WK1_PAIRS_SQL`, `jj_wk1_pairs`):
-     in week 1 the combo button wasn't in use, so pairs were rung as two separate single
-     Jumbos. We count them at the **receipt level** — a sale with 2+ single Jumbos =
-     `floor(units/2)` combos (a lone single Jumbo is a genuine one-bag customer and is
-     NOT counted) — and add that to JUMBO+JUMBO's **week-1 sold + unit total** (both the
-     card `weeks[0]` and the weekly breakdown). Applied to **week 1 only** (button is used
-     from week 2). **Units only** — the credit is added *after* `monetary_implication`, so
-     revenue / discount % stay on the actual button-rung combos (the pairs' money is
-     already counted as single-bag sales). The card shows a note: "Wk 1 includes N rung as
-     single Jumbos". Validated Sep 2026: 10 rung + 51 sold-as-singles = 61 (Hilton 10,
-     Mombasa 7, Hazina 6, … matching the shops' own tallies).
+   - **No Jumbo+Jumbo backfill (removed 26 Nov 2026).** September's week-1 patch that counted receipts with
+     2+ single Jumbos as JUMBO+JUMBO combos ran every month (Nov Wk 1 showed "JUMBO+JUMBO 19", a combo not on
+     November's list and not in that week's 238). Weekly rows now add up to the week's total.
    - **The sheet is the source of truth for the monthly running list** — any extra combo
-     in Odoo that isn't on it is self-made. If the sheet can't be read, the code falls
-     back to the old heuristic (`include_all` AND not CBR).
+     in Odoo that isn't on it is self-made. **Each month is classified against its own list**
+     (`build_payload(m_start)` → `_read_offer_analysis(month)` → `offer_data.build(month)`), so the
+     Monthly Report built on the 1st judges the finished month by that month's list (October: 822 running /
+     151 self-made against October's list; 452 / 521 against November's). If the list can't be read, the
+     code prints a WARNING and falls back to the old heuristic (`include_all` AND not CBR).
    - Only products whose name matches `LIKE '%+%'` are combos ("A + B").
    - Running cards show each component **bag** with `· N sold` = the units of that bag
      *printed inside combos* (component attribution, see below).
-2. **Region selector** (Kenya / Sinza / Uganda pills) — combo/singles/specials guidance
+2. **Region selector** (Kenya / Sinza / Uganda pills) — combo/singles guidance
    cards per region with a Type dropdown, a sales-vs-stock chart, and per-bag stock
    (never summed across bags).
 3. **Power Deals vs Deal of the Week** — the Kenya deals sheet, enriched with live Odoo
@@ -122,12 +117,16 @@ combo cards (`groups[combos].cards[].total`).
 
 - **Odoo combos:** `COMBO_SQL` (name `LIKE '%+%'`, `is_cbr`, `include_all`,
   `colour_options`), `COMBO_WEEKLY_SQL`, `MONTH_WEEKLY_SQL` (Aug baseline + Sept-so-far),
-  `REQUEST_SQL` (CBR log).
+  `REQUEST_SQL` (CBR log) — **Kenya tills only** (26 Nov 2026), like `CBR_REQUESTS_BY_SHOP_SQL`: the "Combo
+  requests" KPI counted Dar-es-Alam / Uganda requests too (Nov: 164 vs 136 in the by-shop panel). The KPI also
+  goes to Supabase History, so history rows written before then include those markets.
 - **Component attribution:** `COMBO_COMPONENTS_SQL` reads
   `combo_product_attribute_values` (a Python-literal string on `pos_order_line`) →
   `ast.literal_eval` → the actual bag colour chosen → matched to a bag type. This is how
   a running card's component `sold` count is computed (what was *printed*, not the
-  standalone sale of the same bag).
+  standalone sale of the same bag). A **refund** line's own list is `[]`, so it takes the refunded sale line's
+  list (`refunded_orderline_id`, `_line_attrs`) — otherwise a refund took the combo off but not its bags
+  (Nov: Safiri+Standard/Antitheft showed 322 bags for 157 combos).
 - **Deals from the posters — `deals_kenya.csv` (from October 2026, wins over the sheet).** The
   user now picks the deals from the **"Denri's Weekly Hot Picks" poster images**, transcribed into
   `deals_kenya.csv`: the sheet's columns (Tier · Month · Product · Location · Type · Original ·
@@ -152,8 +151,8 @@ combo cards (`groups[combos].cards[].total`).
   location). Location alias: `"Nairobi Town" → "Starmall"`.
 - **Deal sales:** `DEAL_SALES_SQL` / `DEAL_WEEKLY_SQL` (Kenya tills, `name NOT LIKE '%+%'`
   so combo products don't leak into deals), `DEAL_SALES_BY_SHOP_SQL` (per-till).
-- **Region combos/singles/stock:** `offer_data.py` (COMBOS sheet — Sinza B34:C57,
-  Uganda B61:B63) surfaced via `_read_offer_analysis()`.
+- **Region combos/singles/stock:** `offer_data.py` (offers_monthly.csv lists) surfaced via
+  `_read_offer_analysis(month)` (once per build; a failure prints a WARNING).
 - **Stock:** the offer sheet's Kenya stock, with an **Odoo live fallback** for any bag the
   sheet reports as 0 (`_odoo_stock_for(codes)`), plus **per-shop** live stock
   (`_odoo_stock_by_shop`).
@@ -169,14 +168,8 @@ Until 25 Sep 2026 the single-bag queries didn't exclude sub-lines, so a bag prin
 was **also** counted as a single sale (units only — revenue was unaffected since sub-lines are 0).
 Every single-bag query now has `AND NOT COALESCE(pl.sub_product_line, false)`: the deal queries
 (`DEAL_SALES_SQL`, `DEAL_WEEKLY_SQL`, `DEAL_SALES_BY_SHOP_SQL`, `DEAL_SALES_SHOP_WEEK_SQL`), the
-not-on-offer bag sales (`_bag_sales_sql`, `_bag_sales_daily_sql`), `SINGLES_BY_SHOP_SQL` and
-`JJ_WK1_PAIRS_SQL`. Combo queries (`LIKE '%+%'`) never matched sub-lines, so they're unchanged.
+not-on-offer bag sales (`_bag_sales_sql`, `_bag_sales_daily_sql`) and `SINGLES_BY_SHOP_SQL`. Combo queries (`LIKE '%+%'`) never matched sub-lines, so they're unchanged.
 
-- **Week-1 Jumbo + Jumbo backfill:** the 10 JUMBO+JUMBO combos rung in week 1 each carried two Jumbo
-  sub-lines on one receipt, which the "2+ single Jumbos" rule counted as 10 extra pairs — 51 became
-  **41** once sub-lines are excluded, so the week-1 figure is 10 rung + 41 sold-as-singles = **51**
-  (previously reported as 61 and said to match the shops' tallies — that total included the rung
-  combos twice). Put `JJ_WK1_PAIRS_SQL` back to include sub-lines if the shops' 61 is confirmed.
 - The New Products page (`queries._BAGS_WHERE`) already excluded sub-lines; the Current Performance
   "bags sold" total deliberately **includes** them (every bag that left the shop).
 
@@ -335,8 +328,10 @@ hover globals stay consistent; `wireDowHover()` re-runs after each switch.
 ## Combo ⇄ Deal-of-the-Week cross-links (tier-aware hovers)
 
 Shared global helpers (top of the main `<script>`, keyed off the live `SMC`): `smcCurTier()` =
-the tier we're measuring now (the `tierCompare` tier whose window holds the live week — Tier 2
-in-period); `smcCombosForBag(name)` = running combos a bag is a component of (prefix-matched
+the tier we're measuring now (the **latest** `tierCompare` tier whose window holds the live week and that
+has deals — Tier 2's default window stays "in progress" with no deals once the regional waves run, so Nov 2026
+picks Tier 4; Python `_cur_tier` uses the same rule for Shops Efficiency's Deal-of-the-Week overlap in
+`combos_by_shop.json`, which was fixed to Tier 2 and came out empty for every shop); `smcCombosForBag(name)` = running combos a bag is a component of (prefix-matched
 both ways); `smcDowForBag(name)` = the **current-tier** Deal-of-the-Week entry for a bag. Used in
 three places so the combo and DoW sides show how they affect each other:
 
@@ -411,7 +406,7 @@ Built in the browser from data already on the page.
 `_WK_EXPR` too (`:anchor` = the Sunday on or before the month start). `_combo_button_usage` adds
 `weeks {week no.: rung}` to each `usage.shops[]` row. A shop's weeks always sum to its `rung`.
 Checked 9 Oct 2026: Hilton 26 / 32, KTDA 13 / 23, Eldoret 10 / 25; all shops 108 / 163. These are
-button-rung only, so the card's week-1 Jumbo + Jumbo "sold as singles" backfill isn't split by shop. If
+button-rung only. If
 the page was built before this change (no `weeks`), the week columns are hidden.
 
 The standalone panel `#smc-usage-panel` still exists but is
@@ -537,12 +532,20 @@ the page template, outside the SMC_DATA markers, so regenerating doesn't touch i
 ## Monetary implication (`#smc-mi-panel`, `SMC.monetaryImplication`)
 
 The money given away by bundling. Per combo, **Expected** = the combo's bags valued at
-their **full individual price** (`bag_original_prices.json`, editable) × units printed;
+their **full individual price** × units printed;
 **Actual** = the combo's real revenue; **Discount** = Expected − Actual. Running uses the
-card's component prints (`bags[].sold`); self-made uses the name's component bags ×
-combo units. Shown as two tables (running / self-made) + KPI cards comparing the two
-(e.g. running ~22% discount vs self-made ~10%). Prices missing from the JSON are flagged
-per row (ⓘ) and understate that combo's Expected.
+card's component prints (`bags[].sold`); self-made values each `+` part of the name as one bag
+(`_combo_full_price`: "Jumbo Grey + Jumbo Black" = two Jumbos) × combo units. Shown as two tables
+(running / self-made) + KPI cards comparing the two.
+- **Prices (26 Nov 2026, user's call):** Odoo's bag family price, `product_family.original_price` (a product's
+  `product_template.family_id`; "[REJECT]" families skipped). `bag_original_prices.json` only for bags Odoo has no
+  price for — the build prints them ("JSON fallback for N: …"). The JSON keys stay the catalogue bag list
+  (`bag_classifier`). Odoo also has `family_combo` / `family_combo_line` (combo → family, price, revenue share);
+  not used here yet.
+- **Unpriced bags:** a part of a combo that matches no bag ("School" in "Jumbo + Antitheft + School Combo") or a
+  bag with no price goes to `missingPrice` (ⓘ on the row). Such a combo shows "—" for discount and is **left out
+  of the totals** (`runTotals` / `smTotals.unpriced` = how many; the Total row says "without N unpriced"), so an
+  unpriced bag can't make a negative "given away".
 
 ## Bags not on offer — per market (Kenya / Sinza / Uganda)
 
@@ -578,7 +581,7 @@ Cairo Backpack→Cairo BP, Briefcase→Brief Case, …) any of that market's on-
   components + Deal-of-Week + Power-Deal products.
 - **Sinza** (`#smc-noffer-sinza-panel`, `SMC.bagsNotOnOfferSinza`, TSh) — till scope
   `BAG_SALES_SINZA_SQL` (sinza + dar-es-alam). On-offer = the component bags of the Sinza
-  sheet **combos + singles + specials** (`_region_on_offer_bags(payload, "sinza")`).
+  sheet **combos + singles** (`_region_on_offer_bags(payload, "sinza")`).
 - **Uganda** (`#smc-noffer-uganda-panel`, `SMC.bagsNotOnOfferUganda`, USh) — till scope
   `BAG_SALES_UGANDA_SQL` (uganda). On-offer = the Uganda sheet **combos + singles**.
 
@@ -693,7 +696,7 @@ the colour is the colour **family** (`lib/colours.family` — Maroon → Red, Ch
 **Offers list:** `offers_monthly.csv` — the month's Sinza (Tanzania) and Uganda singles + combos as the user
 sends them: `Month · Market · Type (Single/Combo) · Name (as given) · Bags · Was · Now · Disc · Currency ·
 Was KSH · Now KSH`. When it has rows for the live month they replace the COMBOS sheet's Sinza / Uganda
-combos + singles (specials still come from the sheet). Transcription:
+combos + singles (no specials list exists; the always-empty `sinzaSpecials` was removed 26 Nov 2026). Transcription:
 - Sinza singles: "PRICES BEFORE" KSH/TSH → Was, "OFFER PRICE" → Now (TSh). Sinza combos: the columns are
   offer KSH · offer TSH · **S.P** (TSh it sells at = Now) · was KSH · was TSH (= Was) · DISC (= Was − S.P).
   Uganda: was / now / disc in USh; the trailing number = the KSH equivalent of Now.
@@ -723,7 +726,7 @@ and the bulk receipts line. `SMC.regions[r].receipts = {running, selfMade, singl
 
 ### Sinza & Uganda — the Kenya-style view (Oct 2026)
 
-**Type switch (2 Nov 2026, user's call):** Sinza / Uganda pick Combos · Singles (· Specials) with the same **Type**
+**Type switch (2 Nov 2026, user's call):** Sinza / Uganda pick Combos · Singles with the same **Type**
 buttons as Kenya's Combos · Power Deals — same place (top of the region view) and look (`.smc-seg`), not a dropdown
 in the panel header. It also **follows the reader** like Kenya's: pinned at the top while that region's view is on screen
 (`StickyControls.init({ within: '#smc-region-<sinza|uganda>' })`, re-attached each time the view is drawn).
@@ -771,23 +774,22 @@ dropdowns sit in the panel header and drive the cards — and opens with a **tar
   receipts, same receipt rule) vs this month so far, the weekly pace needed over the weeks left, and a weekly
   line chart (this month solid vs last month dashed; hover a week for the combos that sold).
 - **Till target (Odoo `sales_pos_target`, monthly, `DAR-ES-ALAM` / `UGANDA`):** for last month and this month —
-  the target (KES and bags) vs what the till actually sold (bags; revenue converted to KSh with `FX_PER_KSH`),
+  the target (KES and bags) vs what the till actually sold (bags; revenue converted to KSh at Odoo's rate, `lib/fx`),
   as % of target; this month also shows the pace needed per day.
 Data: `SMC.regions[r].goal` (Kenya's `combosGoal` shape) and `SMC.regions[r].tillTarget = {prev, cur}`.
 
 ### Kenya shillings beside TSh / USh
 
 Every money figure on the Sinza and Uganda views shows the local amount with Kenya shillings in brackets —
-`TSh 128,000 (KSh 5,120)`, `USh 172,500 (KSh 4,929)`. Rates = the user's own price lists
-(`SMC.fx`, `FX_PER_KSH` in self_made_combos.py): **25 TSh = 1 KSh** (TSh 42,500 ↔ KSh 1,700) and
-**35 USh = 1 KSh** (USh 76,500 ↔ KSh 2,186). Change the rate there when the lists change.
+`TSh 128,000 (KSh 5,120)`. Rates = **Odoo's** `res_currency_rate` (`lib/fx.rates()`, user's call 26 Nov 2026;
+25 TSh and 34.48 USh per KSh then) in `SMC.fx` — the same rate the Weekly Report's combos slides use
+(`lib/weekly_combos`), so a Uganda figure in KSh matches on both. (It was 35 here and 29 there.)
 
 ## Standalone SQL
 
-`sql/self_made_vs_running_combos.sql` — a runnable query classifying every `%+%` combo as
-Running (`product_combo.include_all`) vs Self-made (`pos_combo_request`, not include_all),
-with monthly units/revenue, Kenya only, `qty <> 0` (nets returns). Detail + summary forms.
-(Pure SQL can't match the offer sheet, so it uses `include_all`, not the app's sheet-match.)
+`sql/self_made_vs_running_combos.sql` — a runnable **approximation**: Running = `product_combo.include_all`,
+Self-made = a CBR combo that isn't include_all. The page instead matches each combo's bags against the month's
+Kenya list (`_matches_sheet`), which pure SQL can't do, so the two differ by a few combos (see the file header).
 
 ## Gotchas / history
 

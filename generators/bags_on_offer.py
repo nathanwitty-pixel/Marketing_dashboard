@@ -7,7 +7,8 @@ previous complete Sun–Sat week).
 
 On offer     = combos (all three countries), Power Deals + Deal of the Week (Kenya) and
                Mid-month offers: timed offers + new products (Kenya), listed singles + new
-               products (Tanzania, Uganda).
+               products (Tanzania, Uganda). From Nov 2026 a Kenya single is on a Deal of the Week /
+               timed offer when it is on an Odoo deal (lib/odoo_deals — the Timed Offers rule).
 Not on offer = every other bag sold, all three countries.
 Others       = corporate invoices, samples and gift bags (Kenya).
 
@@ -27,7 +28,7 @@ import os, re, sys, json, time, datetime, webbrowser, pathlib, collections
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # project root → lib/
 from lib import paths
-from lib import db, report_month, oos_callbacks, colours, shop_birthdays
+from lib import db, report_month, oos_callbacks, colours, shop_birthdays, fx, odoo_deals, pos_lines
 import self_made_combos as smc
 import timed_offers as tof
 import offer_picking as opk
@@ -38,20 +39,21 @@ SOURCE_JSON = paths.data("bags_offer_source.json")
 TIERS_CSV = paths.data("bag_tiers.csv")
 
 _KENYA_TILLS = "AND lower(COALESCE(pc.\"name\",'')) NOT IN ('sinza','dar-es-alam','uganda')"
+_KD = odoo_deals.ke_date("p")            # every day on this page is a Kenya-time day (date_order is UTC)
 
 # Every Kenya POS line by shop × product × day — same product filters as
 # self_made_combos._bag_sales_sql, except combo products ("A + B") and gift bags are KEPT
 # (combos are on offer; gift bags go to Others). Combo SUB-lines (the bags inside a combo,
 # KES 0) are excluded — they're counted as combo prints, not single sales.
 LINES_SQL = f"""
-SELECT UPPER(COALESCE(pc."name",'?')) AS shop, UPPER(pt."name") AS name, p.date_order::date AS d,
+SELECT UPPER(COALESCE(pc."name",'?')) AS shop, UPPER(pt."name") AS name, {_KD} AS d,
        SUM(pl.qty)::int AS units, ROUND(SUM(pl.price_subtotal_incl))::int AS revenue
 FROM pos_order p JOIN POS_LINES(p) pl ON pl.order_id = p.id
 LEFT JOIN pos_session ps ON p.session_id=ps.id
 LEFT JOIN pos_config pc ON ps.config_id=pc.id
 LEFT JOIN product_product pp ON pl.product_id=pp.id
 LEFT JOIN product_template pt ON pp.product_tmpl_id=pt.id
-WHERE p.date_order::date BETWEEN :s AND :e AND p.state IN ('done', 'invoiced', 'paid') AND pl.qty <> 0 AND NOT COALESCE(pl.sub_product_line, false)
+WHERE {_KD} BETWEEN :s AND :e AND p.state IN ('done', 'invoiced', 'paid') AND pl.qty <> 0 AND NOT COALESCE(pl.sub_product_line, false)
   {_KENYA_TILLS}
   AND pt."name" NOT ILIKE '%delivery%' AND pt."name" NOT ILIKE '%customization%'
   AND pt."name" NOT ILIKE '%strap%'
@@ -60,26 +62,26 @@ GROUP BY 1, 2, 3
 
 # Total till revenue per shop per day (every line) — what the Odoo target is set against.
 TILL_SQL = f"""
-SELECT UPPER(COALESCE(pc."name",'?')) AS shop, p.date_order::date AS d,
+SELECT UPPER(COALESCE(pc."name",'?')) AS shop, {_KD} AS d,
        ROUND(SUM(pl.price_subtotal_incl))::bigint AS revenue
 FROM pos_order p JOIN POS_LINES(p) pl ON pl.order_id = p.id
 LEFT JOIN pos_session ps ON p.session_id=ps.id
 LEFT JOIN pos_config pc ON ps.config_id=pc.id
-WHERE p.date_order::date BETWEEN :s AND :e AND p.state IN ('done', 'invoiced', 'paid')
+WHERE {_KD} BETWEEN :s AND :e AND p.state IN ('done', 'invoiced', 'paid')
   {_KENYA_TILLS}
 GROUP BY 1, 2
 """
 
-# Tanzania (Sinza + Dar-es-Salaam tills) & Uganda till revenue per day, in the till's own
-# currency (TSh / USh): converted to KES in fetch() so those shops sit in the shop table
-# against their Odoo target, which Odoo keeps in KES.
-MARKET_TILL_SQL = """
-SELECT UPPER(COALESCE(pc."name",'?')) AS shop, p.date_order::date AS d,
-       ROUND(SUM(pl.price_subtotal_incl))::bigint AS revenue
+# Tanzania (Sinza + Dar-es-Salaam tills) & Uganda till revenue per day in KES (the order's own
+# Odoo rate, pos_order.currency_rate) so those shops sit in the shop table against their Odoo
+# target, which Odoo keeps in KES.
+MARKET_TILL_SQL = f"""
+SELECT UPPER(COALESCE(pc."name",'?')) AS shop, {_KD} AS d,
+       ROUND(SUM(pl.price_subtotal_incl / NULLIF(p.currency_rate, 0)))::bigint AS revenue
 FROM pos_order p JOIN POS_LINES(p) pl ON pl.order_id = p.id
 LEFT JOIN pos_session ps ON p.session_id=ps.id
 LEFT JOIN pos_config pc ON ps.config_id=pc.id
-WHERE p.date_order::date BETWEEN :s AND :e AND p.state IN ('done', 'invoiced', 'paid')
+WHERE {_KD} BETWEEN :s AND :e AND p.state IN ('done', 'invoiced', 'paid')
   AND lower(COALESCE(pc."name",'')) IN ('sinza','dar-es-alam','uganda')
 GROUP BY 1, 2
 """
@@ -126,13 +128,13 @@ WHERE t.period IN ('month', 'week') AND t.target_scope IN ('pos', 'corporate')
 # Bags printed inside combos, per day: Odoo's combo SUB-lines — one line per bag inside every
 # combo, with the exact colour variant (Sep: 2,053 bags = every slot of all 946 combo orders).
 COMBO_SUBLINES_SQL = f"""
-SELECT p.date_order::date AS d, UPPER(pt."name") AS name, SUM(pl.qty)::int AS units
+SELECT {_KD} AS d, UPPER(pt."name") AS name, SUM(pl.qty)::int AS units
 FROM pos_order p JOIN POS_LINES(p) pl ON pl.order_id = p.id
 LEFT JOIN pos_session ps ON p.session_id=ps.id
 LEFT JOIN pos_config pc ON ps.config_id=pc.id
 LEFT JOIN product_product pp ON pl.product_id=pp.id
 LEFT JOIN product_template pt ON pp.product_tmpl_id=pt.id
-WHERE p.date_order::date BETWEEN :s AND :e AND p.state IN ('done', 'invoiced', 'paid') AND pl.qty <> 0
+WHERE {_KD} BETWEEN :s AND :e AND p.state IN ('done', 'invoiced', 'paid') AND pl.qty <> 0
   AND COALESCE(pl.sub_product_line, false)
   {_KENYA_TILLS}
 GROUP BY 1, 2
@@ -141,14 +143,14 @@ GROUP BY 1, 2
 # Combo RETURNS that POS_LINES can't give bags to (no KES 0 bag lines, no link to the sale) take their
 # bags from the combo line's combo_product_attribute_values (the bag + colour chosen).
 COMBO_PRINTS_SQL = f"""
-SELECT p.date_order::date AS d, UPPER(pt."name") AS name, SUM(pl.qty)::int AS units,
+SELECT {_KD} AS d, UPPER(pt."name") AS name, SUM(pl.qty)::int AS units,
        COALESCE(pl.combo_product_attribute_values, '') AS attrs
 FROM pos_order p JOIN POS_LINES(p) pl ON pl.order_id = p.id
 LEFT JOIN pos_session ps ON p.session_id=ps.id
 LEFT JOIN pos_config pc ON ps.config_id=pc.id
 LEFT JOIN product_product pp ON pl.product_id=pp.id
 LEFT JOIN product_template pt ON pp.product_tmpl_id=pt.id
-WHERE p.date_order::date BETWEEN :s AND :e AND p.state IN ('done', 'invoiced', 'paid') AND pl.qty < 0
+WHERE {_KD} BETWEEN :s AND :e AND p.state IN ('done', 'invoiced', 'paid') AND pl.qty < 0
   {_KENYA_TILLS}
   AND pt."name" LIKE '%+%' AND pt."name" NOT ILIKE '%delivery%' AND pt."name" NOT ILIKE '%customization%'
   AND NOT EXISTS (SELECT 1 FROM POS_LINES(p) sl WHERE COALESCE(sl.sub_product_line, false))
@@ -162,13 +164,13 @@ GROUP BY 1, 2, 4
 COMBO_LINES_SQL = f"""
 WITH c AS (
     SELECT pl.order_id, pl.product_id, UPPER(COALESCE(pc."name",'?')) AS shop, UPPER(pt."name") AS name,
-           p.date_order::date AS d, SUM(pl.qty)::int AS units, ROUND(SUM(pl.price_subtotal_incl))::int AS revenue
+           {_KD} AS d, SUM(pl.qty)::int AS units, ROUND(SUM(pl.price_subtotal_incl))::int AS revenue
     FROM pos_order p JOIN POS_LINES(p) pl ON pl.order_id = p.id
     LEFT JOIN pos_session ps ON p.session_id=ps.id
     LEFT JOIN pos_config pc ON ps.config_id=pc.id
     LEFT JOIN product_product pp ON pl.product_id=pp.id
     LEFT JOIN product_template pt ON pp.product_tmpl_id=pt.id
-    WHERE p.date_order::date BETWEEN :s AND :e AND p.state IN ('done', 'invoiced', 'paid') AND pl.qty <> 0
+    WHERE {_KD} BETWEEN :s AND :e AND p.state IN ('done', 'invoiced', 'paid') AND pl.qty <> 0
       AND NOT COALESCE(pl.sub_product_line, false)
       {_KENYA_TILLS}
       AND pt."name" LIKE '%+%' AND pt."name" NOT ILIKE '%delivery%' AND pt."name" NOT ILIKE '%customization%'
@@ -190,20 +192,37 @@ FROM c LEFT JOIN s ON s.order_id = c.order_id AND s.parent_id = c.product_id
 GROUP BY c.order_id, c.product_id, c.shop, c.name, c.d, c.units, c.revenue
 """
 
-# Single-bag lines inside a timed-offer campaign (timed_offers_config.json), one row per till
-# line so overlapping campaigns can't count a sale twice. The campaign's own shop / hour /
-# price / name filters (from timed_offers.py) are appended per offer.
+# Single-bag lines inside a timed offer, one row per till line so overlapping offers can't count a sale twice.
+# From Nov 2026: every line on an Odoo deal (lib/odoo_deals — the rule Timed Offers uses; a Deals of the
+# Week deal makes it a Deal of the Week sale). Before: a timed_offers_config.json campaign, its shop / hour /
+# price / name filters (from timed_offers.py) appended per offer.
 TIMED_SQL = f"""
 SELECT pl.id AS line_id, UPPER(COALESCE(pc."name",'?')) AS shop, UPPER(pt."name") AS name,
-       p.date_order::date AS d, pl.qty::int AS units, ROUND(pl.price_subtotal_incl)::int AS revenue
+       {_KD} AS d, pl.qty::int AS units, ROUND(pl.price_subtotal_incl)::int AS revenue,
+       ps.config_id AS cfg, pl.product_id AS pid
 FROM pos_order p JOIN POS_LINES(p) pl ON pl.order_id = p.id
 LEFT JOIN pos_session ps ON p.session_id=ps.id
 LEFT JOIN pos_config pc ON ps.config_id=pc.id
 LEFT JOIN product_product pp ON pl.product_id=pp.id
 LEFT JOIN product_template pt ON pp.product_tmpl_id=pt.id
-WHERE p.date_order::date BETWEEN :s AND :e AND p.state IN ('done', 'invoiced', 'paid') AND pl.qty <> 0 AND NOT COALESCE(pl.sub_product_line, false)
+WHERE {_KD} BETWEEN :s AND :e AND p.state IN ('done', 'invoiced', 'paid') AND pl.qty <> 0 AND NOT COALESCE(pl.sub_product_line, false)
   {_KENYA_TILLS}
   AND pt."name" NOT LIKE '%+%'
+"""
+
+# Bulk orders: one POS sales line of pos_lines.BULK_UNITS+ units (Kenya here; Tanzania / Uganda from their
+# receipts in _market_records) — flagged with the reason and the figures without them (docs › Bulk orders).
+BULK_SQL = f"""
+SELECT pl.id AS line_id, UPPER(COALESCE(pc."name",'?')) AS shop, p."name" AS ord, UPPER(pt."name") AS name,
+       {_KD} AS d, pl.qty::int AS units, ROUND(pl.price_subtotal_incl / NULLIF(p.currency_rate, 0))::int AS revenue
+FROM pos_order p JOIN POS_LINES(p) pl ON pl.order_id = p.id
+LEFT JOIN pos_session ps ON p.session_id=ps.id
+LEFT JOIN pos_config pc ON ps.config_id=pc.id
+LEFT JOIN product_product pp ON pl.product_id=pp.id
+LEFT JOIN product_template pt ON pp.product_tmpl_id=pt.id
+WHERE {_KD} BETWEEN :s AND :e AND p.state IN ('done', 'invoiced', 'paid') AND pl.qty >= {pos_lines.BULK_UNITS}
+  AND NOT COALESCE(pl.sub_product_line, false) AND pt."name" NOT LIKE '%+%'
+  {_KENYA_TILLS}
 """
 
 # Counted by how it was sold: a combo-button sale is a Combo sale; a SINGLE sale of a bag on
@@ -277,13 +296,10 @@ def _other_group(name):
 
 
 def _timed_offers():
-    """Kenya timed-offer campaigns from timed_offers_config.json (normalised by timed_offers.py)."""
-    try:
-        return [o for o in tof.load_config().get("offers", [])
-                if (o.get("market") or "Kenya").lower() == "kenya" and o.get("startDate") and o.get("endDate")]
-    except Exception as ex:                                  # noqa: BLE001
-        print(f"  Timed offers     : config unreadable ({ex}) — none counted")
-        return []
+    """Kenya timed-offer campaigns from timed_offers_config.json (normalised by timed_offers.py) — the offers
+    before Odoo recorded them (Oct 2026). A broken file stops the build (timed_offers.load_config)."""
+    return [o for o in tof.load_config().get("offers", []) if not o.get("error")
+            and (o.get("market") or "Kenya").lower() == "kenya" and o.get("startDate") and o.get("endDate")]
 
 
 def _has_deals(d):
@@ -404,12 +420,13 @@ _MARKETS = (("sinza", "Tanzania", "TSh"), ("uganda", "Uganda", "USh"))
 
 
 def _market_records(lo, hi, infer, new_of, new_names):
-    """Tanzania (Sinza) & Uganda till receipts → sales in KES for the all-country rows (docs/bags-on-offer.md ›
-    Three countries, one page): a running combo → COMBOS (one unit per bag), a self-made combo's bags → judged
-    like singles; a single on the month's singles list (offers_monthly.csv)
-    or a new product → MID; any other single, and every bag on a bulk (5+ bag) receipt → OFF. A bag the lists
-    don't know (Mini Washbag…) still counts, under its own name, like Kenya's; gift bags → GIFT, refunds netted.
-    Returns [{d, mkt, row, side, units, revenue, bags, parts: ((bag, weight), …)}], grouped by day."""
+    """Tanzania (Sinza) & Uganda till receipts → sales in KES (Odoo's rate, lib/fx) for the all-country rows
+    (docs/bags-on-offer.md › Three countries, one page): a running combo → COMBOS (one unit per bag), a self-made
+    combo's bags → judged like singles; a single on the month's singles list (offers_monthly.csv) or a new product
+    → MID; any other single → OFF. A bag the lists don't know (Mini Washbag…) still counts, under its own name,
+    like Kenya's; gift bags → GIFT, refunds netted. A bulk line (pos_lines.is_bulk) is classified like any sale
+    and listed for the ⚠ flag. Returns ([{d, mkt, row, side, units, revenue, bags, parts: ((bag, weight), …)}]
+    grouped by day, [bulk line: {d, bag, shop, order, units, revenue, side, country}])."""
     from lib import receipt_combos as rc, queries
     excluded = set(queries.excluded_products())
     key_of = lambda n: (infer(n) or new_of(str(n).strip().upper())
@@ -417,7 +434,9 @@ def _market_records(lo, hi, infer, new_of, new_names):
                             else str(n).strip().upper()))
     new_set = set(new_names)
     bag = lambda b: "LAPTOP SLEEVE" if b == "*SLEEVE" else b
-    agg = {}
+    side = {"OFF": "off", "COMBOS": "on", "MID": "on", "GIFT": "oth"}
+    agg, bulk = {}, []
+    rates = fx.rates()
 
     def add(d, mkt, row, units, rev, bags, parts, part=None):
         a = agg.setdefault((d, mkt, row, parts, part), [0, 0.0, 0])
@@ -427,41 +446,46 @@ def _market_records(lo, hi, infer, new_of, new_names):
     for mk, label, cur in _MARKETS:
         lines = rc.market_lines(mk, lo, hi)
         if lines is None:
-            continue
-        fx = smc.FX_PER_KSH.get(cur) or 1
+            raise SystemExit(f"bags_on_offer: {label} till lines unreadable — page left unchanged.")
+        rate = rates["TZ" if cur == "TSh" else "UG"]
         recs, _ = rc._receipts(lines, key_of)
+        big = [ln for ln in lines if pos_lines.is_bulk(float(ln["qty"] or 0)) and "+" not in str(ln["product"])
+               and not str(ln.get("ref") or "").upper().endswith(" REFUND")]
+        row_of = {}                                          # (receipt, bag) → the row its singles went to
         listed, running = {}, {}                             # month name → listed single bags / running combos
-        for rec in recs.values():
+        for rid, rec in recs.items():
             d = _as_date(rec["d"])
             mn = d.strftime("%B")
             if mn not in listed:
                 offers = rc.load_offers(mn, mk) or {}
                 listed[mn] = offers.get("singles", [])          # colour-aware: rc.single_offer
                 running[mn] = [o["slots"] for o in offers.get("combos", [])]
-            if len(rec["bags"]) >= rc.BULK_MIN:
-                for b, unit in rec["bags"]:
-                    add(d, label, "OFF", 1, unit / fx, 1, ((bag(b), 1.0),))
-                continue
             combos, left = rc._groups(rec["bags"], rec.get("fixed"))
             for bs, rev in combos:
                 if any(rc._fits(bs, sl) for sl in running[mn]):  # running combo → Combos, one unit per bag
-                    add(d, label, "COMBOS", len(bs), rev / fx, len(bs),
+                    add(d, label, "COMBOS", len(bs), rev / rate, len(bs),
                         tuple(sorted((bag(b), 1.0 / len(bs)) for b in bs)))
                 else:                                        # self-made → each bag judged like a single
                     left += [(b, rev / len(bs)) for b in bs]
             for b, unit in left:
                 row = "MID" if b in new_set or rc.single_offer(b, rec, listed[mn]) else "OFF"
-                add(d, label, row, 1, unit / fx, 1, ((bag(b), 1.0),),
+                row_of[(rid, b)] = row
+                add(d, label, row, 1, unit / rate, 1, ((bag(b), 1.0),),
                     ("New products" if b in new_set else "Listed singles") if row == "MID" else None)
+        for ln in big:
+            b = key_of(ln["product"])
+            bulk.append({"d": _as_date(ln["d"]), "bag": bag(b) if b else str(ln["product"]).upper(), "shop": label,
+                         "order": str(ln.get("ref") or ""), "units": int(round(float(ln["qty"]))),
+                         "revenue": round(float(ln["amount"] or 0) / rate), "country": label,
+                         "side": side[row_of.get((ln["receipt"], b), "OFF")]})
         for ln in lines:                                     # gift bags (bag_key skips them), refunds netted
             g = str(ln["product"]).strip().upper()
             q = int(round(float(ln["qty"] or 0)))
             if g.startswith("GIFT BAG") and q:
-                add(_as_date(ln["d"]), label, "GIFT", q, float(ln["amount"] or 0) / fx, q, ((g, 1.0),))
-        print(f"  {label:9}        : {len(recs)} receipts (KES at {fx} {cur} = 1)")
-    side = {"OFF": "off", "COMBOS": "on", "MID": "on", "GIFT": "oth"}
-    return [{"d": d, "mkt": mkt, "row": row, "side": side[row], "units": a[0], "revenue": round(a[1]),
-             "bags": a[2], "parts": parts, "part": part} for (d, mkt, row, parts, part), a in agg.items()]
+                add(_as_date(ln["d"]), label, "GIFT", q, float(ln["amount"] or 0) / rate, q, ((g, 1.0),))
+        print(f"  {label:9}        : {len(recs)} receipts, {len(big)} bulk lines (KES at {rate:g} {cur} = 1, Odoo)")
+    return ([{"d": d, "mkt": mkt, "row": row, "side": side[row], "units": a[0], "revenue": round(a[1]),
+              "bags": a[2], "parts": parts, "part": part} for (d, mkt, row, parts, part), a in agg.items()], bulk)
 
 
 def _pick_target(rows, shop, period, start, end):
@@ -491,7 +515,7 @@ def _pick_target(rows, shop, period, start, end):
 
 
 def _build_period(w, lines, till, corp, target_rows, classify, extra_off, month_anchor, prints, cover, seg_of,
-                  markets=()):
+                  markets=(), bulk=()):
     s, e = w["start"], w["end"]
     elapsed = max(1, min((min(w["upto"], e) - s).days + 1, w["days"]))
     frac = elapsed / w["days"]
@@ -738,6 +762,19 @@ def _build_period(w, lines, till, corp, target_rows, classify, extra_off, month_
     on_list = sorted((b for b in on_bags.values() if b["units"] > 0 or b["inCombos"] > 0),
                      key=lambda x: (-x["revenue"], -x["inCombos"]))
 
+    # Bulk orders (one POS line of 10+ units): ⚠ on the bag's row with the order, and the figures without them.
+    blk = sorted((x for x in bulk if s <= x["d"] <= e), key=lambda x: (x["d"], x["order"]))
+    rows_of = {"on": {b["bag"]: b for b in on_list}, "off": {x["bag"]: x for x in off_list}}
+    without = {k: dict(tot[k]) for k in ("on", "off")}
+    for x in blk:
+        without[x["side"]]["units"] -= x["units"]
+        without[x["side"]]["revenue"] -= x["revenue"]
+        row = rows_of[x["side"]].get(x["bag"]) if x["country"] == "Kenya" else None
+        if row is not None:
+            row.setdefault("bulk", []).append({"order": x["order"], "shop": x["shop"], "date": x["d"].isoformat(),
+                                               "units": x["units"]})
+            row["unitsWithoutBulk"] = row.get("unitsWithoutBulk", row["units"]) - x["units"]
+
     order = ["Combo sale"] + _SOURCE_ORDER
     src_rows = sorted(({"label": k, **v} for k, v in by_source.items()),
                       key=lambda x: order.index(x["label"]) if x["label"] in order else 99)
@@ -792,6 +829,8 @@ def _build_period(w, lines, till, corp, target_rows, classify, extra_off, month_
         "offBags": off_list,
         "shops": shop_rows,
         "regions": region_rows,
+        "bulk": [dict(x, d=x["d"].isoformat()) for x in blk],
+        "withoutBulk": without,
     }
 
 
@@ -899,8 +938,9 @@ def fetch():
         def classify(name, shop=None, d=None, timed=None):
             """(side, bag, sources, isNew, allOffers) — side is on / off / oth / unc. A single sale is
             a Deal-of-the-Week sale only at a shop running that deal, in its tier's weeks (shop/d
-            None = "anywhere", used for bags seen only inside combos). `timed` = the line was sold
-            inside a timed-offer campaign. Sources are in counting order: Timed offer → Power Deal
+            None = "anywhere", used for bags seen only inside combos); from Nov 2026 only a line on an Odoo
+            Deal of the Week. `timed` = the line was on an Odoo deal ("dow" / "mid") or, before Nov 2026,
+            inside a timed-offer campaign ("mid"). Sources are in counting order: Timed offer → Power Deal
             → Deal of the Week → Combo component."""
             kind, bt, static, is_new, runs = base(name)
             if kind == "oth":
@@ -911,6 +951,8 @@ def fetch():
                 return ("unc", bt, [], False, [])
             if shop is None:
                 dow_ok = bool(runs)
+            elif d >= odoo_deals.FROM:                       # Odoo decides (lib/odoo_deals)
+                dow_ok = timed == "dow"
             else:
                 wk, loc = (d - anchor_m).days // 7 + 1, _shop_label(shop)
                 dow_ok = any(wk in weeks and loc in locs for weeks, locs in runs)
@@ -921,9 +963,10 @@ def fetch():
                 srcs.append("Deal of the Week")
             if not srcs and (timed or is_new):
                 srcs.append("Mid-month offer")
-            all_offers = sorted(set(static) | ({"Deal of the Week"} if runs else set())
-                                | ({"Timed offer"} if timed or bt in timed_bags else set())
-                                | ({"Mid-month offer"} if timed or is_new or bt in timed_bags else set()),
+            mid = timed and timed != "dow"
+            all_offers = sorted(set(static) | ({"Deal of the Week"} if runs or timed == "dow" else set())
+                                | ({"Timed offer"} if mid or bt in timed_bags else set())
+                                | ({"Mid-month offer"} if mid or is_new or bt in timed_bags else set()),
                                 key=lambda x: _TAG_ORDER.index(x) if x in _TAG_ORDER else 99)
             return ("on" if srcs else "off", bt, srcs, is_new, all_offers)
         return infer, base, classify
@@ -949,7 +992,8 @@ def fetch():
         from lib import runway_bags as _rwb
         _rw_typ = _rwb.type_fn()
         _rw_set = {b["name"] for b in _rwb.runway_bags(typ=_rw_typ)}
-    except Exception:                                        # noqa: BLE001 — Odoo down: no runway split
+    except Exception as ex:                                  # noqa: BLE001 — Odoo down: no runway split
+        print(f"  Runway bags      : unreadable ({type(ex).__name__}: {ex}) — left in Not yet sorted")
         _rw_typ, _rw_set = None, set()
     print(f"  Runway bags      : {len(_rw_set)} styles")
 
@@ -967,9 +1011,15 @@ def fetch():
     # Corporate-lead till orders count for the shop like any till sale (lib/shop_corporate; user, 16 Oct 2026).
     params = {"s": lo.isoformat(), "e": hi.isoformat()}
 
+    def need(sql, p=None):
+        """A required read: None (Odoo couldn't answer) stops the build so the last good page stays up."""
+        df = db.run_query(sql, p or params)
+        if df is None:
+            raise SystemExit("bags_on_offer: an Odoo read failed — bags_on_offer.html and offer_mix.json left unchanged.")
+        return df
+
     def rows(sql):
-        df = db.run_query(sql, params)
-        out = [] if df is None else df.to_dict("records")
+        out = need(sql).to_dict("records")
         for r in out:
             if "d" in r:
                 r["d"] = _as_date(r["d"])
@@ -982,57 +1032,76 @@ def fetch():
         return out
 
     lines, till, corp, targets = rows(LINES_SQL), rows(TILL_SQL), rows(CORPORATE_SQL), rows(TARGET_SQL)
-    # Sinza / Uganda till revenue → KES (same rate as the rest of the page) so they join the shop table.
-    for r in rows(MARKET_TILL_SQL):
-        key, cur = _MARKET_TILL_SHOP.get(r["shop"], (None, None))
+    for r in rows(MARKET_TILL_SQL):                              # already KES (the order's own Odoo rate)
+        key, _cur = _MARKET_TILL_SHOP.get(r["shop"], (None, None))
         if key:
-            till.append({"shop": key, "d": r["d"], "revenue": round((r["revenue"] or 0) / (smc.FX_PER_KSH.get(cur) or 1))})
+            till.append({"shop": key, "d": r["d"], "revenue": r["revenue"]})
 
-    # ── Timed offers: carve each campaign's single-bag lines out of `lines` ──
+    # ── Offers: carve the single-bag lines sold on an offer out of `lines` (line id → kind "dow" / "mid") ──
     timed_lines, timed_names = {}, []
-    for o in _timed_offers():
+    o_lo = max(lo, odoo_deals.FROM)
+    if o_lo <= hi:                                           # Nov 2026 on: Odoo's deals (lib/odoo_deals)
+        deal_rows = odoo_deals.deals(o_lo, hi)
+        idx = odoo_deals.index(deal_rows)
+        dow = {s for c in odoo_deals.campaigns(deal_rows) if c["kind"] == "dow" for s in c["srcs"]}
+        sql = TIMED_SQL + " AND " + odoo_deals.on_offer_sql()
+        for r in need(sql, {"s": o_lo.isoformat(), "e": hi.isoformat()}).to_dict("records"):
+            kind, bt = base(str(r["name"]))[:2]
+            on = odoo_deals.deals_on(idx, r["cfg"], r["pid"], _as_date(r["d"]))
+            if kind != "bag" or not on:
+                continue
+            kd = "dow" if on & dow else "mid"
+            timed_lines[r["line_id"]] = (str(r["shop"]), str(r["name"]), _as_date(r["d"]),
+                                         int(r["units"] or 0), int(r["revenue"] or 0), kd)
+            if kd == "mid":
+                timed_bags.add(bt)
+        timed_names.append("Odoo deals")
+    for o in _timed_offers():                                # before Nov 2026: timed_offers_config.json
         start = o.get("clearanceStart") or o["startDate"]
         try:
-            os_, oe = max(lo, datetime.date.fromisoformat(start)), min(hi, datetime.date.fromisoformat(o["endDate"]))
+            os_ = max(lo, datetime.date.fromisoformat(start))
+            oe = min(hi, datetime.date.fromisoformat(o["endDate"]), odoo_deals.FROM - datetime.timedelta(days=1))
         except ValueError:
             continue
         if os_ > oe:
             continue
-        sql = (TIMED_SQL + tof._shop_sql(o.get("shops")) + tof._time_sql(o.get("startTime"), o.get("endTime"))
+        sql = (TIMED_SQL + tof._shop_sql(o.get("shops"))
+               + tof._time_sql(o.get("startTime"), o.get("endTime"))
                + tof._price_sql(o.get("minPrice"), o.get("maxPrice")) + tof._name_sql(o.get("nameLike")))
-        df = db.run_query(sql, {"s": os_.isoformat(), "e": oe.isoformat()})
         # nameLike offers (e.g. [REJECT]) take every matching bag; others only their listed bags.
         wanted = None if o.get("nameLike") else {infer(b) or new_of(b.upper()) or b.upper() for b in o.get("bags", [])}
         n = 0
-        for r in ([] if df is None else df.to_dict("records")):
+        for r in need(sql, {"s": os_.isoformat(), "e": oe.isoformat()}).to_dict("records"):
             kind, bt = base(str(r["name"]))[:2]
             if kind != "bag" or (wanted is not None and bt not in wanted) or r["line_id"] in timed_lines:
                 continue
             timed_lines[r["line_id"]] = (str(r["shop"]), str(r["name"]), _as_date(r["d"]),
-                                         int(r["units"] or 0), int(r["revenue"] or 0), o["name"])
+                                         int(r["units"] or 0), int(r["revenue"] or 0), "mid")
             n += 1
         if n:
             timed_names.append(o["name"])
             if wanted:
                 timed_bags.update(wanted)
     if timed_lines:
-        # Split each (shop, product, day) line into its timed part and the rest.
+        # Split each (shop, product, day) line into its offer parts (per kind) and the rest.
         tsum = {}
-        for shop, name, d, u, rev, _nm in timed_lines.values():
-            t = tsum.setdefault((shop, name, d), [0, 0])
+        for shop, name, d, u, rev, kd in timed_lines.values():
+            t = tsum.setdefault((shop, name, d), {}).setdefault(kd, [0, 0])
             t[0] += u
             t[1] += rev
         split = []
         for r in lines:
-            t = tsum.pop((r["shop"], r["name"], r["d"]), None)
-            if not t:
+            parts = tsum.pop((r["shop"], r["name"], r["d"]), None)
+            if not parts:
                 split.append(r)
                 continue
-            split.append({**r, "units": t[0], "revenue": t[1], "timed": True})
-            if r["units"] - t[0] or r["revenue"] - t[1]:
-                split.append({**r, "units": r["units"] - t[0], "revenue": r["revenue"] - t[1]})
+            for kd, t in parts.items():
+                split.append({**r, "units": t[0], "revenue": t[1], "timed": kd})
+            ru, rr = r["units"] - sum(t[0] for t in parts.values()), r["revenue"] - sum(t[1] for t in parts.values())
+            if ru or rr:
+                split.append({**r, "units": ru, "revenue": rr})
         lines = split
-        print(f"  Timed offers     : {len(timed_lines)} till lines in {', '.join(timed_names)}")
+        print(f"  Offers           : {len(timed_lines)} till lines on offer ({', '.join(timed_names)})")
 
     # ── Combos: a running combo stays a Combo sale, one unit per bag; a self-made combo's bags are
     #    judged one by one like singles, its money split evenly (docs › Combos = running-combo bags only) ──
@@ -1047,7 +1116,7 @@ def fetch():
         if ms not in slots_by_month:
             slots_by_month[ms] = (combo_slots(_archived_source(ms)) if ms < m_start else None) or sheet_slots
         return slots_by_month[ms]
-    cdf = db.run_query(COMBO_LINES_SQL, params) if sheet_slots else None
+    cdf = need(COMBO_LINES_SQL) if sheet_slots else None
     run_by = []                       # running-combo sales with their bags: {d, combo label, bags} (per-combo split)
     if cdf is None:
         print("  Combos           : offer sheet or combo lines unavailable — every combo left as 1 unit in Combos")
@@ -1178,12 +1247,23 @@ def fetch():
                      "daysCover": int(round(stk / avg)) if avg > 0 else None}
 
     # Tanzania & Uganda from till receipts, in KES (docs/bags-on-offer.md › Three countries, one page).
-    markets = _market_records(lo, min(hi, today), infer, new_of, new_names)
+    markets, market_bulk = _market_records(lo, min(hi, today), infer, new_of, new_names)
     for r in markets:
         r["segs"] = [cat_tier(b) + (b, wt) for b, wt in r["parts"]]
 
+    # Kenya bulk lines, classified like the rest of the page (their offer kind from the carve-out above).
+    bulk = list(market_bulk)
+    for r in need(BULK_SQL).to_dict("records"):
+        d = _as_date(r["d"])
+        side, bt = classify(str(r["name"]), str(r["shop"]), d, timed_lines.get(r["line_id"], (None,) * 6)[5])[:2]
+        if side in ("on", "off"):
+            bulk.append({"d": d, "bag": bt, "shop": _shop_label(str(r["shop"])), "order": str(r["ord"]),
+                         "units": int(r["units"] or 0), "revenue": int(r["revenue"] or 0), "side": side,
+                         "country": "Kenya"})
+    print(f"  Bulk orders      : {len(bulk)} POS lines of {pos_lines.BULK_UNITS}+ units")
+
     periods = {k: _build_period(w, lines, till, corp, targets, classify, extra_off, w.get("anchor", month_anchor),
-                                prints, cover, seg_of, markets)
+                                prints, cover, seg_of, markets, bulk)
                for k, w in wins.items()}
     # Inside combos vs on its own, per running combo (docs/bags-on-offer.md › Inside combos vs on its own).
     combo_list = src.get("combos") or []
@@ -1302,8 +1382,8 @@ def main():
     elif len(args) >= 2:
         save_custom_range(datetime.date.fromisoformat(args[0]), datetime.date.fromisoformat(args[1]))
     payload = fetch()
-    if payload is None:
-        return
+    if payload is None:                                      # fetch() printed why; keep the last good page
+        sys.exit(1)
     inject(payload)
     save_offer_mix(payload)
     print(f"bags_on_offer.html updated — {payload['month']} (Kenya, Tanzania, Uganda).")

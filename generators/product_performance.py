@@ -16,7 +16,8 @@ import webbrowser
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # project root → lib/
 from lib import paths
 from lib import marketing_posts
-from lib import db, queries, colours, odoo_tabs, runway_bags, receipt_combos
+from lib import db, queries, colours, odoo_tabs, odoo_deals, runway_bags, receipt_combos
+from lib.pos_lines import BULK_UNITS, is_bulk
 
 HTML = paths.html("product_performance.html")
 SHEET_ID = "1Zb8Ly6vGrEHbxiYz0Dwd3aS8suUe86G66IDAWRdBKt0"
@@ -24,18 +25,16 @@ POSTS_HISTORY = paths.data("bag_posts_history.json")
 PRICES = paths.data("bag_original_prices.json")
 TIMED = paths.data("timed_offers_config.json")
 
-BULK_LINE_QTY = 10       # a POS line of 10+ units = corporate / bulk order (memory: bulk-orders-flag-lift)
 MOVER_MIN = 10           # the biggest mover must have sold at least this many last week
 TOP_N = 15               # bags listed before "Other bags"
-FX = {"TZ": 25, "UG": 29}  # local currency per KES (sql/bags_sold_total.sql)
 MARKETS = ("KE", "TZ", "UG")
 
 # Every bag line on the tills (combo contents included; the '+' combo wrapper kept only to split its money).
 LINES_SQL = """
-SELECT pl.id, o.id AS receipt, o."name" AS ref,
+SELECT pl.id, o.id AS receipt, o."name" AS ref, pl.product_id AS pid, pl.parent_id AS parent,
        (o.date_order AT TIME ZONE 'UTC' AT TIME ZONE 'Africa/Nairobi')::date AS d,
        lower(COALESCE(pc."name", '')) AS till, pt."name" AS product, pl.qty AS qty,
-       pl.price_subtotal_incl AS amount,
+       pl.price_subtotal_incl / NULLIF(o.currency_rate, 0) AS amount,     -- KES, at the order's own Odoo rate
        (COALESCE(pl.is_combo_line, false) OR pt."name" LIKE '%+%') AS wrapper,
        COALESCE(pl.sub_product_line, false) AS sub,
        COALESCE(pcat."name", '') AS categ
@@ -61,8 +60,7 @@ ORDER BY o.id, pl.id
 """
 
 # Shop stock locations by top-level code — the lib/product_targets list (shops + Website, never warehouses).
-SHOP_CODES = ("STAR", "MSA", "NAKS", "ELD", "KSM", "MERU", "THK", "HAZ", "KITE", "NAN", "KAK", "HTN", "KSI",
-              "KTDA", "BUSIA", "RONG", "NYERI", "DAR", "UG", "WEB")
+from lib.product_targets import SHOP_CODES  # noqa: E402
 CODE_MKT = {c: ("TZ" if c == "DAR" else "UG" if c == "UG" else "KE") for c in SHOP_CODES}
 _CODES = ", ".join("'%s'" % c for c in SHOP_CODES)
 
@@ -152,6 +150,23 @@ def periods(today):
 
 
 # ── sales lines → bag records (combo money split across its bags) ──
+def split_combo_money(wrappers, subs):
+    """Give each combo's till money to its bags, one receipt at a time. wrappers: [(combo product id, KES)];
+    subs: [(rec, parent product id, weight)] — the receipt's combo bag lines (parent = the combo they belong to).
+    Matched by product id, never by line order: a single bag rung in between, or a refund listing its bags
+    before the combo line, can't lose the money. A combo with no bag lines kept loses its money (not a bag)."""
+    money = collections.Counter()
+    for pid, amt in wrappers:
+        money[pid] += amt
+    groups = collections.defaultdict(list)
+    for rec, parent, w in subs:
+        groups[parent].append((rec, w))
+    for parent, g in groups.items():
+        tot = sum(w for _, w in g)
+        for rec, w in g:
+            rec["rev"] += money[parent] * (w / tot if tot else 1 / len(g))
+
+
 def load_lines(start, end, typ):
     df = db.run_query(LINES_SQL, {"s": start.isoformat(), "e": end.isoformat(),
                                   "excluded": queries.excluded_products()})
@@ -159,40 +174,25 @@ def load_lines(start, end, typ):
         raise RuntimeError("Odoo unreachable" + (f": {db.DRIVER_ERROR}" if db.DRIVER_ERROR else ""))
     prices = {k.upper(): v for k, v in _load_json(PRICES, {}).items() if isinstance(v, (int, float))}
     out = []
-    pending = []   # [(rec, weight)] of the bag lines under the current combo wrapper
-    wrap = {"amount": 0.0, "receipt": None}
-
-    def flush():
-        if pending:
-            tot = sum(w for _, w in pending) or len(pending)
-            for rec, w in pending:
-                rec["rev"] += wrap["amount"] * ((w or 1) / tot if tot else 1 / len(pending))
-        pending.clear()
-        wrap["amount"] = 0.0
-
-    for r in df.itertuples():
-        if r.receipt != wrap["receipt"]:
-            flush()
-            wrap["receipt"] = r.receipt
-        mkt = _market(r.till)
-        amt = _num(r.amount) / FX.get(mkt, 1)
-        if r.wrapper:
-            flush()
-            wrap["amount"] = amt
-            continue
-        bag = typ(r.product)
-        if not bag:
-            continue
-        rec = {"d": _d(r.d), "mkt": mkt, "bag": bag, "product": str(r.product),
-               "colour": colours.family(str(r.product), "") or "No colour",
-               "categ": re.sub(r"^.*/\s*", "", str(r.categ or "")), "units": _num(r.qty),
-               "rev": 0.0 if r.sub else amt, "sub": bool(r.sub), "ref": str(r.ref), "till": str(r.till)}
-        out.append(rec)
-        if r.sub:
-            pending.append((rec, prices.get(bag, 0) * (1 if rec["units"] >= 0 else -1)))
-        else:
-            flush()
-    flush()
+    for _receipt, g in df.groupby("receipt", sort=False):
+        wrappers, subs = [], []
+        for r in g.itertuples():
+            mkt = _market(r.till)
+            amt = _num(r.amount)
+            if r.wrapper:
+                wrappers.append((_num(r.pid), amt))
+                continue
+            bag = typ(r.product)
+            if not bag:
+                continue
+            rec = {"d": _d(r.d), "mkt": mkt, "bag": bag, "product": str(r.product),
+                   "colour": colours.family(str(r.product), "") or "No colour",
+                   "categ": re.sub(r"^.*/\s*", "", str(r.categ or "")), "units": _num(r.qty),
+                   "rev": 0.0 if r.sub else amt, "sub": bool(r.sub), "ref": str(r.ref), "till": str(r.till)}
+            out.append(rec)
+            if r.sub:
+                subs.append((rec, _num(r.parent), prices.get(bag, 0) or 1))
+        split_combo_money(wrappers, subs)
     return out
 
 
@@ -318,9 +318,23 @@ class Offers:
                 s, e = _d(o["startDate"]), _d(o["endDate"])
             except (KeyError, ValueError):
                 continue
+            if s >= odoo_deals.FROM:                 # from Nov 2026 the offers come from Odoo's deals (below)
+                continue
             prices = {self.typ(k) or k.upper(): v for k, v in (o.get("prices") or {}).items()}
             self.timed.append({"name": o.get("name", "Timed offer"), "s": s, "e": e,
                                "bags": {self.typ(b) or str(b).upper() for b in o.get("bags", [])}, "prices": prices})
+        # Mid-month deals from Odoo (lib/odoo_deals.py, the same source as Timed Offers); Deals of the Week stay in dowRuns.
+        today = datetime.date.today()
+        for c in odoo_deals.campaigns(odoo_deals.deals(odoo_deals.FROM, today)):
+            rows = [r for r in c["rows"] if str(r.get("shop") or "").lower() not in ("sinza", "dar-es-alam", "uganda")]
+            if c["kind"] != "mid" or not rows:
+                continue
+            prices = {}
+            for r in rows:
+                k = self.typ(r["product"]) or str(r["product"]).upper()
+                if k not in prices or r["deal_incl"] < prices[k]["now"]:
+                    prices[k] = {"was": r.get("was_incl"), "now": r["deal_incl"]}
+            self.timed.append({"name": c["name"], "s": c["start"], "e": c["end"], "bags": set(prices), "prices": prices})
 
     def month(self, d):
         key = d.strftime("%Y-%m")
@@ -398,7 +412,7 @@ class Offers:
 def offer_days(lines, P, offers, today):
     """{period: {BAG: {...}}} — for EVERY bag sold in Kenya in the period: Kenya walk-in units a day on its timed-offer
     days (none → offer None) vs the period's other full days, plus its best normal day and best offer day ("normal" = no timed offer; Power Deals / Deal of the Week
-    may still run). Bulk / corporate lines (BULK_LINE_QTY+ or a corporate client) left out of both sides; today is
+    may still run). Bulk / corporate lines (BULK_UNITS+ on one sales line, or a corporate client) left out of both sides; today is
     left out (not a full day). offer: {days, units, perDay}; normal: {...}; liftPct; bulkOut; list: per offer day."""
     out = {}
     for per, (s1, e1, _s0, _e0, _lbl) in P.items():
@@ -416,7 +430,7 @@ def offer_days(lines, P, offers, today):
         for x in lines:
             if x["mkt"] != "KE" or not (s1 <= x["d"] <= end):
                 continue
-            if not x["sub"] and (x["units"] >= BULK_LINE_QTY or x.get("corp")):
+            if not x["sub"] and (is_bulk(x["units"]) or x.get("corp")):
                 bulk_out[x["bag"]] += x["units"]
                 continue
             units[x["bag"]][x["d"]] += x["units"]
@@ -455,7 +469,7 @@ def selling_prices(lines, today):
     full = {k.upper(): v for k, v in _load_json(PRICES, {}).items() if isinstance(v, (int, float))}
     seen = collections.defaultdict(collections.Counter)
     for x in lines:
-        if (x["mkt"] != "KE" or x["sub"] or x["units"] <= 0 or x["units"] >= BULK_LINE_QTY or x.get("corp")
+        if (x["mkt"] != "KE" or x["sub"] or x["units"] <= 0 or is_bulk(x["units"]) or x.get("corp")
                 or not (s <= x["d"] <= e) or x["rev"] <= 0):
             continue
         seen[x["bag"]][int(round(x["rev"] / x["units"], -1))] += x["units"]
@@ -533,7 +547,7 @@ def explain(b, mkt, w, ctx):
     rows = [x for x in ctx["by_bag"].get(b, ()) if mkt == "ALL" or x["mkt"] == mkt]
     lw = sum(x["units"] for x in rows if s1 <= x["d"] <= e1)
     pw = sum(x["units"] for x in rows if s0 <= x["d"] <= e0)
-    bulk = [x for x in rows if not x["sub"] and (x["units"] >= BULK_LINE_QTY or x.get("corp"))]
+    bulk = [x for x in rows if not x["sub"] and (is_bulk(x["units"]) or x.get("corp"))]
     lw_nb = lw - sum(x["units"] for x in bulk if s1 <= x["d"] <= e1)
     pw_nb = pw - sum(x["units"] for x in bulk if s0 <= x["d"] <= e0)
     lines = []
@@ -741,7 +755,7 @@ def corporate_period(s, e):
 
 def shop_breakdown(lines, P, corp=None):
     """{period: {market: {total, rev, shops: [...]}}} — units / revenue per shop (till), the period before,
-    shares, the bulk-line units (POS lines of BULK_LINE_QTY+ units) and each shop's top 10 bags. `corp(s, e)`
+    shares, the bulk-line units (single-bag sales lines of BULK_UNITS+ units, lib/pos_lines.is_bulk) and each shop's top 10 bags. `corp(s, e)`
     adds a Corporate row — the Corporate app, a sales channel like a till, never a bulk order (bulk orders are
     10+ unit lines rung at a shop till) — docs/product-performance.md › 2b."""
     out = {}
@@ -777,7 +791,7 @@ def shop_breakdown(lines, P, corp=None):
                 i = 0 if cur else 1
                 a["u"][i] += x["units"]
                 a["r"][i] += x["rev"]
-                bulk = abs(x["units"]) >= BULK_LINE_QTY
+                bulk = not x["sub"] and is_bulk(x["units"])   # sales lines only: refunds and combo bags aren't bulk
                 if bulk:
                     a["bulk"][i] += x["units"]
                     a["bulkR"][i] += x["rev"]
@@ -921,7 +935,7 @@ def build(today=None):
         print(f"  Why-moved waterfall skipped: {e}")
         wm = None
     return {"generated": datetime.datetime.now().strftime("%d %b %Y %H:%M"), "topN": TOP_N, "whyMoved": wm,
-            "bulkQty": BULK_LINE_QTY, "moverMin": MOVER_MIN,
+            "bulkQty": BULK_UNITS, "moverMin": MOVER_MIN,
             "week": {"cur": f"{_fmt_d(s1)} – {_fmt_d(e1)}", "prev": f"{_fmt_d(s0)} – {_fmt_d(e0)}"},
             "periods": out_periods, "botw": botw, "why": why, "info": info, "shops": shops_out,
             "offerDays": offer_days(lines, P, offers, today)}

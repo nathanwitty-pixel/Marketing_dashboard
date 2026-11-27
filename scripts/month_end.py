@@ -32,7 +32,6 @@ Requires SUPABASE_DB_URL in .env (the Supabase SESSION POOLER connection string)
 
 import os
 import sys
-import json
 import subprocess
 import datetime
 
@@ -40,7 +39,6 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) 
 from lib import paths   # noqa: E402
 
 BASE = paths.ROOT
-TIMED_CFG = paths.data("timed_offers_config.json")
 
 # The current-month chain, regenerated PINNED to the month being archived so
 # current_performance.html (which monthly_report.py reads) holds that month's
@@ -59,7 +57,9 @@ ARCHIVE_STEPS = ["monthly_sales.py", "weekly_sales.py", "current_performance.py"
 LIVE_RESTORE = ["monthly_sales.py", "weekly_sales.py", "current_performance.py",
                 "forward_projections.py",
                 "self_made_combos.py", "bags_on_offer.py", "posting_yields.py",
-                "monthly_report.py"]
+                "monthly_report.py",
+                # the new month's offers come from Odoo (lib/odoo_deals); nothing is cleared at month end
+                "timed_offers.py"]
 
 
 def target_month():
@@ -70,35 +70,6 @@ def target_month():
         return pinned
     yesterday = datetime.date.today() - datetime.timedelta(days=1)
     return f"{yesterday.year}-{yesterday.month:02d}"
-
-
-def clear_timed_offers(archived_month):
-    """After the closing month's timed offers are safely in Supabase, empty the
-    config so the new month starts with no timed offers ("leaving them free").
-
-    Only clears when the config still holds the month we just archived — if
-    someone has already added offers for the new month, they're left untouched.
-    Returns a short status string for the summary."""
-    try:
-        with open(TIMED_CFG, encoding="utf-8") as f:
-            raw = json.load(f)
-    except (ValueError, OSError):
-        return "no config"
-    if not isinstance(raw, dict):
-        return "unrecognised config"
-    cfg_month = str(raw.get("month", "") or "")
-    offers = raw.get("offers") if isinstance(raw.get("offers"), list) else []
-    if cfg_month != archived_month or not offers:
-        return f"left as-is (month={cfg_month or '—'}, {len(offers)} offer(s))"
-    new_month = datetime.date.today().strftime("%Y-%m")
-    raw["month"] = new_month
-    raw["offers"] = []
-    try:
-        with open(TIMED_CFG, "w", encoding="utf-8") as f:
-            json.dump(raw, f, indent=2, ensure_ascii=False)
-    except OSError as e:
-        return f"clear failed: {e}"
-    return f"cleared {len(offers)} offer(s) from {archived_month}; now {new_month}, free"
 
 
 def run(script, env):
@@ -129,19 +100,6 @@ def main():
         if run(script, env_pin) != 0:
             failures.append(script)
 
-    # Clear the finished month's timed offers now that they're archived \u2014 but only
-    # on a real 1st-of-month rollover (no explicit pin) and only if every archive
-    # step succeeded, so a manual re-archive or a failed push never wipes the list.
-    # (DENRI_MONTH_END_AUTO=1 = the dashboard's automatic catch-up: pinned to last month because it
-    # may run days into the new month, but it IS the rollover, so the old offers are cleared too.)
-    rollover = (not os.getenv("DENRI_REPORT_MONTH", "").strip()
-                or os.getenv("DENRI_MONTH_END_AUTO") == "1")
-    to_status = "skipped"
-    if not failures and rollover:
-        to_status = clear_timed_offers(tm)
-        # Rebuild the (now-empty) timed offers page so it reflects the cleared list.
-        run("timed_offers.py", env_live)
-
     print("\n\u2014 restoring the live current-month view \u2014")
     for script in LIVE_RESTORE:               # return the dashboard to today's month (unpinned)
         run(script, env_live)
@@ -152,7 +110,6 @@ def main():
         print("  Fix the cause and re-run; every step is idempotent (safe to repeat).")
         return 1
     print(f"  {tm} archived to Supabase \u2014 metrics + comments now in History.")
-    print(f"  Timed offers      : {to_status}")
     print("  Live dashboards restored to the current month.")
     return 0
 

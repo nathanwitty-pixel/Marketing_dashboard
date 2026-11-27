@@ -13,7 +13,15 @@ Inner aliases are prefixed `posl_` so they can't capture the caller's aliases (o
 
 import re
 
-_MARK = re.compile(r"\bPOS_LINES\(\s*(\w+)\s*\)")
+# A bulk order = one POS line of 10+ units (sales lines only). The one rule every lift / "why it moved" uses.
+BULK_UNITS = 10
+
+
+def is_bulk(units) -> bool:
+    return (units or 0) >= BULK_UNITS
+
+
+_MARK =re.compile(r"\bPOS_LINES\(\s*(\w+)\s*\)")
 # The caller's `ON pl.order_id = p.id` is already inside the subquery; left on top it makes the planner
 # guess 1 row per query and pick a product × line nested loop (Product Performance: 7s → 88s).
 _MARK_ON = re.compile(r"\bPOS_LINES\(\s*(\w+)\s*\)\s+(\w+)\s+ON\s+\2\.order_id\s*=\s*\1\.id\b")

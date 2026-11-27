@@ -14,7 +14,7 @@ till receipts (`lib/receipt_combos.py`: refunds dropped; 5+ bags = bulk; same-pr
 - **On offer** = every combo (running + self-made) + single sales of a bag that is on that market's listed singles.
 - **Not on offer** = every other single sale (incl. a listed-combo bag bought alone).
 - **Others** = bulk receipts (5+ bags), reported apart.
-- Money in the market's currency with KSh in brackets (`FX_PER_KSH`: 25 TSh = 1 KSh, 35 USh = 1 KSh).
+- Money in the market's currency with KSh in brackets (Odoo's rate via `lib/fx.py`: 25 TSh, 34.48 USh = 1 KSh).
 
 ## Steps (do in order; after each, run its VERIFY; if it fails, fix before moving on)
 1. **Spec.** Add a "## Sinza & Uganda" section to `docs/bags-on-offer.md` with the rules above, the data shape

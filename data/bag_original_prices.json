@@ -1,5 +1,5 @@
 {
-  "_comment": "Original (full) price per bag, from the MONETARY IMPLICATION 2026 sheet. Edit here to update the combo monetary-implication section. Keys are UPPER-CASE bag names.",
+  "_comment": "FALLBACK ONLY (26 Nov 2026): prices come from Odoo product_family.original_price; a price here is used only for a bag Odoo has no price for (self_made_combos.py prints which). The keys are also the catalogue bag list (bag_classifier). Keys are UPPER-CASE bag names.",
   "ACE": 1600, "ADRIAN": 3000, "ALPHA TRAVEL": 3600, "AMARI": 2800, "AMAYA": 3200,
   "AMORA": 2100, "ANA": 2100, "ANKARA TRAVEL": 2600, "ANTITHEFT": 2600, "ARIA PRO": 1600,
   "ARIA SLING": 1600, "ARLO MAN BAG": 1600, "ARM BAND": 1200, "ATLAS": 2600, "AURORA": 2100,

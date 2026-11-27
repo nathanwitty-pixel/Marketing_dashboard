@@ -3,14 +3,17 @@ timed_offers.py
 ─────────────────────────────────────────────────────────────────
 Timed-offer campaign report (Kenya).
 
-  • Sales  : LIVE from Odoo POS for the EXACT window (startDate..endDate,
-             end-of-day inclusive), scoped to the market (Kenya = every till
-             except the Sinza/Dar/Uganda ones), per bag type.
+  • Offers : from Nov 2026 the deals recorded in Odoo (POS Requests → Deals, lib/odoo_deals), grouped into
+             campaigns (odoo_deals.campaigns). Older months: timed_offers_config.json (market, startDate,
+             endDate, bags[]), kept only as that fallback and as the history of October's offers.
+  • Sales  : LIVE from Odoo POS, net of returns, Kenya-time days. An Odoo campaign counts exactly the lines
+             on its deals (till × product × Kenya day — odoo_deals.deals_on, the rule Bags on Offer uses too);
+             its "before" figures are the same products at the same tills on days they were on no deal.
+             A config offer counts its bags (name prefix) at its tills over startDate..endDate.
              Combo wrappers / delivery / customisation / straps / samples /
              POS-category lines are excluded (same rules as Total Sales).
   • Posting: Kenya posts per bag type from marketing's daily posting sheets, over the
              offer day(s) plus the 3 days before (POST_LEAD_DAYS).
-  • Config : timed_offers_config.json (market, startDate, endDate, bags[]).
 
 Injects the campaign payload (const TO) into timed_offers.html between the
 <!-- TIMED_DATA_START --> / <!-- TIMED_DATA_END --> markers.
@@ -22,21 +25,27 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) 
 from lib import paths
 from lib import marketing_posts
 from lib import colours as _colours      # colour families (bag_names.csv)
+from lib import db, odoo_deals, pos_lines
 from datetime import date, timedelta
-
-SPREADSHEET_ID = "1Zb8Ly6vGrEHbxiYz0Dwd3aS8suUe86G66IDAWRdBKt0"
 
 # TTL disk-cache windows (minutes) for the slow Odoo lookups — a manual Refresh sets
 # DENRI_FORCE_FRESH=1 to bypass and repopulate. Sales move intraday (short TTL); list/
 # pricelist prices are near-static metadata (long TTL) and were the per-bag round-trip cost.
 ODOO_CACHE_MIN = 30      # POS sales scans (window, daily, per-bag value, price averages)
 META_CACHE_MIN = 720     # list_price / pricelist per-bag lookups (rarely change)
-# A single POS line of this many units or more is a bulk / corporate order (walk-ins buy 1–2).
+# A single POS line of this many units or more is a bulk / corporate order (walk-ins buy 1–2) — lib/pos_lines.
 # It still counts in Sold, but it's flagged and taken out of the lift — one 440-unit Fabela
 # order on 5 Oct 2026 made Fabela's lift read −61% when walk-in pace actually rose ~+71%.
-BULK_LINE_QTY = 10
+BULK_LINE_QTY = pos_lines.BULK_UNITS
+_KD = odoo_deals.ke_date("p")            # the order's Kenya-time day (date_order is UTC)
 
-from lib.google_auth import get_gspread_client
+
+def _q(sql, params, ttl=None, what="sales"):
+    """A required Odoo read: stop the build (page left as it was) rather than publish zeros."""
+    df = db.run_query_snap(sql, params, ttl_min=ttl or ODOO_CACHE_MIN)
+    if df is None:
+        raise SystemExit(f"timed_offers: Odoo {what} could not be read — timed_offers.html left unchanged.")
+    return df
 
 
 # ── HELPERS ───────────────────────────────────────────────────
@@ -55,8 +64,6 @@ def fmt_int(n):
 
 CONFIG_FILE = paths.data("timed_offers_config.json")
 
-_DEFAULT_BAGS = ["Kai", "Pioneer", "Double Press", "Antitheft", "Code 3", "School bag"]
-
 def _bags_from_file(fname):
     """Bag list from a repo CSV's 'BAG TYPE' column — unique, order-preserving. Lets an offer
     set "bagsFrom" (e.g. the Kitengela Rejects tracker → reject_stock.csv) so it stays in sync
@@ -71,14 +78,15 @@ def _bags_from_file(fname):
                 if b and b.upper() not in seen:
                     seen.add(b.upper()); out.append(b)
         return out
-    except (OSError, ValueError):
+    except OSError as ex:
+        print(f"  bagsFrom {fname}: {ex}")
         return []
 
 
 def _norm_offer(raw):
     """Normalise one offer dict into the canonical shape."""
     o = {"name": "", "market": "Kenya", "startDate": "", "endDate": "",
-         "bags": list(_DEFAULT_BAGS), "prices": {}, "shops": [], "bagsFrom": ""}
+         "bags": [], "prices": {}, "shops": [], "bagsFrom": ""}
     o["name"]      = str(raw.get("name", "") or "").strip()
     o["market"]    = str(raw.get("market", "Kenya") or "Kenya").strip()
     o["startDate"] = str(raw.get("startDate", "") or "").strip()
@@ -99,9 +107,10 @@ def _norm_offer(raw):
     # in sync with that list. A non-empty bagsFrom overrides the inline bags[].
     o["bagsFrom"] = str(raw.get("bagsFrom", "") or "").strip()
     if o["bagsFrom"]:
-        _fb = _bags_from_file(o["bagsFrom"])
-        if _fb:
-            o["bags"] = _fb
+        o["bags"] = _bags_from_file(o["bagsFrom"])
+    if not o["bags"]:
+        o["error"] = (f"{o['name'] or 'An offer'}: no bags — "
+                      + (f"{o['bagsFrom']} is missing or has no BAG TYPE column" if o["bagsFrom"] else "its bags list is empty"))
     # Optional unit-price band (isolates a clearance sold at set tiers from full-price sales
     # of the same bags at the same till). e.g. Kitengela rejects: maxPrice 1600.
     o["minPrice"] = safe_int(raw.get("minPrice")) if raw.get("minPrice") else 0
@@ -134,8 +143,10 @@ def load_config():
     try:
         with open(CONFIG_FILE, encoding="utf-8") as f:
             raw = json.load(f)
-    except (ValueError, OSError):
-        raw = {}
+    except OSError:
+        raw = {}                                        # no file = no config offers
+    except ValueError as ex:                            # a broken file must not read as "no offers"
+        raise SystemExit(f"timed_offers: {CONFIG_FILE} is not valid JSON ({ex}) — fix it; page left unchanged.")
     if isinstance(raw, dict) and isinstance(raw.get("offers"), list):
         offers = [_norm_offer(o) for o in raw["offers"] if isinstance(o, dict)]
         month = str(raw.get("month", "") or "").strip() or _derive_month(offers)
@@ -189,17 +200,39 @@ def _name_sql(pattern):
 # Per-offer globals — the SQL helpers below read _BAGS_UP / _SHOP_SQL / _TIME_SQL / _PRICE_SQL,
 # and the build block reads CFG / BAGS; build_offer() rebinds all of them before each offer.
 CFG = {"name": "", "market": "Kenya", "startDate": "", "endDate": "",
-       "bags": list(_DEFAULT_BAGS), "prices": {}, "shops": []}
+       "bags": [], "prices": {}, "shops": []}
 BAGS = CFG["bags"]
 _BAGS_UP = [b.upper() for b in BAGS]
 _SHOP_SQL = ""
 _TIME_SQL = ""
 _PRICE_SQL = ""
 _NAME_SQL = ""
-# Quantity clause. Default counts sales only (qty > 0 = gross). A name-filtered clearance
-# tracker (e.g. the Kitengela rejects) uses qty <> 0 so refunds/returns net out — matching
-# the Monthly Sales / Current Performance reject figure (net), which its Sales total is too.
-_QTY_SQL = " AND pl.qty > 0 "
+_SRCS = None              # an Odoo campaign's deal ids (odoo_deals.campaigns), None for a config offer
+_PAIRS = set()            # an Odoo campaign's (till, product) pairs
+_IDX = {}                 # odoo_deals.index(DEALS): every Odoo deal, for the on-offer rule
+_FAMILY_OF = {}           # an Odoo campaign: PRODUCT NAME → its family (the bag the page lists)
+
+
+def _deal_flags(r, srcs=None):
+    """(deal, pair, anydeal) for a query row with cfg / pid / d: on one of `srcs` that day, a till × product of
+    `srcs`, on any Odoo deal that day. srcs None = a config offer (every row counts, no deals)."""
+    if srcs is None:
+        return True, True, False
+    on = odoo_deals.deals_on(_IDX, r["cfg"], r["pid"], _day(r["d"]))
+    return bool(on & set(srcs)), (r["cfg"], r["pid"]) in _PAIRS, bool(on)
+
+
+def _ok(r, strict=False):
+    """Does this row count for the current offer? An Odoo campaign: its own till × product pairs; on its deal
+    days only its deal lines; any other day only normal-price sales (no deal at all). strict = its deal lines only."""
+    deal, pair, anydeal = _deal_flags(r, _SRCS)
+    return deal if strict else (pair and (deal or not anydeal))
+
+
+def _day(v):
+    return v if isinstance(v, date) else date.fromisoformat(str(v)[:10])
+# Net of returns (qty <> 0), like Bags on Offer (docs/timed-offers.md › Counting).
+_QTY_SQL = " AND pl.qty <> 0 "
 
 # Catch-all bucket for name-filtered (e.g. [REJECT]) offers: units that match the name
 # filter but whose product name doesn't map to a configured bag — colour/condition or
@@ -213,6 +246,8 @@ def _bucket(name):
     """Which configured bag (if any) an Odoo/​sheet product name belongs to,
     by longest-prefix match so 'Double Press' wins over a shorter overlap."""
     n = str(name).strip().upper()
+    if n in _FAMILY_OF:
+        return _FAMILY_OF[n]
     best = None
     for b in sorted(_BAGS_UP, key=len, reverse=True):
         if n == b or n.startswith(b):
@@ -224,16 +259,9 @@ def _bucket(name):
 # ── SALES: live from Odoo POS, exact window, Kenya market ─────
 
 def odoo_window_sales(bags, start, end, market):
-    """{BAG_UPPER: bags_sold} for the window, Kenya market (excludes Sinza/Dar/
-    Uganda tills). Returns ({}, False) if Postgres isn't reachable."""
+    """({BAG_UPPER: bags_sold}, True) for the window, Kenya market (excludes Sinza/Dar/Uganda tills); an Odoo
+    campaign counts only the lines on its deals. Stops the build if Odoo can't be read."""
     out = {b: 0 for b in _BAGS_UP}
-    try:
-        from lib import db
-        ok, _ = db.check_connection()
-        if not ok:
-            return out, False
-    except Exception:
-        return out, False
 
     # Kenya = every till except the non-Kenya markets.
     non_kenya = "('sinza','dar-es-alam','uganda')"
@@ -241,7 +269,7 @@ def odoo_window_sales(bags, start, end, market):
     # than OR-ing 60-70+ ILIKE patterns in SQL (measured ~3× faster on a month of Kenya sales).
     params = {"s": start, "e": end}
     q = f"""
-    SELECT pt."name" AS product, SUM(pl.qty)::int AS bags
+    SELECT pt."name" AS product, ps.config_id AS cfg, pl.product_id AS pid, {_KD} AS d, SUM(pl.qty)::int AS bags
     FROM pos_order p
     JOIN POS_LINES(p) pl ON pl.order_id = p.id
     LEFT JOIN pos_session ps ON p.session_id = ps.id
@@ -249,7 +277,7 @@ def odoo_window_sales(bags, start, end, market):
     LEFT JOIN product_product pp ON pl.product_id = pp.id
     LEFT JOIN product_template pt ON pp.product_tmpl_id = pt.id
     LEFT JOIN product_category pcat ON pcat.id = pt.categ_id
-    WHERE p.date_order::date BETWEEN CAST(:s AS date) AND CAST(:e AS date)
+    WHERE {_KD} BETWEEN CAST(:s AS date) AND CAST(:e AS date)
       AND p.state IN ('done', 'invoiced', 'paid'){_QTY_SQL}
       AND lower(COALESCE(pc."name",'')) NOT IN {non_kenya}
     {_SHOP_SQL}{_TIME_SQL}{_PRICE_SQL}{_NAME_SQL}
@@ -259,12 +287,12 @@ def odoo_window_sales(bags, start, end, market):
       AND COALESCE(pt."name",'') NOT ILIKE '%strap%'
       AND COALESCE(pt."name",'') NOT ILIKE '%sample%'
       AND COALESCE(pcat."name",'') NOT ILIKE '%Pos%'
-    GROUP BY pt."name"
+    GROUP BY 1, 2, 3, 4
     """
-    df = db.run_query_snap(q, params, ttl_min=ODOO_CACHE_MIN)
-    if df is None or df.empty:
-        return out, True
+    df = _q(q, params)
     for _, r in df.iterrows():
+        if not _ok(r, strict=True):
+            continue
         b = _bucket(r["product"])
         if b:
             out[b] += int(r["bags"] or 0)
@@ -280,22 +308,16 @@ def odoo_daily_kenya(bags, start, end, name_sql=None):
     """{date_iso: bags} — daily Kenya bags for the offer bags across [start,end],
     used to measure the before-vs-during-offer lift. `name_sql` overrides the offer's name
     filter (e.g. pass a "NOT ILIKE '%[REJECT]%'" clause to get the NORMAL, full-price series of
-    the same bags to compare against the reject clearance). {} if DB unreachable."""
+    the same bags to compare against the reject clearance). An Odoo campaign's scope (_SHOP_SQL) already
+    holds only its products, so the name test is left out."""
     out = {}
-    try:
-        from lib import db
-        ok, _ = db.check_connection()
-        if not ok:
-            return out
-    except Exception:
-        return out
-    like_clauses = " OR ".join([f'pt."name" ILIKE :bag{i}' for i in range(len(bags))])
+    like_clauses = "true" if _SRCS is not None else " OR ".join([f'pt."name" ILIKE :bag{i}' for i in range(len(bags))])
     params = {"s": start, "e": end}
     for i, b in enumerate(bags):
         params[f"bag{i}"] = b + "%"
     _nm = _NAME_SQL if name_sql is None else name_sql
     q = f"""
-    SELECT p.date_order::date AS d, SUM(pl.qty)::int AS bags
+    SELECT {_KD} AS d, ps.config_id AS cfg, pl.product_id AS pid, SUM(pl.qty)::int AS bags
     FROM pos_order p
     JOIN POS_LINES(p) pl ON pl.order_id = p.id
     LEFT JOIN pos_session ps ON p.session_id = ps.id
@@ -303,7 +325,7 @@ def odoo_daily_kenya(bags, start, end, name_sql=None):
     LEFT JOIN product_product pp ON pl.product_id = pp.id
     LEFT JOIN product_template pt ON pp.product_tmpl_id = pt.id
     LEFT JOIN product_category pcat ON pcat.id = pt.categ_id
-    WHERE p.date_order::date BETWEEN CAST(:s AS date) AND CAST(:e AS date)
+    WHERE {_KD} BETWEEN CAST(:s AS date) AND CAST(:e AS date)
       AND p.state IN ('done', 'invoiced', 'paid'){_QTY_SQL}
       AND lower(COALESCE(pc."name",'')) NOT IN ('sinza','dar-es-alam','uganda')
     {_SHOP_SQL}{_TIME_SQL}{_PRICE_SQL}{_nm}
@@ -314,28 +336,19 @@ def odoo_daily_kenya(bags, start, end, name_sql=None):
       AND COALESCE(pt."name",'') NOT ILIKE '%sample%'
       AND COALESCE(pcat."name",'') NOT ILIKE '%Pos%'
       AND ({like_clauses})
-    GROUP BY 1 ORDER BY 1
+    GROUP BY 1, 2, 3
     """
-    df = db.run_query_snap(q, params, ttl_min=ODOO_CACHE_MIN)
-    if df is not None and not df.empty:
-        for _, r in df.iterrows():
-            out[str(r["d"])] = int(r["bags"] or 0)
+    for _, r in _q(q, params).iterrows():
+        if _ok(r):
+            out[str(r["d"])] = out.get(str(r["d"]), 0) + int(r["bags"] or 0)
     return out
 
 
 def odoo_bag_prices(bags, start, end):
-    """Per-bag avg unit price (Kenya, window) + the catalogue-wide Kenya avg,
-    so we can tell whether the offer bags are cheap/premium. ({}, 0) if no DB."""
-    prices, catalog = {b.upper(): {"qty": 0, "val": 0.0} for b in bags}, 0
-    try:
-        from lib import db
-        ok, _ = db.check_connection()
-        if not ok:
-            return prices, catalog
-    except Exception:
-        return prices, catalog
+    """{BAG_UP: {qty, val}} — per-bag units and incl-tax KES (Kenya, window), for the avg selling price."""
+    prices = {b.upper(): {"qty": 0, "val": 0.0} for b in bags}
     params = {"s": start, "e": end}
-    base = """
+    base = f"""
     FROM pos_order p
     JOIN POS_LINES(p) pl ON pl.order_id = p.id
     LEFT JOIN pos_session ps ON p.session_id = ps.id
@@ -343,7 +356,7 @@ def odoo_bag_prices(bags, start, end):
     LEFT JOIN product_product pp ON pl.product_id = pp.id
     LEFT JOIN product_template pt ON pp.product_tmpl_id = pt.id
     LEFT JOIN product_category pcat ON pcat.id = pt.categ_id
-    WHERE p.date_order::date BETWEEN CAST(:s AS date) AND CAST(:e AS date)
+    WHERE {_KD} BETWEEN CAST(:s AS date) AND CAST(:e AS date)
       AND p.state IN ('done', 'invoiced', 'paid')
       AND lower(COALESCE(pc."name",'')) NOT IN ('sinza','dar-es-alam','uganda')
       AND COALESCE(pt."name",'') NOT LIKE '%+%'
@@ -355,37 +368,25 @@ def odoo_bag_prices(bags, start, end):
       AND COALESCE(pcat."name",'') NOT ILIKE '%Pos%'
     """ + _QTY_SQL + _SHOP_SQL + _TIME_SQL + _PRICE_SQL + _NAME_SQL
     # per offer-bag — fetch all products, bucket in Python (only configured bags kept)
-    df = db.run_query_snap(f'SELECT pt."name" AS product, SUM(pl.qty)::int AS qty, '
-                             f'SUM(pl.price_subtotal_incl)::numeric AS val {base} '
-                             f'GROUP BY pt."name"', params, ttl_min=ODOO_CACHE_MIN)
-    if df is not None and not df.empty:
-        for _, r in df.iterrows():
-            b = _bucket(r["product"])
-            if b:
-                prices[b]["qty"] += int(r["qty"] or 0)
-                prices[b]["val"] += float(r["val"] or 0)
-    # catalogue-wide avg
-    dfc = db.run_query_snap(f'SELECT ROUND(SUM(pl.price_subtotal_incl)/NULLIF(SUM(pl.qty),0)) AS avg {base}',
-                              {"s": start, "e": end}, ttl_min=ODOO_CACHE_MIN)
-    if dfc is not None and not dfc.empty and dfc.iloc[0]["avg"] is not None:
-        catalog = int(dfc.iloc[0]["avg"])
-    return prices, catalog
+    df = _q(f'SELECT pt."name" AS product, ps.config_id AS cfg, pl.product_id AS pid, {_KD} AS d, '
+            f'SUM(pl.qty)::int AS qty, SUM(pl.price_subtotal_incl)::numeric AS val {base} GROUP BY 1, 2, 3, 4', params)
+    for _, r in df.iterrows():
+        if not _ok(r):
+            continue
+        b = _bucket(r["product"])
+        if b and b in prices:
+            prices[b]["qty"] += int(r["qty"] or 0)
+            prices[b]["val"] += float(r["val"] or 0)
+    return prices
 
 
 def odoo_bulk_lines(start, end):
     """Bulk / corporate POS lines (qty >= BULK_LINE_QTY) for the offer bags in [start,end],
     same scope filters as the sales queries. [{bag, date, order, till, product, qty, value}],
-    bucketed to the configured bag. [] if no DB."""
+    bucketed to the configured bag."""
     out = []
-    try:
-        from lib import db
-        ok, _ = db.check_connection()
-        if not ok:
-            return out
-    except Exception:
-        return out
     q = f"""
-    SELECT p.date_order::date AS d, p."name" AS ord, COALESCE(pc."name",'') AS till,
+    SELECT {_KD} AS d, p."name" AS ord, COALESCE(pc."name",'') AS till, ps.config_id AS cfg, pl.product_id AS pid,
            pt."name" AS product, SUM(pl.qty)::int AS qty, SUM(pl.price_subtotal_incl)::numeric AS val
     FROM pos_order p
     JOIN POS_LINES(p) pl ON pl.order_id = p.id
@@ -394,20 +395,18 @@ def odoo_bulk_lines(start, end):
     LEFT JOIN product_product pp ON pl.product_id = pp.id
     LEFT JOIN product_template pt ON pp.product_tmpl_id = pt.id
     LEFT JOIN product_category pcat ON pcat.id = pt.categ_id
-    WHERE p.date_order::date BETWEEN CAST(:s AS date) AND CAST(:e AS date)
+    WHERE {_KD} BETWEEN CAST(:s AS date) AND CAST(:e AS date)
       AND p.state IN ('done', 'invoiced', 'paid'){_QTY_SQL}
       AND pl.qty >= :bulk
       AND lower(COALESCE(pc."name",'')) NOT IN ('sinza','dar-es-alam','uganda')
     {_SHOP_SQL}{_TIME_SQL}{_PRICE_SQL}{_NAME_SQL}
       AND COALESCE(pt."name",'') NOT LIKE '%+%'
       AND COALESCE(pcat."name",'') NOT ILIKE '%Pos%'
-    GROUP BY 1, 2, 3, 4 ORDER BY 1, 2, 4
+    GROUP BY 1, 2, 3, 4, 5, 6 ORDER BY 1, 2, 6
     """
-    df = db.run_query_snap(q, {"s": start, "e": end, "bulk": BULK_LINE_QTY}, ttl_min=ODOO_CACHE_MIN)
-    if df is None or df.empty:
-        return out
+    df = _q(q, {"s": start, "e": end, "bulk": BULK_LINE_QTY})
     for _, r in df.iterrows():
-        b = _bucket(r["product"])
+        b = _bucket(r["product"]) if _ok(r) else None
         if b:
             out.append({"bag": b, "date": str(r["d"]), "order": r["ord"], "till": r["till"],
                         "product": r["product"], "qty": int(r["qty"] or 0),
@@ -449,7 +448,8 @@ def _stock_from_file(fname):
                     u = 0
                 if b:
                     out[b] = out.get(b, 0) + u
-    except (OSError, ValueError):
+    except OSError as ex:
+        print(f"  stockFrom {fname}: {ex} — In-stock shows 0")
         return {}
     return out
 
@@ -485,13 +485,6 @@ def reject_variants(start, end):
     true reject sold and stock. Returns [] when no nameLike filter or the DB is unreachable."""
     if not _NAME_SQL:
         return []
-    try:
-        from lib import db
-        ok, _ = db.check_connection()
-        if not ok:
-            return []
-    except Exception:
-        return []
     cats = _sheet_category_by_bag(BAGS)
 
     # Stock variants from the CSV: (BAG_UP, COLOUR_UP) -> units, plus a bag-token index.
@@ -510,8 +503,8 @@ def reject_variants(start, end):
                 stock_var[(bt, col.upper())] = stock_var.get((bt, col.upper()), 0) + safe_int(row.get("UNITS"))
                 if bt not in seen:
                     seen.add(bt); csv_bags.append((bt, _singular_tokens(bt)))
-    except OSError:
-        pass
+    except OSError as ex:
+        print(f"  Reject stock file unreadable ({ex}) — variant stock shows 0")
     csv_bags.sort(key=lambda x: -len(x[1]))     # match the most-specific bag first
 
     def _match_bag(clean_up):
@@ -532,7 +525,7 @@ def reject_variants(start, end):
     LEFT JOIN product_product pp ON pl.product_id = pp.id
     LEFT JOIN product_template pt ON pp.product_tmpl_id = pt.id
     LEFT JOIN product_category pcat ON pcat.id = pt.categ_id
-    WHERE p.date_order::date BETWEEN CAST(:s AS date) AND CAST(:e AS date)
+    WHERE {_KD} BETWEEN CAST(:s AS date) AND CAST(:e AS date)
       AND p.state IN ('done', 'invoiced', 'paid'){_QTY_SQL}
       AND lower(COALESCE(pc."name",'')) NOT IN {non_kenya}
     {_SHOP_SQL}{_TIME_SQL}{_PRICE_SQL}{_NAME_SQL}
@@ -628,7 +621,8 @@ def kenya_stock_by_bag(bags):
     try:
         from lib import stock as _stock
         odoo = _stock.odoo_stock_by_product("kenya")
-    except Exception:                                        # noqa: BLE001
+    except Exception as ex:                                  # noqa: BLE001
+        print(f"  Stock            : Odoo on-hand unreadable ({type(ex).__name__}: {ex})")
         odoo = {}
     agg = {}
     for name, qty in odoo.items():
@@ -652,13 +646,6 @@ def odoo_list_price(bags):
     the dominant list_price among each bag's plain (non-combo) variants, grossed
     up to tax-inclusive. {} if the DB isn't reachable."""
     out = {}
-    try:
-        from lib import db
-        ok, _ = db.check_connection()
-        if not ok:
-            return out
-    except Exception:
-        return out
     for b in bags:
         df = db.run_query_cached(
             'SELECT ROUND(pt.list_price * :tax) AS incl, COUNT(*) AS n '
@@ -676,21 +663,15 @@ def odoo_offer_price(bags, start, end):
     fixed price from pricelist items overlapping the offer window, grossed up to
     incl-tax. {} if none (bag not on a dated pricelist)."""
     out = {}
-    try:
-        from lib import db
-        ok, _ = db.check_connection()
-        if not ok:
-            return out
-    except Exception:
-        return out
     for b in bags:
         df = db.run_query_cached(
             'SELECT ROUND(i.fixed_price * :tax) AS incl, COUNT(*) AS n '
             'FROM product_pricelist_item i JOIN product_template pt ON pt.id = i.product_tmpl_id '
             'WHERE pt."name" ILIKE :pat AND pt."name" NOT LIKE \'%+%\' '
             "  AND i.compute_price = 'fixed' AND i.fixed_price > 0 "
-            '  AND (i.date_start IS NULL OR i.date_start::date <= CAST(:e AS date)) '
-            '  AND (i.date_end   IS NULL OR i.date_end::date   >= CAST(:s AS date)) '
+            # pricelist dates are UTC timestamps (22 Nov Nairobi is stored 21 Nov 21:00)
+            "  AND (i.date_start IS NULL OR (i.date_start AT TIME ZONE 'UTC' AT TIME ZONE 'Africa/Nairobi')::date <= CAST(:e AS date)) "
+            "  AND (i.date_end   IS NULL OR (i.date_end   AT TIME ZONE 'UTC' AT TIME ZONE 'Africa/Nairobi')::date >= CAST(:s AS date)) "
             'GROUP BY 1 ORDER BY n DESC, incl ASC LIMIT 1',
             {"tax": TAX_INCL, "pat": b + "%", "s": start, "e": end}, ttl_min=META_CACHE_MIN)
         if df is not None and not df.empty:
@@ -699,20 +680,13 @@ def odoo_offer_price(bags, start, end):
 
 def odoo_bag_daily_value(bags, start, end):
     """{(BAG_UP, 'YYYY-MM-DD'): {'qty', 'val'}} — per-bag daily units and incl-tax
-    value (Kenya), so we can build the realised price per bag per week. {} if no DB."""
+    value (Kenya), so we can build the realised price per bag per week."""
     out = {}
-    try:
-        from lib import db
-        ok, _ = db.check_connection()
-        if not ok:
-            return out
-    except Exception:
-        return out
-    like = " OR ".join([f'pt."name" ILIKE :bag{i}' for i in range(len(bags))])
+    like = "true" if _SRCS is not None else " OR ".join([f'pt."name" ILIKE :bag{i}' for i in range(len(bags))])
     params = {"s": start, "e": end}
     for i, b in enumerate(bags):
         params[f"bag{i}"] = b + "%"
-    q = ('SELECT p.date_order::date AS d, pt."name" AS product, '
+    q = (f'SELECT {_KD} AS d, pt."name" AS product, ps.config_id AS cfg, pl.product_id AS pid, '
          'SUM(pl.qty)::int AS qty, SUM(pl.price_subtotal_incl)::numeric AS val '
          'FROM pos_order p JOIN POS_LINES(p) pl ON pl.order_id = p.id '
          'LEFT JOIN pos_session ps ON p.session_id = ps.id '
@@ -720,7 +694,7 @@ def odoo_bag_daily_value(bags, start, end):
          'LEFT JOIN product_product pp ON pl.product_id = pp.id '
          'LEFT JOIN product_template pt ON pp.product_tmpl_id = pt.id '
          'LEFT JOIN product_category pcat ON pcat.id = pt.categ_id '
-         'WHERE p.date_order::date BETWEEN CAST(:s AS date) AND CAST(:e AS date) '
+         f'WHERE {_KD} BETWEEN CAST(:s AS date) AND CAST(:e AS date) '
          "  AND p.state IN ('done', 'invoiced', 'paid') "
          '  AND lower(COALESCE(pc."name",\'\')) NOT IN (\'sinza\',\'dar-es-alam\',\'uganda\') '
          + _QTY_SQL + _SHOP_SQL + _TIME_SQL + _PRICE_SQL + _NAME_SQL +
@@ -728,16 +702,14 @@ def odoo_bag_daily_value(bags, start, end):
          '  AND COALESCE(pt."name",\'\') NOT ILIKE \'%delivery%\' '
          '  AND COALESCE(pt."name",\'\') NOT ILIKE \'%sample%\' '
          '  AND COALESCE(pcat."name",\'\') NOT ILIKE \'%Pos%\' '
-         f'  AND ({like}) GROUP BY 1, 2')
-    df = db.run_query_snap(q, params, ttl_min=ODOO_CACHE_MIN)
-    if df is not None and not df.empty:
-        for _, r in df.iterrows():
-            b = _bucket(r["product"])
-            if not b:
-                continue
-            e = out.setdefault((b.upper(), str(r["d"])), {"qty": 0, "val": 0.0})
-            e["qty"] += int(r["qty"] or 0)
-            e["val"] += float(r["val"] or 0)
+         f'  AND ({like}) GROUP BY 1, 2, 3, 4')
+    for _, r in _q(q, params).iterrows():
+        b = _bucket(r["product"]) if _ok(r) else None
+        if not b:
+            continue
+        e = out.setdefault((b.upper(), str(r["d"])), {"qty": 0, "val": 0.0})
+        e["qty"] += int(r["qty"] or 0)
+        e["val"] += float(r["val"] or 0)
     return out
 
 
@@ -768,6 +740,9 @@ def offer_kenya_posts(bags, start, end):
         if len(row) < 5:
             continue
         b = _bucket(row[3])          # col D = BAG TYPE
+        if not b and _SRCS is not None:  # an Odoo family name ("SIERRA HANDBAG") vs the sheet's "Sierra"
+            n = str(row[3]).strip().upper()
+            b = next((x for x in _BAGS_UP if n and x.startswith(n + " ")), None)
         if b:
             out[b] += safe_int(row[4])   # col E = KENYA posts
     return out
@@ -777,6 +752,7 @@ def offer_kenya_posts(bags, start, end):
 # Every offer judged against a clean baseline: the same bags over the CMP_BASE_DAYS before it, other offers'
 # days left out, walk-in only (POS lines of BULK_LINE_QTY+ units out of both windows).
 ALL_WINDOWS = []          # [(start, end)] of the config's timed price offers — baseline days skip these
+DEALS = []                # Odoo deal rows around the month (odoo_deals.deals) — each bag's deal days skip too
 CMP_BASE_DAYS = 28
 CMP_POST_DAYS = 7
 CMP_MIN_BASE = 0.5        # a bag selling under this many a day before has no lift ("too little before")
@@ -790,13 +766,14 @@ def _days(a, b):
     return out
 
 
-def _cmp_lines(start, end):
-    """[(iso day, product, in combo, bulk line, units, KES)] for every Kenya bag over [start, end], scoped to the
-    current offer's tills / hours. Gross (qty > 0), like the offer's own figures. None if Odoo is unreachable."""
-    from lib import db
+def _cmp_lines(start, end, srcs=None):
+    """[(iso day, product, in combo, bulk line, units, KES, deal, pair, anydeal)] for every Kenya bag over
+    [start, end], scoped to the current offer's hours, net of returns like the offer's own figures.
+    srcs = an Odoo campaign's deal ids: deal = the line is on one of them, pair = its till sells that product on
+    one of them, anydeal = the line is on any Odoo deal. srcs None (a config offer): every line counts."""
     sql = f"""
-    SELECT p.date_order::date AS d, pt."name" AS product,
-           COALESCE(pl.sub_product_line, false) AS sub, (pl.qty >= :bulk) AS bulk,
+    SELECT {_KD} AS d, pt."name" AS product,
+           COALESCE(pl.sub_product_line, false) AS sub, (pl.qty >= :bulk) AS bulk, ps.config_id AS cfg, pl.product_id AS pid,
            SUM(pl.qty)::float AS q, SUM(pl.price_subtotal_incl)::float AS v
     FROM pos_order p
     JOIN POS_LINES(p) pl ON pl.order_id = p.id
@@ -805,10 +782,10 @@ def _cmp_lines(start, end):
     LEFT JOIN product_product pp ON pl.product_id = pp.id
     LEFT JOIN product_template pt ON pp.product_tmpl_id = pt.id
     LEFT JOIN product_category pcat ON pcat.id = pt.categ_id
-    WHERE p.date_order::date BETWEEN CAST(:s AS date) AND CAST(:e AS date)
-      AND p.state IN ('done', 'invoiced', 'paid') AND pl.qty > 0
+    WHERE {_KD} BETWEEN CAST(:s AS date) AND CAST(:e AS date)
+      AND p.state IN ('done', 'invoiced', 'paid') AND pl.qty <> 0
       AND lower(COALESCE(pc."name",'')) NOT IN ('sinza','dar-es-alam','uganda')
-    {_SHOP_SQL}{_TIME_SQL}
+    {_SHOP_SQL if srcs is None else ""}{_TIME_SQL}
       AND COALESCE(pt."name",'') NOT LIKE '%+%'
       AND COALESCE(pt."name",'') NOT ILIKE '%delivery%'
       AND COALESCE(pt."name",'') NOT ILIKE '%customization%'
@@ -816,21 +793,19 @@ def _cmp_lines(start, end):
       AND COALESCE(pt."name",'') NOT ILIKE '%sample%'
       AND COALESCE(pt."name",'') NOT ILIKE '%KES discount%'
       AND COALESCE(pcat."name",'') NOT ILIKE '%Pos%'
-    GROUP BY 1, 2, 3, 4
+    GROUP BY 1, 2, 3, 4, 5, 6
     """
-    df = db.run_query_snap(sql, {"s": start.isoformat(), "e": end.isoformat(), "bulk": BULK_LINE_QTY},
-                           ttl_min=ODOO_CACHE_MIN)
-    if df is None:
-        return None
+    df = _q(sql, {"s": start.isoformat(), "e": end.isoformat(), "bulk": BULK_LINE_QTY})
     return [(str(r["d"])[:10], str(r["product"] or ""), bool(r["sub"]), bool(r["bulk"]),
-             float(r["q"] or 0), float(r["v"] or 0)) for _, r in df.iterrows()]
+             float(r["q"] or 0), float(r["v"] or 0),
+             *((False, False, False) if r["sub"] and srcs is not None else _deal_flags(r, srcs)))
+            for _, r in df.iterrows()]
 
 
 def _kenya_net_moves_since(since):
     """{BAG_UPPER: net units moved INTO the Kenya shops on/after `since`} (done stock moves: deliveries in, sales
     and transfers out; shop ↔ shop nets to 0), bucketed to the current offer's bags — rolls today's shop stock
-    back to the offer start. {} if Odoo is unreachable."""
-    from lib import db
+    back to the offer start."""
     from lib.stock import KENYA_SHOP_CODES
     inl = ", ".join("'" + c + "'" for c in KENYA_SHOP_CODES)
     sql = f"""
@@ -850,12 +825,24 @@ def _kenya_net_moves_since(since):
       AND (m.date AT TIME ZONE 'UTC' AT TIME ZONE 'Africa/Nairobi')::date >= CAST(:since AS date)
     GROUP BY pt."name"
     """
-    df = db.run_query_cached(sql, {"since": since.isoformat()}, ttl_min=ODOO_CACHE_MIN)
     out = {}
-    for _, r in (df.iterrows() if df is not None else []):
+    for _, r in _q(sql, {"since": since.isoformat()}, what="stock moves").iterrows():
         b = _bucket(r["name"])
         if b:
             out[b] = out.get(b, 0.0) + float(r["net"] or 0)
+    return out
+
+
+def _deal_days(lo, hi, configs=None, skip=()):
+    """{BAG_UP: {iso day}} — the days each current bag was on an Odoo deal over [lo, hi] (at the `configs`
+    tills when given; the deals in `skip` left out) — those days are no "normal day" for that bag."""
+    out = {}
+    for r in DEALS:
+        if r["src"] in skip or (configs is not None and r["config_id"] not in configs)                 or r["date_end"] < lo or r["date_start"] > hi:
+            continue
+        b = _bucket(r["product"])
+        if b in _BAGS_UP:
+            out.setdefault(b, set()).update(_days(max(r["date_start"], lo), min(r["date_end"], hi)))
     return out
 
 
@@ -865,7 +852,9 @@ def _acc():
 
 def _offer_compare(why_bags):
     """This offer's row of the Offers compared table and its per-bag figures (clean baseline, walk-in).
-    None for a clearance tracker or when Odoo is unreachable."""
+    The baseline / after days leave out the config offers' days (ALL_WINDOWS) and, per bag, every day that bag
+    was on an Odoo deal at the campaign's tills; an Odoo campaign's offer days count only its deal lines.
+    None for a clearance tracker."""
     if CFG.get("nameLike") or CFG.get("clearanceStart"):
         return None
     try:
@@ -878,9 +867,10 @@ def _offer_compare(why_bags):
     oe_eff = min(oe, today)
     bs = os_ - timedelta(days=CMP_BASE_DAYS)
     post_end = min(oe + timedelta(days=CMP_POST_DAYS), today - timedelta(days=1))   # full days only
-    lines = _cmp_lines(bs, max(oe_eff, post_end))
-    if lines is None:
-        return None
+    srcs = CFG.get("srcs")
+    hi = max(oe_eff, post_end)
+    lines = _cmp_lines(bs, hi, srcs)
+    dd = _deal_days(bs, hi, set(CFG.get("configIds") or ()), set(srcs)) if srcs is not None else {}
     others = [(s, e) for s, e in ALL_WINDOWS if not (s == os_ and e == oe)]
     base = {d for d in _days(bs, os_ - timedelta(days=1))
             if not any(s.isoformat() <= d <= e.isoformat() for s, e in others)}
@@ -888,15 +878,19 @@ def _offer_compare(why_bags):
     post = {d for d in (_days(oe + timedelta(days=1), post_end) if post_end > oe else [])     # other offers' days out
             if not any(s.isoformat() <= d <= e.isoformat() for s, e in others)}
     nb, no, np_ = len(base), len(off), len(post)
+    nb_b = {b: len(base - dd.get(b, set())) for b in _BAGS_UP}       # each bag's normal days
+    np_b = {b: len(post - dd.get(b, set())) for b in _BAGS_UP}
     acc = {b: {"base": _acc(), "off": _acc(), "post": _acc()} for b in _BAGS_UP}
     ken = {"base": 0.0, "off": 0.0, "post": 0.0}
-    for d, prod, sub, bulk, q, v in lines:
+    for d, prod, sub, bulk, q, v, deal, pair, anydeal in lines:
         win = "off" if d in off else "base" if d in base else "post" if d in post else None
         if not win:
             continue
         ken[win] += q
         b = _bucket(prod)
-        if not b:
+        if not b or b not in acc:
+            continue
+        if (not deal) if win == "off" else (not pair or anydeal or d in dd.get(b, ())):
             continue
         a = acc[b][win]
         a["q"] += q
@@ -930,7 +924,7 @@ def _offer_compare(why_bags):
         stock_now = float(w.get("stock") or 0)
         stock_start = max(stock_now - net.get(b, 0.0), 0.0)
         stock_start_tot += stock_start
-        o_pd, b_pd = pd(A["off"]["qx"], no), pd(A["base"]["qx"], nb)
+        o_pd, b_pd = pd(A["off"]["qx"], no), pd(A["base"]["qx"], nb_b[b])
         price = round(A["off"]["v"] / A["off"]["qp"]) if A["off"]["qp"] else None
         if was and A["off"]["qp"]:
             priced_was += was * A["off"]["qp"]
@@ -948,9 +942,12 @@ def _offer_compare(why_bags):
             "stockStart": round(stock_start), "stockNow": round(stock_now),
             "sellThrough": round(A["off"]["q"] / stock_start * 100, 1) if stock_start else None,
         })
-    o_pd, b_pd = pd(tot["off"]["qx"], no), pd(tot["base"]["qx"], nb)
-    p_pd = pd(tot["post"]["qx"], np_)
-    rev_pd_base = pd(tot["base"]["vx"], nb)
+    def per_day(win, f, days):                       # Σ over bags of units (or KES) per that bag's normal day
+        r = [acc[b][win][f] / days[b] for b in _BAGS_UP if days[b]]
+        return sum(r) if r else None
+    o_pd, b_pd = pd(tot["off"]["qx"], no), per_day("base", "qx", nb_b)
+    p_pd = per_day("post", "qx", np_b)
+    rev_pd_base = per_day("base", "vx", nb_b)
     bags.sort(key=lambda r: -r["units"])
     return {
         "days": no, "baseDays": nb, "postDays": np_, "bags": len(_BAGS_UP),
@@ -980,7 +977,7 @@ def _offer_compare(why_bags):
 def build_compare(to_list):
     """TO_DATA.compare: the offers side by side, every offer bag across them, the lift-per-discount fit and each
     bag's current walk-in rate for the Next offer check (docs/timed-offers.md › Offers compared)."""
-    global _BAGS_UP, _SHOP_SQL, _TIME_SQL
+    global _BAGS_UP, _SHOP_SQL, _TIME_SQL, _FAMILY_OF
     offs = [(i, t) for i, t in enumerate(to_list) if t.get("cmp")]
     if not offs:
         return None
@@ -1006,25 +1003,28 @@ def build_compare(to_list):
     # Each bag's walk-in rate now: the last CMP_BASE_DAYS full days, offer days left out, whole of Kenya
     today = date.today()
     s, e = today - timedelta(days=CMP_BASE_DAYS), today - timedelta(days=1)
-    keep = (_BAGS_UP, _SHOP_SQL, _TIME_SQL)
+    keep = (_BAGS_UP, _SHOP_SQL, _TIME_SQL, _FAMILY_OF)
     _BAGS_UP, _SHOP_SQL, _TIME_SQL = list(bags), "", ""
+    _FAMILY_OF = {str(r["product"]).upper(): str(r["family"]).upper() for r in DEALS}
     try:
-        lines = _cmp_lines(s, e) or []
+        lines = _cmp_lines(s, e, () if DEALS else None)
         days = {d for d in _days(s, e) if not any(a.isoformat() <= d <= b.isoformat() for a, b in ALL_WINDOWS)}
+        dd = _deal_days(s, e)
+        ndays = {b: len(days - dd.get(b, set())) for b in bags}
         now = {b: _acc() for b in bags}
-        for d, prod, sub, bulk, q, v in lines:
+        for d, prod, sub, bulk, q, v, _deal, _pair, anydeal in lines:
             b = _bucket(prod)
-            if not b or d not in days or bulk:
+            if not b or b not in now or d not in days or bulk or anydeal or d in dd.get(b, ()):
                 continue
             now[b]["qx"] += q
             if not sub:
                 now[b]["qpx"] += q
                 now[b]["vx"] += v
     finally:
-        _BAGS_UP, _SHOP_SQL, _TIME_SQL = keep
+        _BAGS_UP, _SHOP_SQL, _TIME_SQL, _FAMILY_OF = keep
     for b, x in bags.items():
         n = now[b]
-        x["nowPerDay"] = round(n["qx"] / len(days), 2) if days else None
+        x["nowPerDay"] = round(n["qx"] / ndays[b], 2) if ndays[b] else None
         was = next((o["was"] for o in reversed(x["offers"]) if o.get("was")), None)
         x["was"] = was
         x["normalPrice"] = round(n["vx"] / n["qpx"]) if n["qpx"] else was
@@ -1048,22 +1048,43 @@ def build_compare(to_list):
 
 # ── BUILD ─────────────────────────────────────────────────────
 
+def _win_label(s, e):
+    """Window label: "6 Nov 2026", "17–21 Aug 2026", "25 Oct – 07 Nov 2026"."""
+    try:
+        ds, de = date.fromisoformat(s), date.fromisoformat(e)
+    except ValueError:
+        return f"{s} – {e}"
+    if ds == de:
+        return f"{ds.day} {ds:%b %Y}"
+    if ds.month == de.month and ds.year == de.year:
+        return f"{ds.day}–{de.day} {de:%b %Y}"
+    return f"{ds:%d %b} – {de:%d %b %Y}"
+
+
 def build_offer(offer):
     """Compute the full TO payload for a single offer dict. Rebinds the
     per-offer module globals the SQL helpers and build logic read."""
-    global BAGS, _BAGS_UP, _SHOP_SQL, _TIME_SQL, _PRICE_SQL, _NAME_SQL, _QTY_SQL, CFG
+    global BAGS, _BAGS_UP, _SHOP_SQL, _TIME_SQL, _PRICE_SQL, _NAME_SQL, _SRCS, _PAIRS, _FAMILY_OF, CFG
     CFG = offer
     BAGS = offer["bags"]
     _BAGS_UP = [b.upper() for b in BAGS]
-    _SHOP_SQL = _shop_sql(offer.get("shops"))
+    _SRCS = offer.get("srcs")
+    if _SRCS is not None:
+        # An Odoo campaign: its till × product pairs only; on a deal day only its own deal lines count, any other
+        # day only normal-price sales (no deal at all) — the "before" pace (docs/timed-offers.md › Source).
+        # (_ok filters the rows; the SQL only narrows to its tills / products, combo bag lines out.)
+        _PAIRS = {(int(r["config_id"]), int(r["product_id"])) for r in offer["rows"]}
+        _SHOP_SQL = (f" AND ps.config_id IN ({', '.join(str(c) for c in sorted({c for c, _ in _PAIRS}))})"
+                     f" AND pl.product_id IN ({', '.join(str(p) for p in sorted({p for _, p in _PAIRS}))})"
+                     " AND NOT COALESCE(pl.sub_product_line, false) ")
+        _FAMILY_OF = {str(r["product"]).upper(): str(r["family"]).upper() for r in offer["rows"]}
+    else:
+        _SHOP_SQL, _PAIRS, _FAMILY_OF = _shop_sql(offer.get("shops")), set(), {}
     _TIME_SQL = _time_sql(offer.get("startTime"), offer.get("endTime"))
     _PRICE_SQL = _price_sql(offer.get("minPrice"), offer.get("maxPrice"))
     _NAME_SQL = _name_sql(offer.get("nameLike"))
-    # Net refunds for a clearance tracker so its total matches the Monthly/Current-Performance
-    # reject figure; keep gross (qty > 0) for a normal campaign.
-    _QTY_SQL = " AND pl.qty <> 0 " if offer.get("nameLike") else " AND pl.qty > 0 "
 
-    print("Fetching timed-offer data (Odoo sales + offer-window posting)...")
+    print(f"Fetching timed-offer data: {CFG['name']} ({CFG['startDate']} → {CFG['endDate']})")
     sales_map, sales_live = odoo_window_sales(BAGS, CFG["startDate"], CFG["endDate"], CFG["market"])
     posts_map = offer_kenya_posts(BAGS, CFG["startDate"], CFG["endDate"])
 
@@ -1213,16 +1234,6 @@ def build_offer(offer):
     total_sold  = sum(r["sold"]  for r in bag_rows)
     total_posts = sum(r["posts"] for r in bag_rows)
 
-    # Nice window label, e.g. "17–21 Aug 2026"
-    def _win_label(s, e):
-        try:
-            ds, de = date.fromisoformat(s), date.fromisoformat(e)
-            if ds.month == de.month and ds.year == de.year:
-                return f"{ds.day}–{de.day} {de:%b %Y}"
-            return f"{ds:%d %b} – {de:%d %b %Y}"
-        except ValueError:
-            return f"{s} – {e}"
-
     # "16:00" -> "4pm", "16:30" -> "4:30pm"
     def _fmt_time(hm):
         try:
@@ -1240,13 +1251,6 @@ def build_offer(offer):
     mostp = max(bag_rows, key=lambda r: r["posts"]) if bag_rows else None
 
     # ── WHY these bags? stock (clearance) · price · season — a repeatable read ──
-    try:
-        _pstart = date.fromisoformat(CFG["startDate"]).replace(day=1).isoformat()
-    except ValueError:
-        _pstart = CFG["startDate"]
-    _pend = max(date.fromisoformat(CFG["endDate"]), date.today()).isoformat() \
-            if CFG["endDate"] else CFG["endDate"]
-    _, _catalog_avg = odoo_bag_prices(BAGS, _pstart, _pend)      # catalogue-wide avg (cheap/premium read)
     # Discount attribution: avg selling price BEFORE vs DURING the offer per bag.
     # A real markdown shows the price dropping; a flat/higher price means the bag
     # was effectively already at that price, so its sales aren't down to the discount.
@@ -1254,8 +1258,8 @@ def build_offer(offer):
         _os_d = date.fromisoformat(CFG["startDate"])
         _oe_d = date.fromisoformat(CFG["endDate"])
         _ms_d = _os_d.replace(day=1)
-        _pre_prices, _ = odoo_bag_prices(BAGS, _ms_d.isoformat(), (_os_d - timedelta(days=1)).isoformat())
-        _off_prices, _ = odoo_bag_prices(BAGS, _os_d.isoformat(), _oe_d.isoformat())
+        _pre_prices = odoo_bag_prices(BAGS, _ms_d.isoformat(), (_os_d - timedelta(days=1)).isoformat())
+        _off_prices = odoo_bag_prices(BAGS, _os_d.isoformat(), _oe_d.isoformat())
     except ValueError:
         _pre_prices, _off_prices = {}, {}
     _stock_map = kenya_stock_by_bag(BAGS)
@@ -1269,8 +1273,10 @@ def build_offer(offer):
     _od = lift.get("offerDays") if lift else None
 
     _cfg_prices  = CFG.get("prices", {})
-    _list_prices = odoo_list_price(BAGS)                            # "was" — Odoo Sales Price incl-tax
-    _offer_prices = odoo_offer_price(BAGS, CFG["startDate"], CFG["endDate"])   # "now" — offer pricelist incl-tax
+    # "was" — Odoo Sales Price incl-tax, "now" — offer pricelist incl-tax: only for bags with no deal / config price
+    _list_prices = odoo_list_price([b for b in BAGS if not (_cfg_prices.get(b.upper()) or {}).get("was")])
+    _offer_prices = odoo_offer_price([b for b in BAGS if not (_cfg_prices.get(b.upper()) or {}).get("now")],
+                                     CFG["startDate"], CFG["endDate"])
 
     why_bags = []
     for r in bag_rows:
@@ -1460,8 +1466,10 @@ def build_offer(offer):
         "scopeLabel": (
             ("Nairobi CBD &middot; " + ", ".join(CFG["shops"]))
             if set(s.lower() for s in (CFG.get("shops") or [])) == {"hazina", "hilton", "starmall", "ktda shop"}
+            else f'{CFG["market"]}, {len(CFG["shops"])} shops' if len(CFG.get("shops") or []) > 4
             else (CFG["market"] + " &middot; " + ", ".join(CFG["shops"])) if CFG.get("shops")
             else CFG["market"]),
+        "kind":       CFG.get("kind") or "config",
         "startDate":  CFG["startDate"],
         "endDate":    CFG["endDate"],
         "timeLabel":  _time_label,
@@ -1492,21 +1500,60 @@ def build_offer(offer):
 # push_to_supabase.py, then clears this config), NOT here — this generator runs
 # on every refresh/snapshot and must never race the archive or wipe live data.
 
-if __name__ == "__main__":
-    cfg = load_config()
+def _campaign_offer(c):
+    """An Odoo campaign (odoo_deals.campaigns) as a page offer: its families are the bags, each family's
+    most common was / deal price its prices, its tills the shops."""
+    import collections
+    bags, seen, price = [], set(), {}
+    for r in c["rows"]:
+        f = str(r["family"]).strip()
+        if f.upper() not in seen:
+            seen.add(f.upper())
+            bags.append(f)
+        price.setdefault(f.upper(), collections.Counter())[(r["was_incl"] or 0, r["deal_incl"] or 0)] += 1
+    s, e = c["start"], c["end"]
+    o = _norm_offer({"name": (f"{s.day} {s:%b} " if s == e else "") + c["name"], "market": "Kenya",
+                     "startDate": s.isoformat(), "endDate": e.isoformat(), "bags": sorted(bags, key=str.upper),
+                     "shops": [t.title() for t in c["shops"]],
+                     "prices": {f: {"was": round(w), "now": round(n)}
+                                for f, cnt in price.items() for (w, n) in [cnt.most_common(1)[0][0]]}})
+    o.update(srcs=c["srcs"], rows=c["rows"], kind=c["kind"], configIds=sorted({r["config_id"] for r in c["rows"]}))
+    return o
 
-    # Every timed price offer's window (clearance trackers aside): Offers compared leaves these days out of
-    # each other's baselines.
-    for _o in cfg["offers"]:
-        if _o.get("nameLike") or _o.get("clearanceStart"):
+
+def month_offers(cfg, m_start, m_end):
+    """The month's offers: Odoo's deals from odoo_deals.FROM (Nov 2026), else the config's offers in the month.
+    Also fills ALL_WINDOWS (the config offers before Odoo — October's days stay out of every baseline) and DEALS."""
+    for o in cfg["offers"]:
+        if o.get("nameLike") or o.get("clearanceStart") or o.get("error"):
             continue
         try:
-            ALL_WINDOWS.append((date.fromisoformat(_o["startDate"]), date.fromisoformat(_o["endDate"])))
+            s, e = date.fromisoformat(o["startDate"]), date.fromisoformat(o["endDate"])
         except (ValueError, TypeError, KeyError):
-            pass
-    # Build every live offer for the current month (stacked on the page).
-    TO_LIST = [build_offer(off) for off in cfg["offers"]]
-    payload = {"month": cfg["month"], "offers": TO_LIST, "compare": build_compare(TO_LIST)}
+            continue
+        if s < odoo_deals.FROM or m_start < odoo_deals.FROM:
+            ALL_WINDOWS.append((s, e))
+    in_month = lambda s, e: s <= m_end.isoformat() and e >= m_start.isoformat()     # noqa: E731
+    if m_start < odoo_deals.FROM:
+        return [o for o in cfg["offers"] if not o.get("error") and in_month(o["startDate"], o["endDate"])]
+    DEALS[:] = odoo_deals.deals(m_start - timedelta(days=2 * CMP_BASE_DAYS + 7), m_end)
+    _IDX.update(odoo_deals.index(DEALS))
+    rows = [r for r in DEALS if in_month(r["date_start"].isoformat(), r["date_end"].isoformat())]
+    return [_campaign_offer(c) for c in odoo_deals.campaigns(rows)]
+
+
+if __name__ == "__main__":
+    from lib import report_month
+    cfg = load_config()
+    m_start, m_end = report_month.live_month_window()
+    offers = month_offers(cfg, m_start, m_end)
+    errors = [o["error"] for o in cfg["offers"] if o.get("error")]
+    for err in errors:
+        print("  OFFER ERROR      : " + err)
+    # Build every offer of the month (stacked on the page).
+    TO_LIST = [build_offer(off) for off in offers]
+    payload = {"month": f"{m_start:%Y-%m}", "offers": TO_LIST, "compare": build_compare(TO_LIST),
+               "source": "odoo" if m_start >= odoo_deals.FROM else "config", "errors": errors}
 
     # ── INJECT ────────────────────────────────────────────────
     inline_script = (
@@ -1529,11 +1576,10 @@ if __name__ == "__main__":
     if not os.environ.get("DENRI_LAUNCHER"):
         webbrowser.open_new_tab(pathlib.Path(html_path).as_uri())
 
-    print(f"timed_offers.html updated  ({cfg['month']}, {len(TO_LIST)} offer(s)).")
+    print(f"timed_offers.html updated  ({payload['month']}, {len(TO_LIST)} offer(s), from {payload['source']}).")
     for TO in TO_LIST:
         lift = TO.get("lift")
         print(f'  "{TO["name"] or "Timed Offer"}"  ({TO["windowLabel"]}, {TO["scopeLabel"]})')
-        print(f"    Sales source     : {'Odoo (live)' if TO['salesLive'] else 'DB UNREACHABLE — zeros'}")
         if lift:
             _lp = lift.get('liftPct')
             _lpx = (('n/a (no pre-offer days)' if not lift.get('baseDays') else 'n/a (0 sold before)')
@@ -1541,4 +1587,4 @@ if __name__ == "__main__":
             print(f"    LIFT: offer {lift['offerPerDay']}/day vs pre-offer {lift['basePerDay']}/day -> {_lpx}")
         print(f"    TOTAL sold       : {fmt_int(TO['totalSold'])}   posts: {fmt_int(TO['totalPosts'])}")
     if not TO_LIST:
-        print("  (no active offers — the list is free for the new month.)")
+        print("  (no offers this month.)")

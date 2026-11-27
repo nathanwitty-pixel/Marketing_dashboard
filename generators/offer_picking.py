@@ -646,15 +646,18 @@ GROUP BY 1, 2
 
 def _timed_offer_history(catalog, cost, offers):
     """{BAG: {"days": [{d, name, was, now, units, today}], "offerDays", "offerUnits", "perDay", "normalPerDay", "lift"}}
-    — every Kenya timed offer (data/timed_offers_config.json) a bag ran in, its Kenya walk-in units on each offer
-    day (bags inside combos count, bulk lines of 10+ left out), against its normal-day pace (docs/offer-picking.md)."""
+    — every Kenya timed offer a bag ran in (from Nov 2026 Odoo's deals, lib/odoo_deals; before that
+    data/timed_offers_config.json), its Kenya walk-in units on each offer day (bags inside combos count, bulk
+    lines of 10+ left out), against its normal-day pace (docs/offer-picking.md)."""
     import datetime as _dt
-    from lib import db
+    from lib import db, odoo_deals
     try:
         with open(TIMED_CFG, encoding="utf-8") as f:
             cfg = json.load(f)
-    except (OSError, ValueError):
-        return {}
+    except OSError:
+        cfg = {}
+    except ValueError as ex:
+        raise SystemExit(f"offer_picking: {TIMED_CFG} is not valid JSON ({ex})")
     today = _dt.date.today()
     bomkeys = sorted(cost.keys(), key=len, reverse=True)
     offer_keys = sorted(offers.keys(), key=len, reverse=True)
@@ -670,7 +673,8 @@ def _timed_offer_history(catalog, cost, offers):
 
     runs = {}                                    # BAG -> {iso day: {name, was, now}}
     for o in cfg.get("offers", []):
-        if str(o.get("market", "Kenya")).lower() != "kenya" or not o.get("startDate"):
+        if str(o.get("market", "Kenya")).lower() != "kenya" or not o.get("startDate") \
+                or o["startDate"] >= odoo_deals.FROM.isoformat():          # Odoo has those (below)
             continue
         s = _dt.date.fromisoformat(o["startDate"])
         e = _dt.date.fromisoformat(o.get("endDate") or o["startDate"])
@@ -680,12 +684,24 @@ def _timed_offer_history(catalog, cost, offers):
             while d <= min(e, today):
                 runs.setdefault(canon(b), {})[d.isoformat()] = {"name": o.get("name", ""), "was": p.get("was"), "now": p.get("now")}
                 d += _dt.timedelta(days=1)
+    for c in odoo_deals.campaigns(odoo_deals.deals(odoo_deals.FROM, today)):
+        name = (f"{c['start'].day} {c['start']:%b} " if c["start"] == c["end"] else "") + c["name"]
+        for r in c["rows"]:
+            d = max(r["date_start"], odoo_deals.FROM)
+            while d <= min(r["date_end"], today):
+                runs.setdefault(canon(r["family"]), {})[d.isoformat()] = {
+                    "name": name, "was": round(r["was_incl"]) if r["was_incl"] else None,
+                    "now": round(r["deal_incl"]) if r["deal_incl"] else None}
+                d += _dt.timedelta(days=1)
     if not runs:
         return {}
     all_days = {d for r in runs.values() for d in r}
     first = _dt.date.fromisoformat(min(all_days))
     s = first - _dt.timedelta(days=TIMED_BASE_DAYS)
     df = db.run_query(DAILY_BAG_SALES_SQL, {"s": s.isoformat(), "e": today.isoformat()})
+    if df is None:
+        print("  Timed offer history: Odoo sales unreadable — left out")
+        return {}
     sold = {}                                    # BAG -> {day: units}
     for r in (df.itertuples(index=False) if df is not None else []):
         c = canon(r.name)

@@ -20,12 +20,12 @@ from lib import paths
 MIN_DAYS = 14
 
 POS_SALES_SQL = """
-SELECT pt."name" AS product, date_trunc('month', p.date_order)::date AS m, SUM(pl.qty) AS bags
+SELECT pt."name" AS product, date_trunc('month', (p.date_order AT TIME ZONE 'UTC' AT TIME ZONE 'Africa/Nairobi'))::date AS m, SUM(pl.qty) AS bags
 FROM pos_order p JOIN POS_LINES(p) pl ON pl.order_id = p.id
 LEFT JOIN pos_session ps ON p.session_id = ps.id LEFT JOIN pos_config pc ON ps.config_id = pc.id
 LEFT JOIN product_product pp ON pl.product_id = pp.id LEFT JOIN product_template pt ON pp.product_tmpl_id = pt.id
 LEFT JOIN product_category pcat ON pcat.id = pt.categ_id
-WHERE p.date_order::date BETWEEN :s AND :e AND p.state IN ('done', 'invoiced', 'paid') AND pl.qty <> 0
+WHERE (p.date_order AT TIME ZONE 'UTC' AT TIME ZONE 'Africa/Nairobi')::date BETWEEN :s AND :e AND p.state IN ('done', 'invoiced', 'paid') AND pl.qty <> 0
   AND COALESCE(pt."name", '') NOT LIKE '%+%' AND COALESCE(pt."name", '') NOT ILIKE '%delivery%'
   AND COALESCE(pt."name", '') NOT ILIKE '%customization%' AND COALESCE(pt."name", '') NOT ILIKE '%strap%'
   AND COALESCE(pt."name", '') NOT ILIKE '%KES discount%' AND COALESCE(pt."name", '') NOT ILIKE '%sample%'
@@ -47,7 +47,7 @@ GROUP BY 1, 2
 """
 
 FIRST_SALE_SQL = """
-SELECT pt."name" AS product, MIN(p.date_order::date) AS first_sale
+SELECT pt."name" AS product, MIN((p.date_order AT TIME ZONE 'UTC' AT TIME ZONE 'Africa/Nairobi')::date) AS first_sale
 FROM pos_order p JOIN POS_LINES(p) pl ON pl.order_id = p.id
 JOIN product_product pp ON pp.id = pl.product_id JOIN product_template pt ON pt.id = pp.product_tmpl_id
 WHERE p.state IN ('done', 'invoiced', 'paid') AND pl.qty > 0
@@ -80,43 +80,51 @@ GROUP BY 1, 2
 """
 
 DAILY_SOLD_SQL = """
-SELECT pt."name" AS product, p.date_order::date AS d, SUM(pl.qty) AS q
+SELECT pt."name" AS product, (p.date_order AT TIME ZONE 'UTC' AT TIME ZONE 'Africa/Nairobi')::date AS d, SUM(pl.qty) AS q
 FROM pos_order p JOIN POS_LINES(p) pl ON pl.order_id = p.id
 JOIN product_product pp ON pp.id = pl.product_id JOIN product_template pt ON pt.id = pp.product_tmpl_id
-WHERE p.state IN ('done', 'invoiced', 'paid') AND pl.qty > 0 AND p.date_order::date BETWEEN :s AND :e
+WHERE p.state IN ('done', 'invoiced', 'paid') AND pl.qty > 0 AND (p.date_order AT TIME ZONE 'UTC' AT TIME ZONE 'Africa/Nairobi')::date BETWEEN :s AND :e
 GROUP BY 1, 2
 """
 
 TOTAL_SQL = """
-SELECT SUM(target_qty) AS qty, SUM(target_amount) AS amt FROM sales_pos_target
+SELECT SUM(target_qty) AS qty, SUM(target_amount) AS amt, MAX(write_date) AS written FROM sales_pos_target
 WHERE period = 'month' AND start_date = :m AND target_scope IN ('pos', 'corporate')
 """
 
 
-# Months with a management REVENUE target but no Odoo targets yet (user, 18 Oct 2026). Units = revenue ÷ the previous
-# month's Odoo KES per bag; the split is the usual one. Odoo's own targets win once they are entered.
-REVENUE_TARGETS = {"2026-11": 66_632_243}
+def _num(v):
+    """A query cell as float: 0 for NULL / NaN."""
+    return 0.0 if v is None or v != v else float(v)
+
+
+def _total_row(month_start):
+    """(target units, target KES, last write_date or None) — the month's Odoo targets, pos + corporate."""
+    t = db.run_query(TOTAL_SQL, {"m": month_start.isoformat()})
+    if t is None or not len(t):
+        return 0.0, 0.0, None
+    w = t.written[0]
+    return _num(t.qty[0]), _num(t.amt[0]), (None if w is None or w != w else w)
 
 
 def total_for(month_start):
-    """(total units, info) — the month's Odoo target units, or (no Odoo targets yet) its revenue target ÷ the previous
-    month's Odoo KES per bag. info = {source: odoo|revenue|none, revenue, kesPerBag, from}."""
-    t = db.run_query(TOTAL_SQL, {"m": month_start.isoformat()})
-    qty = float(t.qty[0]) if t is not None and len(t) and t.qty[0] is not None else 0.0
+    """(total units, info) — the month's Odoo target units. When Odoo has only the KES target (Nov 2026: every row
+    entered with target_qty 0), units = that KES ÷ the KES per bag of the latest earlier month that had both.
+    info = {source: odoo|revenue|none, revenue, kesPerBag, from}; none = no Odoo target for the month yet."""
+    qty, amt, _ = _total_row(month_start)
     if qty > 0:
         return int(round(qty)), {"source": "odoo"}
-    rev = REVENUE_TARGETS.get(month_start.strftime("%Y-%m"))
-    if not rev:
+    if amt <= 0:
         return 0, {"source": "none"}
-    prev = (month_start - datetime.timedelta(days=1)).replace(day=1)
-    p = db.run_query(TOTAL_SQL, {"m": prev.isoformat()})
-    pq = float(p.qty[0]) if p is not None and len(p) and p.qty[0] is not None else 0.0
-    pa = float(p.amt[0]) if p is not None and len(p) and p.amt[0] is not None else 0.0
-    if pq <= 0 or pa <= 0:
-        return 0, {"source": "none"}
-    kpb = pa / pq
-    return int(round(rev / kpb)), {"source": "revenue", "revenue": rev, "kesPerBag": round(kpb, 2),
-                                   "from": prev.strftime("%B %Y")}
+    prev = month_start
+    for _ in range(12):
+        prev = (prev - datetime.timedelta(days=1)).replace(day=1)
+        pq, pa, _ = _total_row(prev)
+        if pq > 0 and pa > 0:
+            kpb = pa / pq
+            return int(round(amt / kpb)), {"source": "revenue", "revenue": round(amt), "kesPerBag": round(kpb, 2),
+                                           "from": prev.strftime("%B %Y")}
+    return 0, {"source": "none"}
 
 
 TILL_TARGETS_SQL = """
@@ -308,12 +316,24 @@ def write_csv(month_start=None, sheet_targets=None):
     return path, rows, total
 
 
+def _odoo_newer(month_start, path):
+    """True when the month's Odoo targets were edited after the CSV was written (write_date is UTC)."""
+    try:
+        w = _total_row(month_start)[2]
+    except Exception:                                        # noqa: BLE001 — no DB: keep the file
+        return False
+    if w is None:
+        return False
+    built = datetime.datetime.fromtimestamp(os.path.getmtime(path), datetime.timezone.utc).replace(tzinfo=None)
+    return datetime.datetime.fromisoformat(str(w)[:19]) > built
+
+
 def load_targets(month_start=None, build_if_missing=True):
-    """{BAG: target units} for the month from product_targets_<YYYY-MM>.csv (built from Odoo if missing),
-    or {} when it can't be had."""
+    """{BAG: target units} for the month from product_targets_<YYYY-MM>.csv (built from Odoo if missing, rebuilt
+    when Odoo's targets were edited after the file was written), or {} when it can't be had."""
     month_start = month_start or report_month.live_month_window()[0]
     path = paths.data("product_targets_%s.csv" % month_start.strftime("%Y-%m"))
-    if not os.path.exists(path) and build_if_missing:
+    if build_if_missing and (not os.path.exists(path) or _odoo_newer(month_start, path)):
         try:
             write_csv(month_start, sheet_targets=_sheet_targets())
         except Exception as e:                               # noqa: BLE001

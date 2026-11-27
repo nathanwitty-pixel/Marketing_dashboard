@@ -267,6 +267,11 @@ def prime_offer_flags(mt_rows):
         }
 
 
+def no_offer_flags():
+    """For a page that never shows the ✅/x cells (New Products): this process won't open MONTHLY_TARGET for them."""
+    _MT_CACHE.setdefault("flags", {})
+
+
 def offer_flags(sh=None):
     """{BAG TYPE: (kenya, sinza, uganda) on-offer bools} from MONTHLY_TARGET cols F/G/H."""
     if "flags" not in _MT_CACHE:

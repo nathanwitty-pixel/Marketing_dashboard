@@ -24,14 +24,16 @@ unreachable). Plus a separate **Runway bags** metric (below).
   file order = page order). Today: Loop BP, Zula, Lamora, Taji, Imani, Nala, Amora, Voyage, Lafemme.
   **MONTHLY_TARGET is not read any more** (not for the list, the col I ticks, targets, sales or
   category) — here or on Bags On vs Off Offer.
-- **Targets** — `lib/product_targets.load_targets()` (`product_targets_<YYYY-MM>.csv`); a listed bag with
-  no Odoo target shows 0 (warning printed).
+- **Targets** — `lib/product_targets.load_targets(M_START)` (`product_targets_<YYYY-MM>.csv`) for the page's
+  month; a listed bag with no Odoo target shows 0 (warning printed).
 - **Category** — the bag type's usual category in `product_catalog.csv` (was MONTHLY_TARGET col B).
 
 Spreadsheet `1Zb8Ly6vGrEHbxiYz0Dwd3aS8suUe86G66IDAWRdBKt0` — **posts only**:
 
-- **MONTHLY_SALES / WEEKLY_SALES** — colour-level rows (colour / category / product /
-  bag type + sales columns). Sales are **overwritten** by Odoo.
+- **Colour rows** — the catalogue's colours of the new products (`odoo_tabs.catalog_rows()`, labels only) plus every
+  Odoo colour of them the catalogue lacks; all sales from Odoo. MONTHLY_SALES / WEEKLY_SALES are not built here any
+  more (26 Nov 2026), so the page never opens MONTHLY_TARGET (`odoo_tabs.no_offer_flags()` — the ✅/x cells on the
+  posting rows aren't used).
 - **MONTHLY_MARKETING_POST / WEEKLY_MARKETING_POST** — col E Kenya posts, col H Outside.
 - **Stock (live Odoo on-hand, `lib/stock.py`; the STOCK_LEVELS sheet is not read):**
   **Kenya Stock** = the 16 Kenya shop locations (`KENYA_SHOP_CODES`);
@@ -40,9 +42,9 @@ Spreadsheet `1Zb8Ly6vGrEHbxiYz0Dwd3aS8suUe86G66IDAWRdBKt0` — **posts only**:
 
 Odoo:
 
-- `odoo_month_product_bags()` / `odoo_lifetime_product_bags()` — bags per product
-  (`queries.WEEKLY_BAGS_SOLD`, grouped by `full_product_name`) for the report month and
-  all-time. `match_odoo_bags()` sums by name prefix.
+- `odoo_product_bags(start, end)` — bags per product (`queries.WEEKLY_BAGS_SOLD`, grouped by
+  `full_product_name`, plus the bags inside combos) for the month and all-time. `match_odoo_bags()` sums by
+  name prefix. Either query failing returns None, never a partial list.
 - `odoo_sales_window(start,end)` — `{UPPER(name): {kenya, outside}}` for a window, used to
   replace the sheet's monthly / this-week / last-complete-week sales.
 
@@ -131,7 +133,7 @@ and order states **done / invoiced / paid**.
 sale of that bag, so every period includes the combo **sub-lines** (`sub_product_line` — one
 line per bag inside the combo, exact colour, KES 0); only the combo line itself
 (`is_combo_line`, e.g. "Zula + Antitheft Combo") is left out. The product totals
-(monthly Sold, Lifetime) add the same sub-lines via `odoo_combo_product_bags()` on top of
+(monthly Sold, Lifetime) add the same sub-lines in `odoo_product_bags()` on top of
 `queries.WEEKLY_BAGS_SOLD`, so per-colour and per-product figures agree. E.g. last week
 (20–26 Sep) Zula = 24 standalone + 2 in combos = **26**; Voyage = 0 + 1 = **1**.
 
@@ -142,12 +144,23 @@ really 2). All POS queries in the repo now use `('done', 'invoiced', 'paid')`.
 
 ## Month / week windows
 
-- Monthly = `report_month.month_window()` (the report month).
+- Monthly = `report_month.live_month_window()` (today's month) — **one month for everything on the page**: Sold,
+  the targets, colour sales, Sales by Shop, OOS call-backs, perfect weeks and the weekly history (26 Nov 2026; before,
+  Sold used yesterday's month, so on 1 Dec it would have been all of November against December's targets).
 - Weekly = the current Sun–Sat week to date; **last week** = the previous complete Sun–Sat
   week (`lastWeekKenya/Outside/Total/Pct`) — powers the "last week's performance" hover on
   the Weekly Sales vs Marketing Posts card (useful for Mon–Wed presentations).
 - Lifetime = open range `2000-01-01 … today` (labelled "Lifetime" — the only deliberately
-  all-time figure on the page).
+  all-time figure on the page). If it can't be read it shows no figures and the warning banner says so (it no
+  longer falls back to this month's figure under the Lifetime label).
+
+## When Odoo can't be read (26 Nov 2026)
+
+- **Month sales** (product Sold or colour sales) unreadable → the run **stops** and the last good page stays (no
+  page of zeros).
+- Anything else (Lifetime, this / last week's colour sales, stock, Corporate app, Sales by Shop, a history week) →
+  printed and listed in `NP.warning`, shown in an amber banner under the page title.
+- `NP.month` = the page's month (`YYYY-MM`) — the Weekly Report's slides check it.
 - Week numbering: the opening partial week = Wk 1 (`_np_perfect_week_index`).
 
 ## KPI card layout
@@ -315,7 +328,7 @@ A **new product × shop** table, placed **before** Sold vs Remaining to Target: 
 column per shop — **STR MSA NAK ELD KSM MER THK HAZ KIT WEB NAN KAK HTN SNZ UGD KSII KTD BSA RGI** — a
 **TOTAL** column and a **TOTAL** row, plus a **Posts** column (Kenya + outside posts for the period: Monthly =
 MONTHLY_MARKETING_POST, Last week = WEEKLY_MARKETING_POST, Weekly = 0 — posts are a week in arrears).
-- **Sales** = Odoo POS bags per till for the period, the dashboard's bag rules: combo contents counted per bag
+- **Sales** = Odoo POS bags per till for the period (Nairobi order date), the dashboard's bag rules: combo contents counted per bag
   (the `+` wrapper isn't), refunds netted, POS-category lines out. **Staff POS is left out**; Sinza and
   Dar-es-Salaam = **SNZ**; Uganda = **UGD**; any other till goes to **OTH** (shown only when non-zero).
   **CORP** = the **Corporate app**, a sales channel like a till (not a bulk order): its bags paid in the period by

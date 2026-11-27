@@ -167,10 +167,14 @@ Custom) and [REJECT]; Choco / Chocolate Brown → Chocolate, D.Brown → Dark Br
   `sales_exclusions.txt`. **Gift bags and samples are counted** (26 Oct 2026, user's call), so the totals match
   the Sales card and Bags on Offer (before: Wk 4 Oct showed 3,408 here vs 3,449 there = 41 gift bags + 1 sample).
   Corporate is a row of its own (see Corporate row).
-- **Revenue (KES):** line `price_subtotal_incl`; Sinza ÷ 25, Uganda ÷ 29 (as `sql/bags_sold_total.sql`).
-  Bags inside a combo ring at 0 — the **combo line's money is split across the bag lines that follow it on
-  the same receipt**, in proportion to each bag's full price (`bag_original_prices.json`; equal split when a
-  price is missing).
+- **Revenue (KES):** line `price_subtotal_incl ÷ pos_order.currency_rate` — Odoo's own rate for the order
+  (KES tills 1, Sinza 25, Uganda 34.48; 26 Nov 2026, was a fixed ÷ 25 / ÷ 29).
+  Bags inside a combo ring at 0 — the **combo line's money is split across that combo's own bag lines** on the
+  same receipt (sub-lines whose `parent_id` is the combo product; `split_combo_money()`), in proportion to each
+  bag's full price (`bag_original_prices.json`; equal split when a price is missing). *Fixed 26 Nov 2026:* it
+  walked the receipt in line order, so a single bag rung between a combo and its bags lost the combo's money
+  (ELDORET/20579, KES 4,500) and refunds — which list the bags before the combo — never took it off
+  (ELDORET/20556, −3,799). 1–25 Nov Kenya: KES 28,909,090 → 29,320,112 (+411,022), now equal to the till money.
 - **Markets:** Sinza = `sinza` + `dar-es-alam` tills; Uganda = `uganda`; Kenya = every other till (Website
   included).
 - **Bag type:** `lib/runway_bags.type_fn()` (catalogue bag when known, else the name minus its colour words).
@@ -202,7 +206,8 @@ In the bag popover, a bag with bulk orders adds "⚠ Bulk orders are in these un
 **Corporate app ≠ corporate bulk orders (26 Oct 2026, user's call):** the Corporate app (denri_corporate invoices)
 is its own sales channel, like a till, and is **never** a bulk order. "Corporate bulk orders" means big **till** orders only.
 
-A POS line of **10+ units** is a corporate / bulk order. It stays in every total (it was a real sale), is
+A single-bag **sales** line of **10+ units** (`lib/pos_lines.is_bulk`) is a corporate / bulk order — refunds and
+combo bag lines never are (the shop breakdown counted both until 26 Nov 2026). It stays in every total (it was a real sale), is
 listed with ⚠ wherever a change is shown, and the change is also given **without** it. The Biggest mover is
 picked on the without-bulk change.
 

@@ -455,8 +455,10 @@ watch the discount cost.
 ## New Products slides (23 Nov 2026, user's call)
 
 After the Product Performance slides, five slides from the New Products Analytics menu (docs/new-products.md), all
-markets together as on that page. **The products** = `NP.productNames` (`data/new_products.txt`); **targets** =
-`NP.productTargets`; **stock** = the page's per-colour stock (`NP.monthlyCombined`: Kenya shops + Sinza and Uganda).
+markets together as on that page. **The products** = `data/new_products.txt` (`new_products_list.names()`); **targets** =
+the slide month's own Odoo targets (`product_targets.load_targets(<slide month>)`, 26 Nov 2026: no longer the live
+page's, which on the 1st already hold the new month), weekly target = that ÷ the month's complete weeks. When the New
+Products page is for another month or over 2 days old, the build warns and the slide source says so; **stock** = the page's per-colour stock (`NP.monthlyCombined`: Kenya shops + Sinza and Uganda).
 Sales per week and per shop come from `product_performance.load_lines()` (the dashboard's bag rules, combo bags
 included) up to the report Saturday; the Corporate app's bags (CORP) come from `NP.shopSales`. Built by
 `lib/weekly_newproducts.py`.

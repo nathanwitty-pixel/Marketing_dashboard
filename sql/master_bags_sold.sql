@@ -17,6 +17,6 @@ CROSS JOIN params dp
 JOIN POS_LINES(p) pl ON pl.order_id = p.id
 LEFT JOIN product_product pp ON pl.product_id = pp.id
 LEFT JOIN product_template pt ON pp.product_tmpl_id = pt.id
-WHERE p.date_order::date BETWEEN dp.start_date AND dp.end_date
+WHERE (p.date_order AT TIME ZONE 'UTC' AT TIME ZONE 'Africa/Nairobi')::date BETWEEN dp.start_date AND dp.end_date
   AND p.state IN ('done', 'invoiced', 'paid')
   AND trim(regexp_replace(lower(replace(COALESCE(pt."name", ''), '.', ' ')), '\s+', ' ', 'g')) = ANY(:master)

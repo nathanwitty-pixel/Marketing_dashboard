@@ -97,10 +97,10 @@ def test_shop_bags_sold_nets_refunds_on_nairobi_days():
 
 
 def test_nyeri_is_a_kenya_shop_code():
-    from lib import odoo_tabs, stock
+    from lib import odoo_tabs, product_targets, stock
     assert "NYERI" in stock.KENYA_SHOP_CODES
     assert odoo_tabs.STOCK_CODE_TO_SHOP["NYERI"] == "NYERI"
-    assert '"RONG", "NYERI", "DAR"' in _read("generators", "product_performance.py")
+    assert "NYERI" in product_targets.SHOP_CODES          # Product Performance imports its shop codes from here
 
 
 def test_new_products_injection_is_literal_and_escaped():

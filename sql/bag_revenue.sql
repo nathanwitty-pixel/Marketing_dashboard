@@ -6,7 +6,7 @@
 --                                        so combo bags don't count as bags that brought in nothing.
 --   * 'KES discount' lines             → negative price adjustments against bags, so they're subtracted.
 -- Delivery, customisation and straps stay out (not bag sales); samples are in, like Sales (26 Oct 2026).
--- Value is KES-normalised (Sinza/Dar ÷25, Uganda ÷29), VAT-inclusive, like the Sales card.
+-- Value is KES (each order ÷ its Odoo currency_rate), VAT-inclusive, like the Sales card. Dates are Nairobi days.
 -- Params :start_date / :end_date / :excluded (sales_exclusions.txt).
 WITH params AS (
   SELECT CAST(:start_date AS DATE) AS start_date, CAST(:end_date AS DATE) AS end_date
@@ -24,11 +24,7 @@ lines AS (
            JOIN product_template wt ON wt.id = wp.product_tmpl_id
            WHERE w.order_id = pl.order_id AND wt."name" LIKE '%+%'))) AS in_combo,
     pl.qty,
-    CASE
-      WHEN lower(pc."name") IN ('sinza','dar-es-alam') THEN pl.price_subtotal_incl / 25
-      WHEN lower(pc."name") = 'uganda'                 THEN pl.price_subtotal_incl / 29
-      ELSE pl.price_subtotal_incl
-    END AS kes
+    pl.price_subtotal_incl / NULLIF(p.currency_rate, 0) AS kes
   FROM pos_order p
   CROSS JOIN params dp
   JOIN POS_LINES(p) pl ON pl.order_id = p.id
@@ -37,7 +33,7 @@ lines AS (
   LEFT JOIN product_product pp ON pl.product_id = pp.id
   LEFT JOIN product_template pt ON pp.product_tmpl_id = pt.id
   LEFT JOIN product_category pcat ON pcat.id = pt.categ_id
-  WHERE p.date_order::date BETWEEN dp.start_date AND dp.end_date
+  WHERE (p.date_order AT TIME ZONE 'UTC' AT TIME ZONE 'Africa/Nairobi')::date BETWEEN dp.start_date AND dp.end_date
     AND p.state IN ('done', 'invoiced', 'paid')
     AND pl.qty <> 0
 ),

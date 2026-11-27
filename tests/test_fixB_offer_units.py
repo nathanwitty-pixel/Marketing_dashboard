@@ -17,7 +17,7 @@ KE = {"combos": [{"name": "JUMBO + NIZANA", "slots": [{"JUMBO"}, {"NIZANA"}]}], 
 def _run(monkeypatch, rows):
     monkeypatch.setattr(offer_units, "_infer", lambda: (lambda n: n.upper().split(" ")[0] if " " in n else n.upper()))
     monkeypatch.setattr(offer_units, "_power_products", lambda m: [])
-    monkeypatch.setattr(receipt_combos, "load_offers", lambda m, mk: KE if mk == "kenya" else None)
+    monkeypatch.setattr(receipt_combos, "load_offers", lambda m, mk, *_: KE if mk == "kenya" else None)
     monkeypatch.setattr(receipt_combos, "market_summary", lambda *a, **k: None)
     df = pd.DataFrame(rows, columns=["receipt", "combo", "combo_qty", "product", "qty"])
     monkeypatch.setattr(offer_units.db, "run_query", lambda sql, p=None: df)

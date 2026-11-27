@@ -1,27 +1,16 @@
 """
 offer_data.py
 ─────────────────────────────────────────────────────────────────
-Shared offer dataset (formerly the COMBOS-sheet reader, offer_type_analysis.py).
-Oct 2026: the offer lists come from the monthly uploads (offers_monthly.csv, deals_kenya.csv);
-only MONTHLY_TARGET is read from the sheet. Builds the offer /
-combo dataset (Kenya + Sinza + Uganda) once and hands it to the Self-Made-Combos
-page and the Monthly Report — call build() for the (dict, OFFER_DATA-block) pair.
+Shared offer dataset (formerly the COMBOS-sheet reader, offer_type_analysis.py), Kenya + Sinza + Uganda,
+built once for the Self-Made-Combos page and the Monthly Report — call build() for the
+(dict, OFFER_DATA-block) pair.
 
-Reads live from Google Sheets (three sheets) — KENYA focus:
-
-  COMBOS         → B3:K12 = JUNE COMBOS
-                   col B (range idx 0) = combo name
-                   col K (range idx 9) = price
-
-  MONTHLY_TARGET → col F (idx 5) = offer flag ✅
-                   if flagged: return col A (idx 0), col B (idx 1)
-
-  STOCK_LEVELS   → filtered where col D (idx 3) = BAG TYPE matches
-                   MONTHLY_TARGET col A offer products
-                   return col A=COLOUR, col B=CATEGORY,
-                          col C=PRODUCT NAME, col Y(idx 24)=KENYA stock
-                   (rows now built from live Odoo on-hand by lib/odoo_tabs.py in the
-                   same layout; the sheet tab is only a fallback when Postgres is down)
+  Offer lists   → the monthly uploads: data/offers_monthly.csv (combos + singles per market) and
+                  data/deals_kenya.csv (Power Deals), rows picked by Month AND Year (_offer_tables).
+  MONTHLY_TARGET→ the only sheet read: bag targets (col C from Odoo, lib/product_targets) and the
+                  col F offer flag ✅ (flagged rows return col A bag, col B category).
+  STOCK_LEVELS  → live Odoo on-hand in the old sheet layout (lib/odoo_tabs): col A colour, col B category,
+                  col C product, col D bag type, col Y Kenya stock — filtered to the flagged bags.
 ─────────────────────────────────────────────────────────────────
 """
 
@@ -68,18 +57,35 @@ def fmt_price(raw):
 
 # ── FETCH ─────────────────────────────────────────────────────
 
-def _offer_tables(month_name):
+def month_year(month_name, ref=None):
+    """The year of the latest `month_name` on or before `ref` (default: the live report month) — so asking for
+    "December" in January means last December."""
+    import datetime
+    from lib import report_month
+    ref = ref or report_month.live_month_window()[0]
+    n = datetime.datetime.strptime(month_name.strip().title(), "%B").month
+    return ref.year if n <= ref.month else ref.year - 1
+
+
+def month_rows(fname, month_name, year=None):
+    """The rows of an offers CSV (offers_monthly.csv / deals_kenya.csv) for that month AND year (a row with no
+    Year is 2026, the year the uploads started). [] when the file is missing."""
+    import csv
+    year = str(year or month_year(month_name))
+    try:
+        with open(paths.data(fname), encoding="utf-8", newline="") as f:
+            return [r for r in csv.DictReader(f) if r.get("Month", "").strip().lower() == month_name.strip().lower()
+                    and (str(r.get("Year") or "").strip() or "2026") == year]
+    except OSError:
+        print(f"  {fname} not found — no offers for {month_name}")
+        return []
+
+
+def _offer_tables(month_name, year=None):
     """The month's offer tables in the old COMBOS-sheet shape ([headers], [rows…, TOTAL]) from the
     monthly uploads — offers_monthly.csv (Kenya / Sinza / Uganda combos + singles) and
     deals_kenya.csv (Power Deals). No sheet is read (docs/README.md › Where the data comes from)."""
-    import csv, os
-
-    def rows_of(fname):
-        try:
-            with open(paths.data(fname), encoding="utf-8", newline="") as f:
-                return [r for r in csv.DictReader(f) if r.get("Month", "").strip().lower() == month_name.lower()]
-        except OSError:
-            return []
+    rows_of = lambda fname: month_rows(fname, month_name, year)      # noqa: E731
     offers, deals = rows_of("offers_monthly.csv"), rows_of("deals_kenya.csv")
 
     def table(title, picked, price_key):
@@ -99,7 +105,7 @@ def _offer_tables(month_name):
     }
 
 
-def fetch_offer_data():
+def fetch_offer_data(month_name=None):
     gc = get_gspread_client()
     sh = gc.open_by_key(SPREADSHEET_ID)
 
@@ -113,7 +119,7 @@ def fetch_offer_data():
     odoo_tabs.prime_offer_flags(mt_rows)
     sl_rows = odoo_tabs.get_rows(None, "STOCK_LEVELS")
 
-    month_name = report_month.live_month_window()[0].strftime("%B")
+    month_name = month_name or report_month.live_month_window()[0].strftime("%B")
     T = _offer_tables(month_name)
     june_combo_headers, june_combos = T["kenya"]
     power_deal_headers, power_deals = T["power"]
@@ -230,11 +236,9 @@ def fetch_offer_data():
     # are located below it by their own title cells (any column).
     sinza_combo_headers, sinza_combos = T["sinzaCombos"]
     sinza_singles_headers, sinza_singles = T["sinzaSingles"]
-    sinza_special_headers, sinza_specials = [], []          # no specials list is uploaded
 
     print(f"  Sinza Combos found   : {len(sinza_combos)}")
     print(f"  Sinza Singles found  : {len(sinza_singles)}")
-    print(f"  Sinza Specials found : {len(sinza_specials)}")
 
     # Sinza Stock: col A–D + col R (idx 17)
     sinza_stock_data = []
@@ -271,7 +275,6 @@ def fetch_offer_data():
             ug_stock_data, total_uganda_stock,
             sinza_combo_headers, sinza_combos,
             sinza_singles_headers, sinza_singles,
-            sinza_special_headers, sinza_specials,
             sinza_stock_data, total_sinza_stock,
             bag_targets)
 
@@ -304,19 +307,21 @@ def data_rows_count(rows):
                if not (r and str(r[0]).strip().upper().startswith("TOTAL")))
 
 
-_CACHE = None
+_CACHE = {}
 
 
-def build():
+def build(month_name=None):
     """Fetch + shape the COMBOS-sheet dataset once (cached per process).
 
     Returns (oa_dict, offer_data_block). `oa_dict` is consumed directly by
     self_made_combos.py; `offer_data_block` is the
     <!-- OFFER_DATA_START -->…<!-- OFFER_DATA_END --> markup that
-    self_made_combos.html embeds so the Monthly Report can read it there."""
-    global _CACHE
-    if _CACHE is not None:
-        return _CACHE
+    self_made_combos.html embeds so the Monthly Report can read it there.
+    month_name picks that month's offer lists (default: the live month), cached per month."""
+    from lib import report_month
+    key = month_name or report_month.live_month_window()[0].strftime("%B")
+    if key in _CACHE:
+        return _CACHE[key]
 
     (month_name, ug_title,
      june_combo_headers, june_combos,
@@ -327,9 +332,8 @@ def build():
      ug_stock_data, total_uganda_stock,
      sinza_combo_headers, sinza_combos,
      sinza_singles_headers, sinza_singles,
-     sinza_special_headers, sinza_specials,
      sinza_stock_data, total_sinza_stock,
-     bag_targets) = fetch_offer_data()
+     bag_targets) = fetch_offer_data(key)
 
     oa = {
         "monthName":           month_name,
@@ -360,11 +364,8 @@ def build():
         "sinzaCombos":         sinza_combos,
         "sinzaSinglesHeaders": sinza_singles_headers,
         "sinzaSingles":        sinza_singles,
-        "sinzaSpecialHeaders": sinza_special_headers,
-        "sinzaSpecials":       sinza_specials,
         "sinzaComboCount":     data_rows_count(sinza_combos),
         "sinzaSinglesCount":   data_rows_count(sinza_singles),
-        "sinzaSpecialsCount":  data_rows_count(sinza_specials),
         "sinzaStockRowCount":  len(sinza_stock_data),
         "totalSinzaStock":     fmt_int(total_sinza_stock),
         "sinzaStockData":      sinza_stock_data,
@@ -376,8 +377,8 @@ def build():
     block = ("<!-- OFFER_DATA_START -->\n<script>\nconst OA = {\n"
              + lines + "};\n</script>\n<!-- OFFER_DATA_END -->")
 
-    _CACHE = (oa, block)
-    return _CACHE
+    _CACHE[key] = (oa, block)
+    return _CACHE[key]
 
 
 if __name__ == "__main__":

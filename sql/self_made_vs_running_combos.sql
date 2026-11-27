@@ -2,12 +2,18 @@
 -- Self-Made Combos vs Running Combos — Kenya, one month
 -- ----------------------------------------------------------------------------
 -- Combos follow the "A + B" naming convention (pt.name LIKE '%+%').
---   • RUNNING (official) combo  = the POS combo offers the full range of a
---     category (product_combo.include_all = TRUE) — the shop attendant picks
---     the colour. This is the mark of an official running combo.
---   • SELF-MADE combo           = a staff Combo-Request (the combo product id
---     appears in pos_combo_request) that is NOT an include_all combo — a fixed,
---     specific pairing created on the shop floor.
+--
+-- APPROXIMATION. The Self-made Combos page (generators/self_made_combos.py) decides
+-- by bags: a combo is RUNNING when its bags match a combo on THAT month's Kenya list
+-- (data/offers_monthly.csv, _matches_sheet), else SELF-MADE — however it was rung.
+-- Pure SQL can't match that list, so this query uses the old Odoo flags instead:
+--   • RUNNING   = product_combo.include_all = TRUE (the attendant picks the colour)
+--   • SELF-MADE = a Combo-Request product (pos_combo_request) that isn't include_all
+-- The two differ by a handful of combos a month: an old official product still rung
+-- after its combo left the list (e.g. "Jumbo + Mega Backpack" in Nov) is running
+-- here but self-made on the page; a CBR pairing whose bags are on the list
+-- ("Jumbo + Fabela Combo" in Nov) is self-made here but running on the page.
+-- Nov 2026 (1-26 Nov, units): 673 running / 129 self-made here vs 672 / 130 on the page.
 --
 -- Set the month window below (BETWEEN start AND end). Kenya tills only
 -- (Sinza / Dar-es-Salaam / Uganda excluded). qty <> 0 so SUM nets returns.

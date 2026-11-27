@@ -9,8 +9,7 @@ month's Sales / target-achievement instead of the MONTHLY_TARGET sheet.
 Run:
     python monthly_sales.py
 
-Needs a .env with the DB connection (see .env.example) and lib/queries.py
-filled in (ships resolved).
+Needs a .env with the DB connection (see .env.example).
 """
 from __future__ import annotations
 
@@ -39,17 +38,10 @@ def month_window(ref: datetime.date | None = None) -> tuple[datetime.date, datet
     return report_month.live_month_window(ref)
 
 
-def _query_ready(sql: str) -> bool:
-    return "{{" not in sql
-
-
 def main() -> None:
     ok, detail = db.check_connection()
     if not ok:
         print(f"Postgres not reachable — {detail}")
-        return
-    if not _query_ready(queries.BAGS_SOLD_TOTAL):
-        print("lib/queries.py still has {{placeholders}} — fill them in and re-run.")
         return
 
     start, end = month_window()

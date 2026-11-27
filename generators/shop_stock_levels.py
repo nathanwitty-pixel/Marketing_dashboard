@@ -471,7 +471,7 @@ def build(today=None):
     # Next month — its own Odoo targets when they exist, else this month's need as the estimate.
     nm1 = _next_month(m1)
     nm_open = today.day >= NEXT_MONTH_FROM_DAY
-    nm_rev = nm1.strftime("%Y-%m") in product_targets.REVENUE_TARGETS
+    nm_rev = product_targets.total_for(nm1)[1]["source"] == "revenue"     # Odoo has only the KES target
     nm_targets = product_targets.load_targets(nm1, build_if_missing=nm_rev)
     nm_shop = shop_targets(nm1)
     nm_info = {"source": "odoo"}

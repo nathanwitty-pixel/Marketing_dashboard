@@ -14,7 +14,8 @@ page keeps its Combos / Power Deals views and its own "Bags not on offer" panel 
 
 The Kenya | Sinza | Uganda switch is gone: every money figure on the page (KPIs, trend, *Where the on-offer
 money comes from*, Offer type summary) covers all three countries, Tanzania and Uganda converted to KES
-(25 TSh = 1 KES, 35 USh = 1 KES, `self_made_combos.FX_PER_KSH`). Every sale lands in one of these rows:
+at Odoo's rate (26 Nov 2026, user's call: SQL divides by the order's `pos_order.currency_rate`, receipts use
+`lib/fx.rates()` — 25 TSh, 34.48 USh = 1 KES; it was a fixed 25 / 35). Every sale lands in one of these rows:
 
 | Row | Kenya | Tanzania | Uganda | Side |
 |---|---|---|---|---|
@@ -42,8 +43,28 @@ money comes from*, Offer type summary) covers all three countries, Tanzania and 
   field `midParts`. Unclassified lines are listed with their money in `unclassifiedBags`. The month's split is
   saved to `data/offer_mix.json` for the Price per Bag card (docs/current-performance.md).
 - A Kenya single sale counts in the first that applies: **Power Deal → Deal of the Week → Mid-month offer**
-  (sold inside a timed-offer campaign, or a new product), else **not on offer**. A combo bag bought on its own
-  is still not on offer.
+  (sold on an Odoo deal / inside a timed-offer campaign, or a new product), else **not on offer**. A combo bag
+  bought on its own is still not on offer.
+- **From 1 Nov 2026 the offers are Odoo's (26 Nov 2026, user's call)** — the deals in POS Requests → Deals,
+  `lib/odoo_deals.py`, the same rule as Timed Offers (docs/timed-offers.md › Source): a single-bag line is on offer
+  when its **till, product (exact colour) and Kenya-time day** fall inside an approved, not-removed deal that cut
+  the price. A line on a **Deals of the Week** deal (regional, 25 Oct–7 Nov, 9–21 Nov, 22 Nov–5 Dec) is a **Deal of
+  the Week** sale; on any other deal (one-day deals, Bag of the Month, Final Takeover, shop deals, the 6 Nov monthly
+  offer) a **Mid-month offer** (part *Timed offers*). The deals_kenya.csv Deal-of-the-Week lists no longer decide
+  November sales (Power Deals still come from it). Keyed on ids, so a sale counts the same on both pages: before,
+  this page matched names (`infer("Sierra")` found nothing for Odoo's `SIERRA HANDBAG …`), and 24 Sierra sales
+  on 11 Nov counted on Timed Offers but not here. Days before November keep the config campaigns and CSV lists.
+- **Every day on the page is a Kenya-time day** (`date_order AT TIME ZONE 'UTC' AT TIME ZONE 'Africa/Nairobi'`),
+  so a sale at 1 am is that day's, as on Timed Offers. Tanzania / Uganda receipts (`lib/receipt_combos`) still use
+  the UTC day.
+- **Bulk orders (26 Nov 2026):** one POS sales line of **10+ units** (`lib/pos_lines.is_bulk`, the rule Timed Offers
+  uses), all three countries. It is counted like any sale (on or not on offer), and flagged: **⚠ bulk** on the bag's
+  row (hover: the order, shop, date and the bag's units *without corporate order*) and a line under the page listing
+  every bulk order with the on / not-on-offer totals without them (`periods[*].bulk`, `periods[*].withoutBulk`,
+  `onBags/offBags[].bulk`, `.unitsWithoutBulk`). E.g. 27 × Travolta, WEBSITE SALES/30665, 4 Nov. The old
+  Tanzania / Uganda rule (a receipt of 5+ bags → all Not on offer) is gone.
+- **A failed Odoo read stops the build** (exit 1) and leaves the last good page and `offer_mix.json` (it used to
+  publish a page of zeros).
 - **Combos = running-combo BAGS only (14 Oct 2026, user's call).** A combo counts in Combos only if it is a
   **running** combo (its bags match a combo on the month's offer sheet — `self_made_combos._matches_sheet` in Kenya,
   `receipt_combos._fits` against `offers_monthly.csv` in Tanzania / Uganda), and it counts **one unit per bag**
@@ -61,7 +82,7 @@ money comes from*, Offer type summary) covers all three countries, Tanzania and 
 - Tanzania / Uganda receipts (`lib/receipt_combos`): a running combo → **Combos** (one unit per bag, money split
   evenly over its bags for category / tier); a self-made combo's bags → counted as singles; a single on the market's singles list in
   `offers_monthly.csv`, or a new product → **Mid-month offers**; every other single → **Not on offer**;
-  **bulk** receipts (5+ bags) → **Not on offer** too. Gift bags are not read there.
+  a bulk line (10+ units) is classified the same way and flagged (*Bulk orders* above). Gift bags are not read there.
 - **Country tab** in the Offer type summary: each row split Kenya / Tanzania / Uganda.
 - Data: `offerTypes.mkt = {row: {Kenya|Tanzania|Uganda: {units, revenue}}}`; `BOO.markets` was removed.
 
@@ -104,13 +125,14 @@ not-on-offer table are point-in-time (today's stock, this month's selling pace) 
 
 ## Buckets
 
-Every Kenya POS line in the window (returns netted, `qty <> 0`; delivery, customisation fees ("Customization …")
+Every Kenya POS line in the window (Kenya-time days; returns netted, `qty <> 0` — the same counting as Timed Offers;
+delivery, customisation fees ("Customization …")
 and straps excluded; customized bags count like any bag, as on Sales) and every qualifying corporate invoice line falls into exactly one bucket:
 
 | Bucket | Rule | Tag |
 |---|---|---|
 | **On offer** | a **running** combo product (`name LIKE '%+%'` matching the offer sheet), one unit per bag; a self-made combo's bags are judged one by one like singles (14 Oct 2026) | `Combo sale` |
-| **On offer** | a single bag sold inside a **timed offer** campaign, or that resolves to a bag that is a **running-combo component**, a **Deal of the Week** or a **Power Deal** | `Timed offer` / `Combo component` / `Deal of the Week` / `Power Deal` (several allowed; money counted **once** — see *Counted by how it was sold*) |
+| **On offer** | a single bag sold on an **Odoo deal** (from Nov 2026) or inside a **timed offer** campaign, or that resolves to a bag that is a **running-combo component**, a **Deal of the Week** or a **Power Deal** | `Timed offer` / `Combo component` / `Deal of the Week` / `Power Deal` (several allowed; money counted **once** — see *Counted by how it was sold*) |
 | **Not on offer** | a single bag that resolves to a catalogue bag on no offer | — |
 | **Not on offer** | a **new product** (`data/new_products.txt` — the New Products list; the sheet's col I ticks are no longer read) that is on no offer, **even if it isn't in the price catalogue yet** (e.g. LaFemme) | `NEW` |
 | **Others** | **gift bags** (POS `name ILIKE 'gift bag%'`), **samples** (`SAMPLE…`) and **corporate** sales (Denri Corporate app, paid share on the payment date — see *Corporate* above) | `Gift bags` / `Samples` / `Corporate` |
@@ -225,8 +247,8 @@ discount reward and a couple of one-off items (Enzo, KCB briefcase) stay unclass
    click-to-sort headers; **#** stays the Kenya-wide pace rank whatever the filter or sort.
    **Sinza and Uganda (9 Oct 2026)** are in the table too, under **Diaspora**. **Sinza** combines the Sinza and
    Dar-es-Salaam tills, as everywhere else on the page. Its target is the sum of both tills' Odoo targets;
-   in Oct 2026 only Dar-es-Salaam has one. Till revenue (`MARKET_TILL_SQL`) is in TSh / USh, so it's converted to
-   KES at `smc.FX_PER_KSH` (25 TSh, 35 USh = 1 KES), because Odoo keeps those targets in KES (Oct: Dar
+   in Oct 2026 only Dar-es-Salaam has one. Till revenue (`MARKET_TILL_SQL`) is converted to KES in SQL by each
+   order's Odoo rate (`/ pos_order.currency_rate`: 25 TSh, 34.48 USh = 1 KES), because Odoo keeps those targets in KES (Oct: Dar
    1,374,081, Uganda 1,056,986). On / not-on-offer money comes from the same `_market_records` rows as the
    country totals. They're left out of **Kenya pace**, so the Kenya benchmark doesn't move; Diaspora is
    judged by its own region pace. 9 Oct 2026, Monthly: Sinza KES 198k of 1.37M (pace 50%), Uganda 123k of

@@ -265,7 +265,8 @@ def _self_made_combos():
     try:
         from lib import db as _sdb
         from self_made_combos import build_payload as _smc_build
-    except Exception:                                            # noqa: BLE001
+    except Exception as _ex:                                     # noqa: BLE001
+        print(f"  WARNING: self-made combos section skipped ({_ex})")
         return None
     try:
         _s = datetime.date(year, _fin_num, 1)
@@ -274,7 +275,8 @@ def _self_made_combos():
         if not ok:
             return None
         return _smc_build(_s, _e)
-    except Exception:                                            # noqa: BLE001 — section is optional
+    except Exception as _ex:                                     # noqa: BLE001 — section is optional
+        print(f"  WARNING: self-made combos section skipped ({_ex})")
         return None
 
 self_made = _self_made_combos()
@@ -453,8 +455,7 @@ def _offers(hkey, rkey):
     return _parse_offers(_garr_line(oa, hkey), _garr_line(oa, rkey))
 sz_combos_l  = _fill_units(_offers("sinzaComboHeaders",  "sinzaCombos"), "sinza")
 sz_singles_l = _fill_units(_offers("sinzaSinglesHeaders", "sinzaSingles"), "sinza")
-sz_special_l = _offers("sinzaSpecialHeaders", "sinzaSpecials")
-sz_off_units, sz_off_value, sz_off_avg = _agg_offers(sz_combos_l + sz_singles_l + sz_special_l)
+sz_off_units, sz_off_value, sz_off_avg = _agg_offers(sz_combos_l + sz_singles_l)
 ug_combos_l  = _fill_units(_offers("ugComboHeaders",  "ugCombos"), "uganda")
 ug_singles_l = _fill_units(_offers("ugSinglesHeaders", "ugSingles"), "uganda")
 ug_off_units, ug_off_value, ug_off_avg = _agg_offers(ug_combos_l + ug_singles_l)
@@ -491,9 +492,9 @@ def _share(parts):
 ke_c_cnt, ke_d_cnt = len(combo_offers), len(deal_offers)
 ke_cnt_pct  = _share([ke_c_cnt, ke_d_cnt])
 ke_unit_pct = _share([combo_units, deal_units])
-sz_c_cnt, sz_s_cnt, sz_sp_cnt = len(sz_combos_l), len(sz_singles_l), len(sz_special_l)
-sz_cnt_pct  = _share([sz_c_cnt, sz_s_cnt, sz_sp_cnt])
-sz_unit_pct = _share([_agg_offers(sz_combos_l)[0], _agg_offers(sz_singles_l)[0], _agg_offers(sz_special_l)[0]])
+sz_c_cnt, sz_s_cnt = len(sz_combos_l), len(sz_singles_l)
+sz_cnt_pct  = _share([sz_c_cnt, sz_s_cnt])
+sz_unit_pct = _share([_agg_offers(sz_combos_l)[0], _agg_offers(sz_singles_l)[0]])
 
 # ── Not-on-offer stock — the dead stock marketing must move ───
 def _nested(block, key):
@@ -764,7 +765,7 @@ else:
 # Sinza & Uganda offer movement (Section 3)
 sz_ug_offer_block = (
     '<div class="row"><div class="tag insight">Sinza &amp; Uganda offers</div>'
-    f'<p><b>Sinza</b> ran <b>{len(sz_combos_l)} combos</b>, {len(sz_singles_l)} singles and {len(sz_special_l)} specials, moving <b>{fmt(sz_off_units)} bags</b> (value {fmt(sz_off_value)}) against {fmt(sz_stock)} in stock. '
+    f'<p><b>Sinza</b> ran <b>{len(sz_combos_l)} combos</b> and {len(sz_singles_l)} singles, moving <b>{fmt(sz_off_units)} bags</b> (value {fmt(sz_off_value)}) against {fmt(sz_stock)} in stock. '
     f'<b>Uganda</b> ran <b>{len(ug_combos_l)} combos</b> and {len(ug_singles_l)} singles, moving <b>{fmt(ug_off_units)} bags</b> (value {fmt(ug_off_value)}) against {fmt(ug_stock)} in stock. '
     'Both are clearing only a thin slice of their offer stock — the same dead-stock problem as Kenya, at smaller scale.</p>'
     f'<p style="font-size:0.84rem;color:#cbd5e1;margin-top:0.5rem"><b style="color:#a78bfa">Dead stock or marketing?</b> {sz_judge} {ug_judge}</p></div>'
@@ -1252,11 +1253,11 @@ body = f"""
       <b>Offer mix</b> — by count: <b style="color:#fbbf24">Combos {ke_cnt_pct[0]:.0f}% ({ke_c_cnt})</b> vs <b style="color:#c4b5fd">Power Deals {ke_cnt_pct[1]:.0f}% ({ke_d_cnt})</b>
       &nbsp;·&nbsp; by units moved: <b style="color:#fbbf24">Combos {ke_unit_pct[0]:.0f}%</b> vs <b style="color:#c4b5fd">Power Deals {ke_unit_pct[1]:.0f}%</b>
     </div>
-    <div class="chart-cap">Sinza — each offer, units moved (indigo = combo, cyan = single, pink = special)</div>
+    <div class="chart-cap">Sinza — each offer, units moved (indigo = combo, cyan = single)</div>
     <div class="chart-wrap" style="height:520px"><canvas id="offer-sinza-chart"></canvas></div>
     <div style="text-align:center;font-size:0.78rem;color:#94a3b8;margin:-0.3rem 0 1.1rem">
-      <b>Offer mix</b> — by count: <b style="color:#818cf8">Combos {sz_cnt_pct[0]:.0f}% ({sz_c_cnt})</b> · <b style="color:#22d3ee">Singles {sz_cnt_pct[1]:.0f}% ({sz_s_cnt})</b> · <b style="color:#f472b6">Specials {sz_cnt_pct[2]:.0f}% ({sz_sp_cnt})</b>
-      &nbsp;·&nbsp; by units: <b style="color:#818cf8">Combos {sz_unit_pct[0]:.0f}%</b> · <b style="color:#22d3ee">Singles {sz_unit_pct[1]:.0f}%</b> · <b style="color:#f472b6">Specials {sz_unit_pct[2]:.0f}%</b>
+      <b>Offer mix</b> — by count: <b style="color:#818cf8">Combos {sz_cnt_pct[0]:.0f}% ({sz_c_cnt})</b> · <b style="color:#22d3ee">Singles {sz_cnt_pct[1]:.0f}% ({sz_s_cnt})</b>
+      &nbsp;·&nbsp; by units: <b style="color:#818cf8">Combos {sz_unit_pct[0]:.0f}%</b> · <b style="color:#22d3ee">Singles {sz_unit_pct[1]:.0f}%</b>
     </div>
     <div class="chart-cap">Uganda — top 5 &amp; bottom 5 movers, units moved vs stock available</div>
     <div class="chart-wrap" style="height:340px"><canvas id="offer-uganda-chart"></canvas></div>
@@ -1367,8 +1368,7 @@ _rpt = {
     "offer": {"items": [{"name": o["name"], "units": o["units"], "type": "combo", "bags": _combo_bags(o["name"], _ke_stock_by_bag)} for o in combo_offers]
                      + [{"name": o["name"], "units": o["units"], "type": "deal", "bags": _combo_bags(o["name"], _ke_stock_by_bag)} for o in deal_offers],
               "sinza": [{"name": o["name"], "units": o["units"], "type": "combo", "bags": _combo_bags(o["name"], _sz_stock_by_bag)} for o in sz_combos_l]
-                     + [{"name": o["name"], "units": o["units"], "type": "single", "bags": _combo_bags(o["name"], _sz_stock_by_bag)} for o in sz_singles_l]
-                     + [{"name": o["name"], "units": o["units"], "type": "special", "bags": _combo_bags(o["name"], _sz_stock_by_bag)} for o in sz_special_l],
+                     + [{"name": o["name"], "units": o["units"], "type": "single", "bags": _combo_bags(o["name"], _sz_stock_by_bag)} for o in sz_singles_l],
               "uganda": [{"name": o["name"], "units": o["units"], "stock": _ug_stock_for(o["name"])} for o in (ug_combos_l + ug_singles_l)]},
     "post": {"ke": ke_mo_mkt, "sz": sz_mo_mkt, "ug": ug_mo_mkt,
              "posted": posted, "notposted": notposted,
@@ -1634,7 +1634,7 @@ chart_js = r"""<script>
     var el = document.getElementById('offer-sinza-chart'); if (!el) return;
     var items = ((RPT.offer.sinza)||[]).slice().sort(function(a,b){ return b.units - a.units; });
     if (!items.length){ el.parentNode.style.display='none'; return; }
-    var col = { combo:'#818cf8', single:'#22d3ee', special:'#f472b6' };
+    var col = { combo:'#818cf8', single:'#22d3ee' };
     new Chart(el, { type:'bar', plugins:[VAL],
       data:{ labels:items.map(function(x){return x.name;}), datasets:[
         { label:'Units moved', data:items.map(function(x){return x.units;}),

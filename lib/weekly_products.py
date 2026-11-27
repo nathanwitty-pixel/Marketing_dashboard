@@ -15,12 +15,12 @@ import re
 import sys
 
 from lib import paths
+from lib.pos_lines import is_bulk      # a bulk order = one sales line of 10+ units
 
 MARKETS = [("KE", "Kenya"), ("UG", "Uganda"), ("TZ", "Tanzania")]
 KICKER_NAME = {"TZ": "Tanzania (Sinza)"}       # the slide label; sentences say Tanzania
 STOCK_I = {"KE": 0, "TZ": 1, "UG": 2}          # PP.info[bag].stock = [Kenya, Sinza, Uganda]
 POSTS_I = {"KE": 0, "TZ": 1, "UG": 1}          # PP.info[bag].postsM = [Kenya, outside Kenya]
-BULK = 10              # a POS line of 10+ units = a bulk order (product_performance.BULK_LINE_QTY)
 MOVER_MIN_WEEK = {"KE": 10, "TZ": 3, "UG": 3}   # the mover sells at least this many a week (Kenya = the page's MOVER_MIN)
 COVER_WEEKS = 2        # stock under this many weeks of last week's pace = restock
 SLOWING = 20           # last week this % under the month average a week = slowing
@@ -73,7 +73,7 @@ def _units(lines, mkt, s, e, nobulk=False):
     u, r = collections.Counter(), collections.Counter()
     for x in lines:
         if x["mkt"] == mkt and s <= x["d"] <= e:
-            if nobulk and not x["sub"] and x["units"] >= BULK:
+            if nobulk and not x["sub"] and is_bulk(x["units"]):
                 continue
             u[x["bag"]] += x["units"]
             r[x["bag"]] += x["rev"]
@@ -587,6 +587,17 @@ def _gender_split(slide, mkt, name, blines, info, week_start, week_end):
     slide["rec"] = (keep + recs)[:3] or slide["rec"]
 
 
+def _page_month_why(page, m1):
+    """The Product Performance page's why-it-moved for the slide's month: its "This month" or "Last month" period,
+    whichever is that month ({} with a warning when the page was built for neither)."""
+    for per in ("monthly", "lastmonth"):
+        cur = ((page.get("periods") or {}).get(per) or {}).get("cur") or [""]
+        if cur[0][:7] == m1.strftime("%Y-%m"):
+            return (page.get("why") or {}).get(per) or {}
+    print(f"  WARNING: the Product Performance page has no why-it-moved for {m1:%B} — the top bag's reasons left out.")
+    return {}
+
+
 def slides(week_start: dt.date, week_end: dt.date) -> list:
     global K, WHEN, PREV, LATEST
     from lib import report_period
@@ -599,7 +610,7 @@ def slides(week_start: dt.date, week_end: dt.date) -> list:
     lines = _load_lines(min(p1, P.cs), week_end)
     page = _pp_page()
     info = page.get("info") or {}
-    why = (page.get("why") or {}).get("monthly") or {}
+    why = _page_month_why(page, m1)
     try:
         blines = _buyer_lines(m1, week_end)
     except Exception as e:                                    # noqa: BLE001

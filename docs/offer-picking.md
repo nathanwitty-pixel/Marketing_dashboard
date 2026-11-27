@@ -140,6 +140,12 @@ A card right after **Power deal choosing**: the single bags worth selling once t
   + the full price ("full price"), highest first, each labelled. A bag with just one price (full-price bags) shows it
   plain. The pick drives Margin, sort, Top/Bottom and both exports; Excel's "Price options" column and the Price now
   (pick) cell note carry the labels, and the cell is a dropdown of the same prices.
+- **Picked prices carry into Next month's combos to run** (26 Nov 2026, user's call): a bag's Price now pick here
+  (`nb-price`) becomes the price of that bag in every combo slot that holds it: the slot's price dropdown is set to
+  it, marked "(your pick)", and the pick is added to the choices if it isn't a sheet price. Changing the pick here
+  reprices those combos and the live Forecast at once; a bag put into a slot later also takes its pick. The
+  **Baseline forecast** stays at the default prices (it is frozen before the picks are applied). A slot's own
+  dropdown can still override it for that one combo.
 - **This month's power deals** (18 Nov 2026, user's call): the bags on this month's Kenya Power Deals list, the same
   list as the Current Performance power-deal cards (`smc.deals.powerDeals`, from the Kenya deals sheet;
   `notOnOffer.currentPD`), get a green "Nov power deal" tag (hover: price now / was and units sold so far). Filter

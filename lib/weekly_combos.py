@@ -15,7 +15,6 @@ import sys
 
 from lib import paths
 
-FX = {"KE": 1, "TZ": 25, "UG": 29}                 # local currency per KES (sql/bags_sold_total.sql)
 FALL = -15                                         # % week on week that counts as a fall
 PROMOTE = {"KE": 5, "TZ": 3, "UG": 3}              # a self-made pairing sold this often → consider making it official
 ROW_COLOUR = {"OFF": "#94a3b8", "POWER": "#7c3aed", "COMBOS": "#2563eb", "DOW": "#ea580c", "CORP": "#0891b2",
@@ -73,7 +72,16 @@ def _kenya(m1, week_end, smc, boo, weeks):
         raise RuntimeError("Odoo unreachable")
     from lib import runway_bags
     typ = runway_bags.type_fn()
+    # Running = on THAT month's Kenya combo list (self_made_combos._matches_sheet, as the combos page does);
+    # the live page's selfMade names only if the month has no list.
+    import self_made_combos as smc_gen
+    slots = smc_gen._month_slots(m1.strftime("%B"))
     sm_names = {str(x["name"]).strip().upper() for x in smc.get("selfMade") or []}
+    import functools
+
+    @functools.lru_cache(maxsize=None)
+    def is_self(p):
+        return smc_gen._matches_sheet(p, slots) is None if slots else str(p).strip().upper() in sm_names
     anchor = m1 - dt.timedelta(days=(m1.weekday() + 1) % 7)
     w = {"running": collections.Counter(), "self": collections.Counter(), "power": collections.Counter()}
     kes = collections.Counter()
@@ -82,7 +90,7 @@ def _kenya(m1, week_end, smc, boo, weeks):
         if not r.wrapper or not r.qty or pp._market(r.till) != "KE":
             continue
         wk = (r.d - anchor).days // 7 + 1
-        side = "self" if str(r.product).strip().upper() in sm_names else "running"
+        side = "self" if is_self(r.product) else "running"
         w[side][wk] += float(r.qty)
         kes[side] += float(r.amount or 0)
         if side == "running":
@@ -120,7 +128,8 @@ def _receipts(key, m1, week_end):
 
 
 def _market_slide(mkt, name, kname, w, kes, weeks, rw, extra):
-    fx = FX[mkt]
+    from lib import fx as fx_rates
+    fx = 1 if mkt == "KE" else fx_rates.rates()[mkt]    # local currency per KES, Odoo's rate (as the combos page)
     third = "Power deals" if mkt == "KE" else "Listed single offers"
     third_unit = "bags" if mkt == "KE" else "sold"
     wk_nums = [n for n, _, _ in weeks]
@@ -138,10 +147,10 @@ def _market_slide(mkt, name, kname, w, kes, weeks, rw, extra):
                    _signed(_pct(combos_l, combos_p)) if prev else "—"])
     slide = {"id": f"combos-{mkt}", "kicker": f"Combos and offers, {kname}: running vs self-made vs {third.lower()}",
              "tone": "neutral", "insight": [], "rec": [],
-             "source": ("Odoo combo lines on the Kenya tills (self-made = the Self-made Combos page's list); power deals = "
+             "source": ("Odoo combo lines on the Kenya tills (self-made = not on that month's Kenya combo list); power deals = "
                         "the Bags On vs Off Offer page's Power deals row." if mkt == "KE" else
                         "Odoo receipts (lib/receipt_combos, the combos page's method); listed single offers from the month's "
-                        "offer list. KES = local ÷ " + str(fx) + "."),
+                        "offer list. KES = local ÷ " + f"{fx:.2f}" + " (Odoo's rate)."),
              "graph": {"ok": True, "kind": "combos", "labels": [f"Wk {n} ({s.day}–{e.day} {e:%b})" for n, s, e in weeks],
                        "running": [round(w["running"][n]) for n in wk_nums], "self": [round(w["self"][n]) for n in wk_nums],
                        "third": [round(w["power"][n]) for n in wk_nums], "thirdLabel": third,

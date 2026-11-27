@@ -1,21 +1,11 @@
 """
 forward_projections.py
 ─────────────────────────────────────────────────────────────────
-Edit the values in MANUAL INPUTS, then run:
     python forward_projections.py
 
-First run: a browser window will open asking you to sign in to
-Google. After that, credentials are saved locally and every
-subsequent run is fully automatic.
-─────────────────────────────────────────────────────────────────
-Reads live from Google Sheets (one connection, two sheets):
-
-  MONTHLY_TARGET sheet
-    col C (TARGET) → sum all rows below header  →  total_target
-    col D (SALES)  → sum all rows below header  →  total_sales
-
-  WEEKLY_SALES sheet
-    col C = "SUM TOTAL" row, col X (TOTAL)      →  weekly_sales_total
+Projects the live month from Odoo: the bag target (lib/product_targets), month-to-date sales
+(monthly_sales_db.json), this week's sales (weekly_sales_db.json) and corporate invoices.
+Spec: docs/current-performance.md › Forward Projections.
 """
 
 import re, webbrowser, os, pathlib, calendar, subprocess, sys, json
@@ -25,11 +15,6 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) 
 from lib import paths
 from lib import report_month   # which month these figures belong to
 
-# ── SPREADSHEET ───────────────────────────────────────────────
-
-SPREADSHEET_ID = "1Zb8Ly6vGrEHbxiYz0Dwd3aS8suUe86G66IDAWRdBKt0"
-
-
 # ── CORPORATE BAGS (dynamic) ──────────────────────────────────
 # No longer a manual entry. Pulled live from Odoo customer invoices
 # (account_move) for the projected month — see _corporate_bags() below and
@@ -37,6 +22,14 @@ SPREADSHEET_ID = "1Zb8Ly6vGrEHbxiYz0Dwd3aS8suUe86G66IDAWRdBKt0"
 # top of POS in the Sales card; Total/Weekly Sales stay POS-only, so
 # corporate is never double-counted.
 # bare_minimum is computed below = monthly target ÷ perfect weeks in month.
+
+corporate_error = False   # a corporate read failed → PROJ.corporateError, the page says "corporate unavailable"
+
+
+def _corporate_failed(what, e):
+    global corporate_error
+    corporate_error = True
+    print(f"  WARNING: corporate {what} unavailable ({type(e).__name__}: {e}) — showing tills only")
 
 
 def _corporate_bags(year, month):
@@ -55,8 +48,8 @@ def _corporate_bags(year, month):
                            "end_date":   m_end.isoformat()})
         if df is not None and not df.empty:
             return int(df.iloc[0]["bags"] or 0), round(float(df.iloc[0]["kes"] or 0))
-    except Exception:
-        pass
+    except Exception as e:                                   # noqa: BLE001
+        _corporate_failed("bags", e)
     return 0, 0
 
 
@@ -71,8 +64,8 @@ def _corporate_lines(year, month):
         if df is not None and not df.empty:
             return [{"product": r["product"], "bags": float(r["bags"] or 0), "kes": float(r["kes"] or 0),
                      "clients": r["clients"] or ""} for _, r in df.iterrows()]
-    except Exception:
-        pass
+    except Exception as e:                                   # noqa: BLE001
+        _corporate_failed("bag lines", e)
     return []
 
 
@@ -95,23 +88,18 @@ def _bag_revenue_range(start, end):
                            "excluded":   queries.excluded_products()})
         if df is not None and not df.empty:
             return {k: round(float(v or 0)) for k, v in df.iloc[0].items()}
-    except Exception:
-        pass
+    except Exception as e:                                   # noqa: BLE001
+        print(f"  WARNING: bag revenue {start}–{end} unavailable ({type(e).__name__}: {e})")
     return None
 
 
 def _revenue_target(year, month):
-    """The month's revenue target (KES): Odoo sales_pos_target amount (pos +
-    corporate), else REVENUE_TARGETS in lib/product_targets. 0 = none / no DB."""
+    """The month's revenue target (KES): Odoo sales_pos_target amount (pos + corporate). 0 = none / no DB."""
     try:
-        from lib import db, product_targets
-        ok, _ = db.check_connection()
-        if ok:
-            t = db.run_query(product_targets.TOTAL_SQL, {"m": date(year, month, 1).isoformat()})
-            if t is not None and len(t) and t.amt[0] is not None and float(t.amt[0]) > 0:
-                return round(float(t.amt[0]))
-        return product_targets.REVENUE_TARGETS.get(f"{year}-{month:02d}", 0)
-    except Exception:
+        from lib import product_targets
+        return round(product_targets._total_row(date(year, month, 1))[1])
+    except Exception as e:                                   # noqa: BLE001
+        print(f"  WARNING: revenue target unavailable ({type(e).__name__}: {e})")
         return 0
 
 
@@ -143,54 +131,33 @@ def count_complete_weeks_in_month(ref=None):
     return max(complete, 1)
 
 
-# ── AUTO-READ: all figures from Google Sheets ─────────────────
+# ── TARGET (Odoo) ─────────────────────────────────────────────
 
-def fetch_sheet_data():
-    # ── MONTHLY_TARGET ────────────────────────────────────────
-    # Row 1 = header: COLOUR | CATEGORY | PRODUCT NAME | BAG TYPE | TARGET | SALES | DEFICIT | ...
-    # Wait — actual header: BAG TYPE | CATEGORY | TARGET(C) | SALES(D) | DEFICIT(E)
-    # col C = TARGET, col D = SALES  (rows 2 onwards, skip header row 1)
-
-    # Column C = the month's bag targets from Odoo (lib/product_targets — docs/product-targets.md).
+def fetch_target():
+    """(bag target, sheet sales, targets found) — column C = the month's bag targets from Odoo
+    (lib/product_targets — docs/product-targets.md). No Odoo target for the month → target 0, and the
+    page says so instead of using the sheet's old hand-set column C."""
     from lib import product_targets
-    mt_rows = product_targets.monthly_target_rows(product_targets.monthly_target_sheet_rows())
-    col_c_raw = [r[2] if len(r) > 2 else "" for r in mt_rows]   # column C — TARGET
-    col_d_raw = [r[3] if len(r) > 3 else "" for r in mt_rows]   # column D — SALES
+    targets = product_targets.load_targets()
+    mt_rows = product_targets.monthly_target_rows(product_targets.monthly_target_sheet_rows(), targets=targets)
 
-    # Skip header (row 1); sum all numeric values
-    def safe_sum(values):
+    def safe_sum(col):
         total = 0
-        for v in values[1:]:            # [1:] skips the header row
+        for r in mt_rows[1:]:                # [1:] skips the header row
             try:
-                total += int(float(str(v).replace(",", "")))
+                total += int(float(str(r[col] if len(r) > col else "").replace(",", "")))
             except (ValueError, TypeError):
                 pass
         return total
-
-    target_total = safe_sum(col_c_raw)   # sum of column C (TARGET)
-    sales_total  = safe_sum(col_d_raw)   # sum of column D (SALES)
-
-    # ── WEEKLY_SALES ──────────────────────────────────────────
-    # The row where column C = "SUM TOTAL", column X = TOTAL. Built from Odoo for
-    # the CURRENT Sun–Sat week (lib/odoo_tabs; the sheet tab only if Postgres is down).
-    from lib import odoo_tabs
-    from weekly_sales import week_window
-    ws_rows = odoo_tabs.get_rows(None, "WEEKLY_SALES", window=week_window())
-
-    weekly_total = 0
-    for row in ws_rows:
-        if len(row) > 23 and str(row[2]).strip().upper() == "SUM TOTAL":
-            val = str(row[23]).replace(",", "").strip()   # column X
-            weekly_total = int(float(val)) if val else 0
-            break
-    else:
-        print("  Warning: 'SUM TOTAL' not found in WEEKLY_SALES column C.")
-
-    return target_total, sales_total, weekly_total
+    return (safe_sum(2) if targets else 0), safe_sum(3), bool(targets)
 
 
-print("Fetching data from Google Sheets...")
-total_target, total_sales, weekly_sales_total = fetch_sheet_data()
+print("Fetching the target (Odoo)...")
+total_target, total_sales, _has_target = fetch_target()
+weekly_sales_total = 0
+# e.g. "No December 2026 bag target from Odoo yet" — shown on the cards instead of 0% (docs/product-targets.md)
+target_note = "" if _has_target else (f"No {report_month.live_anchor():%B %Y} bag target from Odoo yet "
+                                      "(Sales targets not entered, or Odoo unreachable).")
 
 
 # ── Prefer LIVE Odoo figures over the sheet (same as current_performance.py) ──
@@ -220,6 +187,8 @@ if sales_is_live:
     total_sales = _live_month
 if _live_week is not None:
     weekly_sales_total = _live_week
+else:
+    print("  WARNING: weekly_sales_db.json missing or not this week — run generators/weekly_sales.py; Weekly Sales = 0")
 
 
 # ── DATE (auto-calculated) ────────────────────────────────────
@@ -239,18 +208,6 @@ else:
 current_day     = max(yesterday.day, 1)
 days_in_month   = calendar.monthrange(yesterday.year, yesterday.month)[1]
 proj_ref        = yesterday
-
-# Start-of-month rollover guard: in the first days of a new calendar month the
-# sheet often still holds LAST month's full total (it hasn't been reset yet).
-# Multiplying that by days_in_month ÷ current_day (e.g. ×31 on day 1) produces a
-# nonsense projection (2225%). If the projection would be wildly over target this
-# early, the data is still last month's — so project the PREVIOUS, completed
-# month at 1× pace until the new month's data actually starts coming in.
-if (not sales_is_live and current_day <= 6 and days_in_month and total_target
-        and (total_sales * days_in_month / current_day) > total_target * 1.5):
-    proj_ref      = yesterday.replace(day=1) - timedelta(days=1)   # last day of previous month
-    current_day   = calendar.monthrange(proj_ref.year, proj_ref.month)[1]
-    days_in_month = current_day
 
 velocity_factor = days_in_month / current_day
 proj_month      = proj_ref.strftime("%B")
@@ -610,27 +567,6 @@ WEEKLY_HISTORY_FILE = paths.data("weekly_history.json")
 def _week_start(d):                       # Sunday that starts d's week
     return d - timedelta(days=(d.weekday() + 1) % 7)
 
-def _perfect_week_index(d):
-    """Ordinal of d's Sun–Sat week within the month, counting EVERY week that has
-    at least one day in the month — so the opening partial week is Week 1.
-    (e.g. Jul 1–4 = Wk 1, Jul 5–11 = Wk 2, Jul 12–18 = Wk 3, ...)"""
-    year, month = d.year, d.month
-    ms = date(year, month, 1)
-    me = (date(year + 1, 1, 1) if month == 12 else date(year, month + 1, 1)) - timedelta(days=1)
-    ws = ms - timedelta(days=(ms.weekday() + 1) % 7)
-    target = _week_start(d)
-    idx = 0
-    while ws <= me:
-        days_in = sum(1 for i in range(7)
-                      if (ws + timedelta(days=i)).year == year
-                      and (ws + timedelta(days=i)).month == month)
-        if days_in >= 1:
-            idx += 1
-        if ws == target:
-            return idx if days_in >= 1 else 0
-        ws += timedelta(days=7)
-    return idx
-
 def odoo_weekly_breakdown():
     """Current month's Weekly Performance, live from Odoo.
 
@@ -640,7 +576,7 @@ def odoo_weekly_breakdown():
     the % climb; each week's own bags drive Weekly Sales / Declined By.
 
     Returns the weekly_history entries (current month only) or None if the DB
-    isn't reachable, in which case the caller keeps the sheet-based fallback."""
+    isn't reachable, in which case weekly_history.json is left as it was."""
     try:
         from lib import db, queries
     except Exception:
@@ -701,79 +637,19 @@ def odoo_weekly_breakdown():
 
 
 def update_weekly_history():
-    # Prefer the live Odoo per-week breakdown for the CURRENT month (starts fresh
-    # at Wk 1 each month). Falls back to the incremental sheet-based history below
-    # when Postgres isn't reachable.
+    """The live Odoo per-week breakdown for the current month (starts fresh at Wk 1 each month), saved to
+    weekly_history.json. Postgres down → the last saved file, untouched."""
     live = odoo_weekly_breakdown()
     if live is not None:
         with open(WEEKLY_HISTORY_FILE, "w") as f:
             json.dump({"weeks": live}, f, indent=2)
         return live
-
-    ref = date.today() - timedelta(days=1)       # data covers through yesterday
-    ws  = _week_start(ref)
-    wk_idx = _perfect_week_index(ref)
-    sales_pct = (total_sales / total_target * 100) if total_target else 0
-    # Previous-period bags come from the snapshot current_performance keeps
-    prev_bags = 0
-    snap = paths.data("previous_snapshot.json")
-    if os.path.exists(snap):
-        try:
-            with open(snap, "r") as f:
-                prev_bags = json.load(f).get("previous_week_bags", 0)
-        except (ValueError, OSError):
-            prev_bags = 0
-    # Previous Sales % = the previous-sales bags as a share of the SAME target,
-    # so the % column stays consistent with the bags column and trends week to week.
-    prev_pct  = (prev_bags / total_target * 100) if total_target else 0
-    entry = {
-        "weekStart":    ws.isoformat(),
-        "label":        ("Wk " + str(wk_idx)) if wk_idx else "Partial",
-        "month":        ref.strftime("%b"),
-        "salesPct":     round(sales_pct, 2),      # Sales % Achieved
-        "salesBags":    total_sales,              # bags behind that %
-        "prevSalesPct": round(prev_pct, 2),       # Previous Sales % Achieved
-        "prevSalesBags": prev_bags,               # bags behind that %
-        "weeklySales":  weekly_sales_total,       # bags sold this week (reference)
-        "declinedBy":   weekly_sales_total - bare_minimum_value,  # +over / -under minimum (this week's floor)
-    }
-    weeks = []
-    if os.path.exists(WEEKLY_HISTORY_FILE):
-        try:
-            with open(WEEKLY_HISTORY_FILE, "r") as f:
-                weeks = json.load(f).get("weeks", [])
-        except (ValueError, OSError):
-            # Corrupt/unparseable (e.g. a git merge conflict left markers in it).
-            # Do NOT overwrite — that would wipe the whole trend history. Leave
-            # the file for manual repair and skip this run's history update.
-            print("  WARNING: weekly_history.json is unreadable (merge conflict?)."
-                  " Leaving it untouched — fix the file, then re-run.")
-            return []
-    weeks = [w for w in weeks if w.get("weekStart") != entry["weekStart"]]
-    weeks.append(entry)
-    weeks.sort(key=lambda w: w.get("weekStart", ""))
-    # Drop hollow weeks: a later week whose cumulative salesBags did not advance
-    # past the previous week carries no new data (a new calendar week ran on a
-    # stale sheet, e.g. "Wk 2 Aug" duplicating Wk 1's total). Keep only weeks that
-    # actually moved the cumulative forward; the week reappears once real data lands.
-    _clean = []
-    for w in weeks:
-        if _clean and w.get("salesBags", 0) <= _clean[-1].get("salesBags", 0):
-            continue
-        _clean.append(w)
-    weeks = _clean
-    weeks = weeks[-16:]
-    # Number the weeks 1..N within each month, in date order, so the opening
-    # (partial) week is Wk 1 — even when it starts in the previous calendar month
-    # (e.g. Jun 28 → "Jul" Wk 1). Keyed off each row's own "month" field.
-    _month_counts = {}
-    for w in weeks:
-        m = w.get("month", "")
-        _month_counts[m] = _month_counts.get(m, 0) + 1
-        w["label"] = "Wk " + str(_month_counts[m])
-    with open(WEEKLY_HISTORY_FILE, "w") as f:
-        json.dump({"weeks": weeks}, f, indent=2)
-    return weeks
+    print("  WARNING: Odoo unreachable — weekly performance is the last saved weekly_history.json")
+    try:
+        with open(WEEKLY_HISTORY_FILE) as f:
+            return json.load(f).get("weeks", [])
+    except (ValueError, OSError):
+        return []
 
 weekly_history = update_weekly_history()
 
@@ -854,10 +730,12 @@ inline_script = (
     f'  pace:                     {json.dumps(pace)},\n'
     f'  totalTarget:              "{fmt_int(total_target)}",\n'
     f'  totalSales:               "{fmt_int(total_sales)}",\n'
-    f'  standardProjection:       "{fmt_pct(standard_projection_pct)}",\n'
-    f'  forecastedProjection:     "{fmt_pct(forecasted_projection_pct)}",\n'
+    f'  standardProjection:       "{fmt_pct(standard_projection_pct) if total_target else "No target"}",\n'
+    f'  forecastedProjection:     "{fmt_pct(forecasted_projection_pct) if total_target else "No target"}",\n'
     f'  corporateBags:            "{fmt_int(corporate_bags)}",\n'
     f'  corporateKes:             "{fmt_kes(corporate_kes) if corporate_kes else ""}",\n'
+    f'  corporateError:           {json.dumps(corporate_error)},\n'
+    f'  targetNote:               {json.dumps(target_note)},\n'
     f'  standardRevenue:          "{fmt_kes(standard_revenue)}",\n'
     f'  forecastedRevenue:        "{fmt_kes(forecasted_revenue)}",\n'
     f'  revenueTarget:            "{fmt_kes(revenue_target) if revenue_target else ""}",\n'

@@ -10,19 +10,27 @@ Sinza / Dar-es-Salaam and Uganda included) **plus Corporate** (scope `corporate`
 October 2026: 26,850 + 1,163 = **28,013 bags** (KES 56.0M). Shops keep their own Odoo targets on the
 pages that show shops; this file splits the same total by bag.
 
-## A month with only a revenue target (November 2026)
+## A month with only a KES target in Odoo (November 2026)
 
-When the month's Odoo targets aren't entered yet but management has given a **revenue target**
-(`REVENUE_TARGETS` in `lib/product_targets.py` — November 2026: **KES 66,632,243**, user 18 Oct 2026):
+When the month's Odoo rows carry `target_amount` but `target_qty` 0 (November 2026: every till + Corporate entered
+3 Nov with qty 0, KES **66,642,242**), the KES total is the revenue target (`total_for`, 26 Nov 2026 — the hard-coded
+`REVENUE_TARGETS` is gone):
 
-- **Total units** = revenue target ÷ the previous month's **KES per bag** from Odoo (October: Σ `target_amount` ÷
-  Σ `target_qty`, shop tills + Corporate). Rounded to whole bags.
+- **Total units** = Σ `target_amount` ÷ the **KES per bag** of the latest earlier month with both (October: Σ
+  `target_amount` ÷ Σ `target_qty`, shop tills + Corporate, KES 2,000.17). Rounded to whole bags (November: 33,318).
 - The **split is the same** as any month: each bag's share of the last three complete months (November → 1 Aug –
   31 Oct), scaled to launch and to the days it had stock, largest remainder, no zero targets. While October isn't
   over, the base runs to today: the days-available rule counts only days up to today, so October's part is scaled
   from the days so far (the CSV and the page say so).
-- Written to `product_targets_2026-11.csv` like any month. Once November's Odoo targets are entered, they win
-  (delete the CSV to rebuild).
+- Written to `product_targets_2026-11.csv` like any month. The CSV is **rebuilt by itself** whenever the month's
+  newest Odoo `write_date` is later than the file, so a bag target entered or changed in Odoo wins on the next run.
+
+## No target in Odoo yet (e.g. 1 December)
+
+No `sales_pos_target` rows for the month (or Odoo unreachable) → `total_for` gives 0, no CSV is written, and the
+pages do **not** fall back to the sheet's old hand-set column C: the target is 0 and the Current Performance cards
+say *"No December 2026 bag target from Odoo yet"* (`PERF.targetNote` / `PROJ.targetNote`) instead of 0%. It fills
+in on the first refresh after the targets are entered.
 
 ## The split — by each bag's share of recent sales
 
@@ -69,8 +77,9 @@ the **on-offer tick (col F)** still comes from it (the New Products list is `dat
 target (no sales in the base period) get **0**.
 
 Targets come from `product_targets_<YYYY-MM>.csv` for the month (built from Odoo by
-`python -m lib.product_targets` if it's missing). If it can't be built (Odoo down, no file), the sheet's rows
-are used unchanged and a warning is printed. The reference workbook `Bag targets <Month YYYY>.xlsx` has the
+`python -m lib.product_targets` if it's missing or older than Odoo's latest edit). If it can't be built (Odoo
+down, no file), the sheet's rows are used unchanged and a warning is printed — Current Performance and Forward
+Projections then show "no target" (above), not the sheet's column C. The reference workbook `Bag targets <Month YYYY>.xlsx` has the
 same calculation as live Excel formulas.
 
 ## Estimated targets — the method without Odoo's total (16 Oct 2026, user's call)

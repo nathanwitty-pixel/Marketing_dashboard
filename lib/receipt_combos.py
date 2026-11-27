@@ -26,7 +26,7 @@ TILLS = {"sinza": ("sinza", "dar-es-alam"), "uganda": ("uganda",)}
 _SKIP = ("DELIVERY", "GIFT BAG", "DISCOUNT", "CUSTOMIZATION", "STRAP")
 
 RECEIPT_LINES_SQL = """
-SELECT o.id AS receipt, o."name" AS ref, o.date_order::date AS d, pt."name" AS product, pl.qty AS qty,
+SELECT o.id AS receipt, o."name" AS ref, (o.date_order AT TIME ZONE 'UTC' AT TIME ZONE 'Africa/Nairobi')::date AS d, pt."name" AS product, pl.qty AS qty,
        pl.price_subtotal_incl AS amount, pl.product_id AS product_id, pl.parent_id AS parent
 FROM pos_order o
 JOIN pos_order_line pl ON pl.order_id = o.id
@@ -36,17 +36,18 @@ JOIN product_product pp ON pp.id = pl.product_id
 JOIN product_template pt ON pt.id = pp.product_tmpl_id
 WHERE lower(pc."name") IN :tills
   AND o.state IN ('paid', 'done', 'invoiced')
-  AND o.date_order::date BETWEEN :s AND :e
+  AND (o.date_order AT TIME ZONE 'UTC' AT TIME ZONE 'Africa/Nairobi')::date BETWEEN :s AND :e
 """
 
 
-def load_offers(month_name, market):
+def load_offers(month_name, market, year=None):
     """{'combos': [...], 'singles': [...]} for the month/market from offers_monthly.csv, or None.
     Each offer: {name, slots: [set(bag types)], was, now, disc, currency, wasKsh, nowKsh}."""
     try:
         with open(OFFERS_CSV, encoding="utf-8", newline="") as f:
             rows = [r for r in csv.DictReader(f)
-                    if r["Month"].strip().lower() == month_name.lower() and r["Market"].strip().lower() == market]
+                    if r["Month"].strip().lower() == month_name.lower() and r["Market"].strip().lower() == market
+                    and (year is None or str(r.get("Year") or year).strip() == str(year))]
     except OSError:
         return None
     if not rows:
@@ -346,7 +347,7 @@ def market_lines(market, start, end):
 
 def market_summary(market, month_start, month_end, infer, month_name=None):
     """classify() for a market's tills over the month, with that month's offers; None if offline."""
-    offers = load_offers(month_name or month_start.strftime("%B"), market)
+    offers = load_offers(month_name or month_start.strftime("%B"), market, month_start.year)
     try:
         df = db.run_query(RECEIPT_LINES_SQL.replace(":tills", "(" + ", ".join("'" + t + "'" for t in TILLS[market]) + ")"),
                           {"s": month_start.isoformat(), "e": month_end.isoformat()})

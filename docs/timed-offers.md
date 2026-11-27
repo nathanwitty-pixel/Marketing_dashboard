@@ -5,7 +5,8 @@
 - **Data marker:** `<!-- TIMED_DATA_START -->…<!-- TIMED_DATA_END -->` — injects
   `const TO_DATA = {"month", "offers":[…]}`, then `const TO_LIST = TO_DATA.offers` and
   `const TO = TO_LIST[0]` (back-compat).
-- **Config:** `timed_offers_config.json`
+- **Offers:** from Nov 2026 **Odoo's deals** (POS Requests → Deals, `lib/odoo_deals.py`); before that
+  `timed_offers_config.json` (kept as the record of the October 2026 offers)
 
 > **Oct 2026:** bag categories come from `product_catalog.csv` only (no STOCK_LEVELS sheet fallback).
 
@@ -22,31 +23,62 @@ posting that ran with it. One `<template id="to-offer-tpl">` is cloned per offer
 by `renderOffer(TO, root)` (data hooks are `data-el="…"`, scoped to each offer's clone, so
 several offers coexist without id clashes).
 
-## Multiple offers & month rollover
+## Source: Odoo's deals (26 Nov 2026, user's call)
 
-- **Add an offer:** append an item to the `offers` list in the config (below). All offers
-  in the list run live and stack on the page — you don't remove the old ones by hand.
-- **Rollover (automatic, at month end):** `month_end.py` archives the closing month's
-  offers to Supabase (via `monthly_report.py._read_timed_offers()` → `timedOffers` in
-  `monthly_report_history.json` → `push_to_supabase.py` → `denri_mkt_timed_offer*` tables),
-  then **clears** the config (`offers: []`, `month` bumped to the new month) so the timed
-  offers start free. The clear only fires on a real unpinned 1st-of-month run and only after
-  every archive step succeeds — `timed_offers.py` itself never archives or clears (it runs
-  on every refresh/snapshot and must not race the archive).
+The offers are the ones recorded in Odoo's **POS Requests → Deals** screen (denriafrica.com/pos_requests/deals),
+read by `lib/odoo_deals.py`:
+
+- `pos_weekly_deal_request` (state `approved`) × `pos_weekly_deal_bag` — one request per till, `date_start`…`date_end`
+  inclusive; a bag (or its request line) with `removed_on` set is out, and so is a bag whose deal price is not below
+  its price before the deal (`deal_incl < was_incl` — 31 such lines in Nov sold at the normal price).
+- `pos_monthly_offer` (state `active`) — a product or a whole family at one till, or at every till of that currency
+  when `config_id` is empty (the 6 Nov 2026 offer).
+
+**The on-offer rule** (the same on Bags on Offer): a till line is on offer when its **till** (`pos_config`), **product**
+(`product_id`, the exact colour) and **Kenya-time day** (`date_order AT TIME ZONE 'UTC' AT TIME ZONE 'Africa/Nairobi'`)
+fall inside one of those deals, and it is a sale of its own (a combo's bag lines are priced by the combo).
+`odoo_deals.deals_on()` in Python, `odoo_deals.on_offer_sql()` as an SQL condition. Keyed on ids, never names:
+`Sierra` / `Cathy` on the old config never matched Odoo's `SIERRA HANDBAG …` / `CATHY HANDBAG …`.
+
+**Campaigns** (`odoo_deals.campaigns`) — one card per campaign overlapping the month:
+
+| Odoo | Campaign |
+|---|---|
+| label `Deals of the Week <region>` (from 22 Nov), or no label, several days, 5+ tills (25 Oct–7 Nov, 9–21 Nov) | **Deals of the Week** (all regions in one card; Bags on Offer counts these as Deal of the Week) |
+| label or note `Bag of the Month` | **Bag of the Month** |
+| other label (`Final Takeover`) | that label |
+| `pos_monthly_offer` | **Monthly offer** |
+| one day, no label | the request's note ("School bag offers", "The Friday Fever Offers") or "*weekday* deals", with the date |
+| several days, no label, under 5 tills | **Shop deal *till*** (a shop's own request, e.g. Starmall 31 Oct–13 Nov) |
+
+A campaign's **bags** are its product families (Odoo `product_family`), its **prices** each family's most common
+`was_incl` → `deal_incl`, its **shops** its tills. Sold = only the lines on its deals. Its "before" figures (lift,
+baseline, price before) are **the same products at the same tills on days they were on no deal at all**.
+
+**Config fallback.** A month before Nov 2026 (`odoo_deals.FROM`) still reads `timed_offers_config.json`. The file now
+holds the October offers again (restored from git — month-end used to wipe them), so their days stay out of later
+baselines; its November entries are no longer read here (Odoo has them; the "18 Nov" one was Odoo's 17 Nov deal).
+Nothing clears the file any more: `month_end.py` no longer touches it and just rebuilds this page for the new month.
+A file that isn't valid JSON **stops the build** with the parse error (it used to read as "no offers"); an offer whose
+`bagsFrom` file is missing shows as an error at the top of the page (it used to fall back to an August school list).
+
+**Counting** (both pages): **net of returns** (`pl.qty <> 0`) from the offer's start date, Kenya-time days.
+**A failed Odoo read stops the build** and leaves the last good page (it used to publish zeros as "live").
 
 ## Data sources
 
-- **Sales:** LIVE from Odoo POS for the **exact** `startDate…endDate` (end-of-day
-  inclusive), Kenya market (every till except Sinza/Dar/Uganda), per bag type. Excludes
+- **Sales:** LIVE from Odoo POS for the **exact** `startDate…endDate` (Kenya-time days,
+  inclusive), Kenya market (every till except Sinza/Dar/Uganda), per bag type, net of returns; an Odoo campaign only
+  its deal lines (above). Excludes
   combo wrappers / delivery / customisation / straps / samples / POS-category lines (same
   rules as the Total Sales figure).
 - **Posting:** Kenya posts per bag type from marketing's daily posting sheets (`lib/marketing_posts`) over the
   **offer day(s) plus the 3 days before** (`POST_LEAD_DAYS`, user 16 Nov 2026), shown as `postWindowLabel`. It used to be
   "last week", which gave an offer the posts of whatever week had just closed (a 6 Nov offer got 8–14 Nov's posts).
-- **Config** (`timed_offers_config.json`): `{"month": "YYYY-MM", "offers": [offer, …]}`.
+- **Config** (`timed_offers_config.json`, months before Nov 2026 only): `{"month": "YYYY-MM", "offers": [offer, …]}`.
   Each **offer**: `name`, `market`, `shops[]` (limit sales to those POS tills — e.g. Nairobi
   CBD = Hazina/Hilton/Starmall/KTDA Shop; empty = whole market), `startDate`, `endDate`,
-  `bags[]` (default Kai, Pioneer, Double Press, Antitheft, Code 3, School bag), `prices{}`
+  `bags[]` (required — an empty list is an error), `prices{}`
   (`{BAG: {was, now}}` — config prices win over Odoo's pricelist for a manual cut like "300
   off"). A legacy single-offer file (top-level `name`/`bags`/`startDate`) is still read and
   auto-wrapped into a one-item `offers` list.
@@ -103,7 +135,7 @@ above the table re-orders the rows client-side (Sold / In stock / Discount, larg
 catch-all **Other rejects** row always sinks to the bottom.
 
 **Corporate / bulk orders in the lift (always flagged).** Any single POS line of
-**`BULK_LINE_QTY` (10)+ units** of an offer bag is a bulk / corporate order (`odoo_bulk_lines`,
+**`BULK_LINE_QTY` = `lib/pos_lines.BULK_UNITS` (10)+ units** of an offer bag is a bulk / corporate order (`odoo_bulk_lines`,
 1st of the offer month → offer end, same scope filters). It still counts in **Sold**, but:
 - the bag's **Sales lift** cell keeps the raw figure, adds a **⚠** with a hover naming each order
   (qty × product, order ref, till, date, KES, before/during the offer), and shows a second line
@@ -127,12 +159,11 @@ sold. The row is flagged `isOther` (italic, with a hover explaining it) and carr
 price/stock (category "Other / variant names"). To itemise those units, align the Odoo product
 name or `reject_stock.csv`'s `BAG TYPE` spelling.
 
-**Net of refunds — matches Current Performance.** The reject tracker's queries use `pl.qty <> 0`
-(via `_QTY_SQL`, set in `build_offer` only when `nameLike` is present) so refunds/returns net out —
+**Net of refunds — matches Current Performance.** The queries use `pl.qty <> 0` (`_QTY_SQL`; every
+offer since 26 Nov 2026, the reject tracker always) so refunds/returns net out —
 Sept is **175 gross − 9 reject refunds = 166 net**. This matches the Monthly Sales /
 Current-Performance reject figure (166, `reject_bags_sold.sql` also uses `qty <> 0`), whose Sales
-total is likewise net, so "166 rejects of 10,594" is a true subset. A normal campaign (no
-`nameLike`) keeps the gross `pl.qty > 0`.
+total is likewise net, so "166 rejects of 10,594" is a true subset.
 
 **In-stock is reject-only.** The In-stock column comes from `stockFrom: reject_stock.csv`
 (`_stock_from_file`, summed per `BAG TYPE` = 599 units) — the physical reject pile, never Odoo's
@@ -186,7 +217,10 @@ trackers (`nameLike` / `clearanceStart`, e.g. Kitengela rejects) are left out �
 
 **One clean baseline per offer.** The per-offer panels below compare against the 1st of the month → the day before
 the offer, which for a later offer includes the earlier offers' days. Here each offer's baseline is **the same bags,
-same tills and hours, over the 28 days before it, leaving out the days of any other offer**, and every figure is
+same tills and hours, over the 28 days before it, leaving out the days of any other offer** — the config offers' days
+(October's included) for every bag, and **each day a bag was on any Odoo deal at the campaign's tills, for that bag**
+(its normal days = the window minus those; the offer's "a day before" adds each bag's units ÷ its own normal days).
+An Odoo campaign's offer days count only its deal lines; its baseline only sales on no deal. Every figure is
 **walk-in** (POS lines of 10+ units — bulk / corporate — taken out of both windows; the units with them are shown
 too). Till lines through `POS_LINES` (combo refunds fixed), via the DuckDB snapshot (`db.run_query_snap`).
 
@@ -232,14 +266,13 @@ verdict says the deepest cut "sold least" only when it really sold the fewest, e
 
 ## Editing a campaign
 
-Edit `timed_offers_config.json` — add/adjust items in `offers[]` (dates + shops + bag list +
-prices) — then regenerate. Each window is literal: set `startDate`/`endDate` to the
-campaign's real span. (The inline page control edits **offer[0]**'s shops/window only;
-multi-offer editing is done in the file.)
+From Nov 2026: in Odoo (POS Requests → Deals) — approve, change or remove the deal there and refresh.
+A month before that: edit `timed_offers_config.json` (`offers[]`: dates + shops + bag list + prices) and
+regenerate; each window is literal. There is no page control for it (the old `/api/timed-offers-config` was removed).
 
 ## Regenerate
 
 ```
 python generators/timed_offers.py            # DENRI_LAUNCHER=1 to skip the browser tab
 ```
-`main.py` also re-runs this daily so it records that day's shop-scoped snapshot.
+It writes nothing but the page (no snapshot). `scripts/month_end.py` re-runs it after the month-end archive.

@@ -1,18 +1,16 @@
 -- FOOTFALL × WALK-IN SALES, per shop per day (spec: docs/footfall-marketing.md).
 -- Visitors = denri_footfall_count.manual_count (counted at close of day; NULL = not counted).
 -- Walk-in orders = pos_order with customer_type 'walkin', done / invoiced / paid, amount_total > 0,
--- dated in Kenya time (date_order + 3 h), shop = pos_session.config_id.
--- KES-normalised like sql/bag_revenue.sql: DAR-ES-ALAM / Sinza ÷ 25, UGANDA ÷ 29.
+-- dated in Kenya time (Africa/Nairobi), shop = pos_session.config_id.
+-- KES like sql/bag_revenue.sql: each order ÷ its Odoo currency_rate (TZS 25, UGX 34.48).
 -- Bulk order = an order with any line of 10+ units: its KES and units are returned apart.
 -- Params :start_date / :end_date (Kenya dates).
 WITH params AS (
   SELECT CAST(:start_date AS DATE) AS s, CAST(:end_date AS DATE) AS e
 ),
 orders AS (
-  SELECT p.id, ps.config_id, (p.date_order + interval '3 hours')::date AS day,
-         CASE WHEN lower(pc.name) IN ('sinza','dar-es-alam') THEN p.amount_total / 25
-              WHEN lower(pc.name) = 'uganda'                 THEN p.amount_total / 29
-              ELSE p.amount_total END AS kes,
+  SELECT p.id, ps.config_id, (p.date_order AT TIME ZONE 'UTC' AT TIME ZONE 'Africa/Nairobi')::date AS day,
+         p.amount_total / NULLIF(p.currency_rate, 0) AS kes,
          (SELECT MAX(pl.qty) FROM pos_order_line pl WHERE pl.order_id = p.id) AS max_line,
          (SELECT SUM(pl.qty) FROM pos_order_line pl WHERE pl.order_id = p.id) AS units,
          -- An order with no goods (only Delivery Fee or qty-0 lines) is not a purchase: it is left out
@@ -30,7 +28,7 @@ orders AS (
   WHERE p.customer_type = 'walkin'
     AND p.state IN ('done', 'invoiced', 'paid')
     AND p.amount_total > 0
-    AND (p.date_order + interval '3 hours')::date BETWEEN params.s AND params.e
+    AND (p.date_order AT TIME ZONE 'UTC' AT TIME ZONE 'Africa/Nairobi')::date BETWEEN params.s AND params.e
 ),
 sales AS (
   SELECT config_id, day,

@@ -30,7 +30,7 @@ WITH c AS (
     JOIN pos_config pc ON pc.id = ps.config_id
     JOIN product_product wp ON wp.id = pl.product_id
     JOIN product_template wt ON wt.id = wp.product_tmpl_id
-    WHERE p.date_order::date BETWEEN :s AND :e
+    WHERE (p.date_order AT TIME ZONE 'UTC' AT TIME ZONE 'Africa/Nairobi')::date BETWEEN :s AND :e
       AND p.state IN ('done', 'invoiced', 'paid') AND pl.qty <> 0
       AND NOT COALESCE(pl.sub_product_line, false) AND wt."name" LIKE '%%+%%'
       AND lower(pc."name") NOT IN ('sinza', 'dar-es-alam', 'uganda')
@@ -56,7 +56,7 @@ JOIN pos_session ps ON ps.id = p.session_id
 JOIN pos_config pc ON pc.id = ps.config_id
 JOIN product_product pp ON pp.id = pl.product_id
 JOIN product_template pt ON pt.id = pp.product_tmpl_id
-WHERE p.date_order::date BETWEEN :s AND :e
+WHERE (p.date_order AT TIME ZONE 'UTC' AT TIME ZONE 'Africa/Nairobi')::date BETWEEN :s AND :e
   AND p.state IN ('done', 'invoiced', 'paid') AND pl.qty <> 0
   AND NOT COALESCE(pl.sub_product_line, false) AND pt."name" NOT LIKE '%%+%%'
   AND lower(pc."name") NOT IN ('sinza', 'dar-es-alam', 'uganda')
@@ -72,12 +72,16 @@ def _infer():
     return smc.bag_classifier(set())[0]
 
 
-def _power_products(month_name):
+def _power_products(month_start):
+    """The month's Power Deal products from deals_kenya.csv — Month AND Year (a row with no Year is 2026)."""
+    month_name, year = month_start.strftime("%B"), month_start.year
     try:
         with open(paths.data("deals_kenya.csv"), encoding="utf-8", newline="") as f:
             return [r["Product"].strip() for r in csv.DictReader(f)
-                    if r["Month"].strip().lower() == month_name.lower() and r["Type"].strip().lower().startswith("power")]
+                    if r["Month"].strip().lower() == month_name.lower() and r["Type"].strip().lower().startswith("power")
+                    and (str(r.get("Year") or "").strip() or "2026") == str(year)]
     except OSError:
+        print("  deals_kenya.csv not found — no Power Deals counted")
         return []
 
 
@@ -112,7 +116,7 @@ def units(month_start, month_end):
                 out["kenya"][hit] = out["kenya"].get(hit, 0) + n
 
     # Power Deals: single bags of the deal's type
-    deals = _power_products(month)
+    deals = _power_products(month_start)
     if deals:
         df = db.run_query(SINGLES_SQL, p)
         by_bag = collections.Counter()

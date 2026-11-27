@@ -54,16 +54,11 @@ python main.py          # refreshes every page, then serves the dashboard
 
 ---
 
-## Timed Offers — snapshots over a window
+## Timed Offers — where the offers come from
 
-Set the campaign on the **Timed Offers** page (the "Offer Window" card): pick
-**All shops** or **Specific**, choose a **start / end date**, and hit
-**Save & apply**. This writes `timed_offers_config.json` and records a snapshot
-(sales + stock + posts, scoped to the chosen shops) for that day.
-
-While `python main.py` is running, it **auto-records one snapshot per day** for
-as long as the offer window is active — so the timeline fills itself in without
-you refreshing. It only records on days the dashboard is left running.
+From November 2026 the offers are read from Odoo's **POS Requests → Deals**
+(`lib/odoo_deals.py`; docs/timed-offers.md). Nothing to set on the page: approve a deal in
+Odoo and the next rebuild shows it. `data/timed_offers_config.json` only holds the months before.
 
 ### Always-on option (records even when the dashboard is closed)
 Use Windows **Task Scheduler** to run the generator once a day:
