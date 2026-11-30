@@ -1038,8 +1038,8 @@
     "semantic_hash": ""
   },
   "graphify-out/converted/reject_sales_export_302c9b30.md": {
-    "mtime": 1795705568.1301656,
-    "seen": 1795705573.1567035,
+    "mtime": 1796030007.3291943,
+    "seen": 1796030014.8752148,
     "ast_hash": "a92da60b6beebf24b3160b47182bb6f6",
     "semantic_hash": ""
   },
@@ -1104,9 +1104,9 @@
     "semantic_hash": ""
   },
   "html/reject_sales.html": {
-    "mtime": 1795704549.3348582,
-    "seen": 1795704554.9865377,
-    "ast_hash": "4bc4785f54c268df2e6f8fa7b33a24d7",
+    "mtime": 1796029774.2881868,
+    "seen": 1796030014.8752632,
+    "ast_hash": "0e057a21d8ae794c9c6ecc07d7933623",
     "semantic_hash": ""
   },
   "html/self_made_combos.html": {
@@ -1134,9 +1134,9 @@
     "semantic_hash": ""
   },
   "html/timed_offers.html": {
-    "mtime": 1795718640.893989,
-    "seen": 1795800522.4441185,
-    "ast_hash": "de7ec16985e3fadc12daf81ac9bd4d1d",
+    "mtime": 1796029967.088529,
+    "seen": 1796030014.8752835,
+    "ast_hash": "714484a53e27ff5bd979d6964f80eaf5",
     "semantic_hash": ""
   },
   "notes/MONTH_END.md": {
@@ -1230,9 +1230,9 @@
     "semantic_hash": ""
   },
   "html/shop_stock_levels.html": {
-    "mtime": 1795715924.774609,
-    "seen": 1795716220.1688948,
-    "ast_hash": "9e8f9cd1e218d11e53c0cca4bf294867",
+    "mtime": 1796029770.3059473,
+    "seen": 1796030014.8752778,
+    "ast_hash": "21df50708ac1e6136f5d1068fc9af0cc",
     "semantic_hash": ""
   },
   "lib/marketing_posts.py": {
@@ -1500,9 +1500,9 @@
     "semantic_hash": ""
   },
   "data/marketing_posts_backup.json": {
-    "mtime": 1796027575.4794805,
-    "seen": 1796027654.3927565,
-    "ast_hash": "352d76c0c75fe37bea37f725c0aaf1af",
+    "mtime": 1796029854.3771393,
+    "seen": 1796030014.8747034,
+    "ast_hash": "c66f91fd88344d707ef811be1ae50ae4",
     "semantic_hash": ""
   },
   "data/bag_tracking.json": {
@@ -1530,9 +1530,9 @@
     "semantic_hash": ""
   },
   "html/bag_tracking.html": {
-    "mtime": 1796017769.0609226,
-    "seen": 1796026501.7103438,
-    "ast_hash": "cea0235b9d59c03ece4d9561de9a0d5d",
+    "mtime": 1796029793.043118,
+    "seen": 1796030014.8752215,
+    "ast_hash": "bb45adb4690d7824898d334eb919f0f8",
     "semantic_hash": ""
   },
   "sql/bags_sold_daily.sql": {
