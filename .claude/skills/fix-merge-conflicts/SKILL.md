@@ -23,7 +23,8 @@ change to that file from the losing side is thrown away, not just the conflictin
 | Generated (take either side) | Hand-written (merge by hand) |
 |---|---|
 | `data/*.json`, `data/*.xlsx`, `data/*.csv` written by generators | `*.py`, `sql/*.sql`, `lib/`, `generators/`, `scripts/`, `tests/` |
-| `html/*.html` | `docs/*.md`, `notes/*.md`, `CLAUDE.md` |
+| `html/*.html` — **only the `<!-- X_DATA_START/END -->` block is generated**; the page's JS/CSS is hand-written. Take the side whose page *code* is newer (check `git diff <base> <side> -- html/x.html` outside the data block), then rebuild to refresh the data. | `docs/*.md`, `notes/*.md`, `CLAUDE.md` |
+| A file one side **deleted** on purpose (DU/UD) and the other only regenerated | `git rm` it (keep it deleted) |
 | `graphify-out/**` | `.gitignore`, `*.bat`, `.vscode/*`, `dashboard_pages.json` |
 
 If unsure whether a `data/` file is generated, grep `generators/` and `scripts/` for its name.
