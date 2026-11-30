@@ -1,7 +1,7 @@
-# Graph Report - Marketing_dashboard  (2026-11-27)
+# Graph Report - Marketing_dashboard  (2026-11-30)
 
 ## Corpus Check
-- 259 files · ~1,319,793 words
+- 259 files · ~1,320,417 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 22 file(s) not represented in the graph (top: .csv 15, (none) 2, .toml 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2b2d9f8a`
+- Built from commit: `eee0ba4d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -250,14 +250,14 @@
 ## Surprising Connections (you probably didn't know these)
 - `Period selector (Monthly / Weekly / Last week / Custom)` --references--> `live_month_window()`  [INFERRED]
   docs/bags-on-offer.md → lib/report_month.py
-- `The split — by each bag's share of recent sales` --references--> `bag_classifier()`  [INFERRED]
-  docs/product-targets.md → generators/self_made_combos.py
-- `Inputs (read only — nothing is written to Odoo or the sheet)` --references--> `bag_classifier()`  [INFERRED]
-  docs/push-planner.md → generators/self_made_combos.py
 - `Periods (dates in Africa/Nairobi)` --references--> `live_month_window()`  [INFERRED]
   notes/RALPH_TASK.md → lib/report_month.py
 - `Laya's second opinion (`lib/push_laya.py`)` --references--> `state_text()`  [INFERRED]
   docs/push-planner.md → lib/push_laya.py
+- `The split — by each bag's share of recent sales` --references--> `bag_classifier()`  [INFERRED]
+  docs/product-targets.md → generators/self_made_combos.py
+- `Inputs (read only — nothing is written to Odoo or the sheet)` --references--> `bag_classifier()`  [INFERRED]
+  docs/push-planner.md → generators/self_made_combos.py
 
 ## Import Cycles
 - None detected.
@@ -1060,7 +1060,7 @@ Cohesion: 0.67
 Nodes (3): _month_archived(), cache_data, True when `key` is in Supabase (falls back to monthly_report_history.json). If…
 
 ## Knowledge Gaps
-- **274 isolated node(s):** `Laptop sleeves are bags (27 Sep 2026)`, `Shop metrics (vs the Odoo revenue target)`, `Shop birthdays`, `Sinza & Uganda (Oct 2026) — replaced 9 Oct 2026`, `Layout (laptop / tablet / phone)` (+269 more)
+- **274 isolated node(s):** `The rule`, `Steps`, `Preventing it`, `Log`, `Estimated targets — the method without Odoo's total (16 Oct 2026, user's call)` (+269 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1261 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **42 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -1068,10 +1068,10 @@ Nodes (3): _month_archived(), cache_data, True when `key` is in Supabase (falls 
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Shops & Regions (doc — source of truth)` connect `shop-birthdays.md` to `datetime`, `Chart type switcher (every chart, every menu)`?**
-  _High betweenness centrality (0.060) - this node is a cross-community bridge._
-- **Why does `Combos from receipts — running vs self-made` connect `Combos from receipts — running vs self-made` to `README.md`, `name_match.py`, `Shop Launch`?**
-  _High betweenness centrality (0.031) - this node is a cross-community bridge._
-- **What connects `Laptop sleeves are bags (27 Sep 2026)`, `Shop metrics (vs the Odoo revenue target)`, `Shop birthdays` to the rest of the system?**
+  _High betweenness centrality (0.051) - this node is a cross-community bridge._
+- **Why does `run_query()` connect `run_query` to `_combo_button_usage`, `month_extras.py`, `tests/test_receipt_combos.py`, `odoo_stock_by_product`, `foot_traffic.py`, `odoo_marketing_audit.py`, `load_lines`, `db.py`, `fetch_posting_data`, `run_query_cached`, `live_month_window`, `_resolve_bag`, `chronos_train.py`, `fetch_new_products_data`, `build_payload`, `weekly_report.py`, `norm`, `build`, `names`, `check_connection`, `_seasonality`, `shop_requests.py`, `build`, `base_name`, `type_fn`, `_timed_offer_history`, `corporate_clients_from_db`, `weekly_combos.py`, `build`, `negative_fixes.py`, `build`, `daily`, `_q`, `test_perf_fixes.py`, `query`, `fetch`, `build`, `bag_key_fn`, `_enrich_deals`?**
+  _High betweenness centrality (0.036) - this node is a cross-community bridge._
+- **What connects `The rule`, `Steps`, `Preventing it` to the rest of the system?**
   _274 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `month_extras.py` be split into smaller, more focused modules?**
   _Cohesion score 0.0707070707070707 - nodes in this community are weakly interconnected._

@@ -21577,7 +21577,7 @@
       "node_kind": "heading",
       "norm_label": "preventing it",
       "source_file": ".claude/skills/fix-merge-conflicts/SKILL.md",
-      "source_location": "L72"
+      "source_location": "L73"
     },
     {
       "id": "claude_skills_fix_merge_conflicts_skill_steps",
@@ -21589,7 +21589,7 @@
       "node_kind": "heading",
       "norm_label": "steps",
       "source_file": ".claude/skills/fix-merge-conflicts/SKILL.md",
-      "source_location": "L32"
+      "source_location": "L33"
     },
     {
       "id": "claude_skills_fix_merge_conflicts_skill_the_rule",
@@ -82839,7 +82839,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": ".claude/skills/fix-merge-conflicts/SKILL.md",
-      "source_location": "L32",
+      "source_location": "L33",
       "weight": 1.0
     },
     {
@@ -82850,7 +82850,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": ".claude/skills/fix-merge-conflicts/SKILL.md",
-      "source_location": "L72",
+      "source_location": "L73",
       "weight": 1.0
     },
     {
@@ -112621,5 +112621,5 @@
       "source_file": "docs/product-matching.md"
     }
   ],
-  "built_at_commit": "2b2d9f8a19d67ad4b7cee0069777ac62e9366d4e"
+  "built_at_commit": "eee0ba4d7c01493d1af95c1f96490a9284bf6afd"
 }
