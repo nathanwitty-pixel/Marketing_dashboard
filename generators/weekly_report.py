@@ -125,8 +125,10 @@ except Exception as e:                                       # noqa: BLE001
 def daily_bags(s, e):
     """{date: {'all': bags, 'ke': Kenya bags}} from bags_sold_daily.sql split by shop."""
     sql = (queries.BAGS_SOLD_DAILY
-           .replace("p.date_order::date AS day,", "p.date_order::date AS day, lower(pc.\"name\") AS shop,", 1)
+           .replace(" AS day,", " AS day, lower(pc.\"name\") AS shop,", 1)
            .replace("GROUP BY 1\n", "GROUP BY 1, 2\n", 1))
+    if "AS shop," not in sql or "GROUP BY 1, 2" not in sql:   # a silent miss drew all-zero charts (30 Nov 2026)
+        raise RuntimeError("weekly_report.daily_bags: bags_sold_daily.sql changed shape; update the shop split")
     df = db.run_query(sql, {"start_date": s.isoformat(), "end_date": e.isoformat(),
                             "excluded": queries.excluded_products()})
     if df is None:

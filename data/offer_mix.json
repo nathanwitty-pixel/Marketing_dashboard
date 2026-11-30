@@ -1,6 +1,6 @@
 {
  "month": "November 2026",
- "generated": "30 Nov 2026 07:54",
+ "generated": "30 Nov 2026 11:29",
  "range": "01 Nov – 30 Nov 2026",
  "rows": [
   {
@@ -8,8 +8,8 @@
    "label": "Not on offer",
    "on": false,
    "where": "Kenya, Tanzania, Uganda",
-   "units": 7346.0,
-   "revenue": 15249855,
+   "units": 7349.0,
+   "revenue": 15256855,
    "bags": [
     {
      "bag": "CODE 3",
@@ -50,8 +50,8 @@
      "bag": "FABELA",
      "category": "TRAVEL",
      "tier": "Core",
-     "units": 302.0,
-     "revenue": 630801
+     "units": 304.0,
+     "revenue": 634801
     },
     {
      "bag": "MEGA",
@@ -78,8 +78,8 @@
      "bag": "CLAIRE HANDBAG",
      "category": "HANDBAG",
      "tier": "Core",
-     "units": 134.0,
-     "revenue": 378248
+     "units": 135.0,
+     "revenue": 381248
     },
     {
      "bag": "JAMELA",
@@ -844,8 +844,8 @@
    "label": "Power deals",
    "on": true,
    "where": "Kenya only",
-   "units": 5461.0,
-   "revenue": 11472724,
+   "units": 5464.0,
+   "revenue": 11479124,
    "bags": [
     {
      "bag": "JUMBO",
@@ -879,8 +879,8 @@
      "bag": "REO TRAVEL",
      "category": "TRAVEL",
      "tier": "Core",
-     "units": 390.0,
-     "revenue": 932850
+     "units": 392.0,
+     "revenue": 937650
     },
     {
      "bag": "LOLA",
@@ -900,8 +900,8 @@
      "bag": "CATHY HANDBAG",
      "category": "HANDBAG",
      "tier": "Entry",
-     "units": 256.0,
-     "revenue": 410700
+     "units": 257.0,
+     "revenue": 412300
     },
     {
      "bag": "NEO MAN",
@@ -1130,8 +1130,8 @@
    "label": "Deal of wk",
    "on": true,
    "where": "Kenya only",
-   "units": 1024.0,
-   "revenue": 1865700,
+   "units": 1025.0,
+   "revenue": 1868100,
    "bags": [
     {
      "bag": "FABELA",
@@ -1144,8 +1144,8 @@
      "bag": "KAI",
      "category": "BACKPACK",
      "tier": "Core",
-     "units": 101.0,
-     "revenue": 242800
+     "units": 102.0,
+     "revenue": 245200
     },
     {
      "bag": "SAFIRI TRAVEL",
@@ -1318,8 +1318,8 @@
    "label": "Mid-month offers",
    "on": true,
    "where": "Kenya, Tanzania, Uganda",
-   "units": 3449.0,
-   "revenue": 5867137,
+   "units": 3450.0,
+   "revenue": 5872637,
    "bags": [
     {
      "bag": "CODE 3",
@@ -1367,8 +1367,8 @@
      "bag": "LAFEMME",
      "category": "HANDBAG",
      "tier": "Premium",
-     "units": 43.0,
-     "revenue": 236500
+     "units": 44.0,
+     "revenue": 242000
     },
     {
      "bag": "AMAYA",
@@ -1975,8 +1975,8 @@
   },
   {
    "part": "New products",
-   "units": 294,
-   "revenue": 981318,
+   "units": 295,
+   "revenue": 986818,
    "countries": [
     "Kenya",
     "Tanzania",
@@ -1990,8 +1990,8 @@
     },
     {
      "bag": "LAFEMME",
-     "units": 43,
-     "revenue": 236500
+     "units": 44,
+     "revenue": 242000
     },
     {
      "bag": "LAMORA",
