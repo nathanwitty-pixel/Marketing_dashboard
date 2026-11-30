@@ -1,6 +1,6 @@
 {
  "month": "November 2026",
- "generated": "26 Nov 2026 21:47",
+ "generated": "27 Nov 2026 20:33",
  "range": "01 Nov – 30 Nov 2026",
  "rows": [
   {
@@ -8,239 +8,253 @@
    "label": "Not on offer",
    "on": false,
    "where": "Kenya, Tanzania, Uganda",
-   "units": 6397.0,
-   "revenue": 13359858,
+   "units": 6782.0,
+   "revenue": 14110278,
    "bags": [
     {
      "bag": "CODE 3",
      "category": "BACKPACK",
      "tier": "Core",
-     "units": 499.0,
-     "revenue": 929521
+     "units": 522.0,
+     "revenue": 966596
     },
     {
      "bag": "BIG MAN BAG",
      "category": "MAN BAG",
      "tier": "Core",
-     "units": 428.0,
-     "revenue": 785717
+     "units": 433.0,
+     "revenue": 793217
     },
     {
      "bag": "TRAVEL",
      "category": "TRAVEL",
      "tier": "Core",
-     "units": 276.0,
-     "revenue": 654768
+     "units": 286.0,
+     "revenue": 674768
     },
     {
      "bag": "MAN BAG",
      "category": "MAN BAG",
      "tier": "Entry",
-     "units": 453.0,
-     "revenue": 595195
-    },
-    {
-     "bag": "FABELA",
-     "category": "TRAVEL",
-     "tier": "Core",
-     "units": 258.0,
-     "revenue": 540447
+     "units": 477.0,
+     "revenue": 619862
     },
     {
      "bag": "SAFIRI TRAVEL",
      "category": "TRAVEL",
      "tier": "Premium",
-     "units": 161.0,
-     "revenue": 529836
+     "units": 180.0,
+     "revenue": 593036
+    },
+    {
+     "bag": "FABELA",
+     "category": "TRAVEL",
+     "tier": "Core",
+     "units": 274.0,
+     "revenue": 572301
     },
     {
      "bag": "MEGA",
      "category": "BACKPACK",
      "tier": "Core",
-     "units": 175.0,
-     "revenue": 511316
+     "units": 195.0,
+     "revenue": 571316
     },
     {
      "bag": "REMI",
      "category": "BACKPACK",
      "tier": "Core",
-     "units": 160.0,
-     "revenue": 396800
+     "units": 166.0,
+     "revenue": 413000
     },
     {
      "bag": "AMAYA",
      "category": "HANDBAG",
      "tier": "Premium",
-     "units": 132.0,
-     "revenue": 359239
+     "units": 138.0,
+     "revenue": 375439
     },
     {
      "bag": "CLAIRE HANDBAG",
      "category": "HANDBAG",
      "tier": "Core",
-     "units": 120.0,
-     "revenue": 337000
+     "units": 126.0,
+     "revenue": 354248
     },
     {
      "bag": "JAMELA",
      "category": "HANDBAG",
      "tier": "Premium",
-     "units": 94.0,
-     "revenue": 325900
+     "units": 100.0,
+     "revenue": 347400
     },
     {
      "bag": "KAI",
      "category": "BACKPACK",
      "tier": "Core",
-     "units": 113.0,
-     "revenue": 292084
+     "units": 118.0,
+     "revenue": 305159
     },
     {
      "bag": "GYM BAG",
      "category": "SPORT",
      "tier": "Core",
-     "units": 110.0,
-     "revenue": 265923
+     "units": 116.0,
+     "revenue": 278023
     },
     {
      "bag": "SCHOOL BAG",
      "category": "SCHOOL BAG",
      "tier": "Core",
-     "units": 134.0,
-     "revenue": 252500
+     "units": 142.0,
+     "revenue": 266100
     },
     {
      "bag": "NIZANA",
      "category": "SLING",
      "tier": "Entry",
-     "units": 186.0,
-     "revenue": 242167
-    },
-    {
-     "bag": "ARIA SLING",
-     "category": "SLING",
-     "tier": "Entry",
-     "units": 149.0,
-     "revenue": 225200
+     "units": 193.0,
+     "revenue": 250167
     },
     {
      "bag": "MINI UMBRA",
      "category": "CHEST BAG",
      "tier": "Entry",
-     "units": 167.0,
-     "revenue": 222817
+     "units": 177.0,
+     "revenue": 237817
     },
     {
-     "bag": "PIONEER",
-     "category": "BACKPACK",
-     "tier": "Core",
-     "units": 89.0,
-     "revenue": 209873
-    },
-    {
-     "bag": "BABY BAG",
-     "category": "BABY BAG",
-     "tier": "Premium",
-     "units": 45.0,
-     "revenue": 201381
-    },
-    {
-     "bag": "AURORA",
-     "category": "HANDBAG",
-     "tier": "Core",
-     "units": 108.0,
-     "revenue": 194650
-    },
-    {
-     "bag": "ALPHA TRAVEL",
-     "category": "TRAVEL",
-     "tier": "Premium",
-     "units": 57.0,
-     "revenue": 194487
-    },
-    {
-     "bag": "POCKET TRAVEL",
-     "category": "TRAVEL",
-     "tier": "Premium",
-     "units": 56.0,
-     "revenue": 192750
-    },
-    {
-     "bag": "BONITA",
-     "category": "TRAVEL",
-     "tier": "Premium",
-     "units": 56.0,
-     "revenue": 191987
+     "bag": "ARIA SLING",
+     "category": "SLING",
+     "tier": "Entry",
+     "units": 160.0,
+     "revenue": 236600
     },
     {
      "bag": "FAYOLA",
      "category": "MESSENGER",
      "tier": "Core",
-     "units": 97.0,
-     "revenue": 191744
+     "units": 120.0,
+     "revenue": 226244
     },
     {
-     "bag": "LIAM",
-     "category": "TRAVEL",
+     "bag": "PIONEER",
+     "category": "BACKPACK",
      "tier": "Core",
-     "units": 106.0,
-     "revenue": 190073
+     "units": 94.0,
+     "revenue": 219873
+    },
+    {
+     "bag": "AURORA",
+     "category": "HANDBAG",
+     "tier": "Core",
+     "units": 117.0,
+     "revenue": 208150
+    },
+    {
+     "bag": "BABY BAG",
+     "category": "BABY BAG",
+     "tier": "Premium",
+     "units": 46.0,
+     "revenue": 205981
+    },
+    {
+     "bag": "BONITA",
+     "category": "TRAVEL",
+     "tier": "Premium",
+     "units": 59.0,
+     "revenue": 203687
+    },
+    {
+     "bag": "ALPHA TRAVEL",
+     "category": "TRAVEL",
+     "tier": "Premium",
+     "units": 59.0,
+     "revenue": 200487
     },
     {
      "bag": "SIERRA HANDBAG",
      "category": "HANDBAG",
      "tier": "Core",
-     "units": 77.0,
-     "revenue": 188887
+     "units": 82.0,
+     "revenue": 198597
     },
     {
-     "bag": "ELYSE",
-     "category": "HANDBAG",
+     "bag": "POCKET TRAVEL",
+     "category": "TRAVEL",
      "tier": "Premium",
-     "units": 54.0,
-     "revenue": 163600
+     "units": 57.0,
+     "revenue": 196350
+    },
+    {
+     "bag": "LIAM",
+     "category": "TRAVEL",
+     "tier": "Core",
+     "units": 110.0,
+     "revenue": 196073
     },
     {
      "bag": "COSMO",
      "category": "SCHOOL BAG",
      "tier": "Entry",
-     "units": 87.0,
-     "revenue": 158500
+     "units": 97.0,
+     "revenue": 177200
     },
     {
-     "bag": "MINI ZURI",
+     "bag": "ELYSE",
      "category": "HANDBAG",
-     "tier": "Core",
-     "units": 74.0,
-     "revenue": 154600
+     "tier": "Premium",
+     "units": 55.0,
+     "revenue": 166700
     },
     {
      "bag": "DOUBLE PRESS",
      "category": "BACKPACK",
      "tier": "Core",
-     "units": 67.0,
-     "revenue": 148545
+     "units": 75.0,
+     "revenue": 164678
+    },
+    {
+     "bag": "MINI ZURI",
+     "category": "HANDBAG",
+     "tier": "Core",
+     "units": 80.0,
+     "revenue": 164200
     },
     {
      "bag": "JADE",
      "category": "BRIEFCASE",
      "tier": "Premium",
-     "units": 47.0,
-     "revenue": 141650
+     "units": 50.0,
+     "revenue": 150634
+    },
+    {
+     "bag": "MOON BAG",
+     "category": "SLING",
+     "tier": "Entry",
+     "units": 117.0,
+     "revenue": 149316
     },
     {
      "bag": "KATE",
      "category": "SLING",
      "tier": "Entry",
-     "units": 93.0,
-     "revenue": 141226
+     "units": 98.0,
+     "revenue": 148626
     },
     {
      "bag": "OVAL HANDBAG",
      "category": "HANDBAG",
      "tier": "Entry",
-     "units": 92.0,
-     "revenue": 139799
+     "units": 95.0,
+     "revenue": 143900
+    },
+    {
+     "bag": "BELT BAG",
+     "category": "WAIST BAG",
+     "tier": "Entry",
+     "units": 120.0,
+     "revenue": 140334
     },
     {
      "bag": "TRAVOLTA",
@@ -250,39 +264,32 @@
      "revenue": 138300
     },
     {
-     "bag": "BELT BAG",
-     "category": "WAIST BAG",
-     "tier": "Entry",
-     "units": 109.0,
-     "revenue": 126534
-    },
-    {
-     "bag": "MOON BAG",
-     "category": "SLING",
-     "tier": "Entry",
-     "units": 94.0,
-     "revenue": 126316
-    },
-    {
      "bag": "ACE",
      "category": "SLING",
      "tier": "Entry",
-     "units": 75.0,
-     "revenue": 119000
+     "units": 81.0,
+     "revenue": 128269
     },
     {
      "bag": "MONAH BP",
      "category": "BACKPACK",
      "tier": "Entry",
-     "units": 58.0,
-     "revenue": 105700
+     "units": 61.0,
+     "revenue": 111020
+    },
+    {
+     "bag": "LEGACY",
+     "category": "BRIEFCASE",
+     "tier": "Premium",
+     "units": 32.0,
+     "revenue": 110260
     },
     {
      "bag": "AVANA HB",
      "category": "SLING",
      "tier": "Core",
-     "units": 61.0,
-     "revenue": 102240
+     "units": 65.0,
+     "revenue": 108506
     },
     {
      "bag": "TYLER",
@@ -290,13 +297,6 @@
      "tier": "Core",
      "units": 40.0,
      "revenue": 101450
-    },
-    {
-     "bag": "LEGACY",
-     "category": "BRIEFCASE",
-     "tier": "Premium",
-     "units": 29.0,
-     "revenue": 99760
     },
     {
      "bag": "ZURI",
@@ -309,22 +309,57 @@
      "bag": "TRECENTO",
      "category": "SLING",
      "tier": "Core",
-     "units": 51.0,
-     "revenue": 93600
+     "units": 53.0,
+     "revenue": 97800
     },
     {
      "bag": "CAIRO BP",
      "category": "BACKPACK",
      "tier": "Entry",
-     "units": 48.0,
-     "revenue": 90750
+     "units": 51.0,
+     "revenue": 96650
     },
     {
      "bag": "ARIA PRO",
      "category": "SLING",
      "tier": "Entry",
-     "units": 56.0,
-     "revenue": 87833
+     "units": 60.0,
+     "revenue": 94233
+    },
+    {
+     "bag": "ZOEZI",
+     "category": "SPORT",
+     "tier": "Premium",
+     "units": 25.0,
+     "revenue": 87900
+    },
+    {
+     "bag": "UMBRA",
+     "category": "CHEST BAG",
+     "tier": "Core",
+     "units": 40.0,
+     "revenue": 83950
+    },
+    {
+     "bag": "MINI MANBAG",
+     "category": "MAN BAG",
+     "tier": "Entry",
+     "units": 55.0,
+     "revenue": 83700
+    },
+    {
+     "bag": "LUNA",
+     "category": "MAN BAG",
+     "tier": "Entry",
+     "units": 53.0,
+     "revenue": 83323
+    },
+    {
+     "bag": "BRIEF CASE",
+     "category": "BRIEFCASE",
+     "tier": "Core",
+     "units": 30.0,
+     "revenue": 83250
     },
     {
      "bag": "KARINA",
@@ -334,39 +369,18 @@
      "revenue": 82800
     },
     {
-     "bag": "MINI MANBAG",
-     "category": "MAN BAG",
-     "tier": "Entry",
-     "units": 54.0,
-     "revenue": 82100
-    },
-    {
-     "bag": "LUNA",
-     "category": "MAN BAG",
-     "tier": "Entry",
-     "units": 52.0,
-     "revenue": 82023
-    },
-    {
-     "bag": "UMBRA",
-     "category": "CHEST BAG",
-     "tier": "Core",
-     "units": 38.0,
-     "revenue": 79750
-    },
-    {
-     "bag": "BRIEF CASE",
+     "bag": "FEROZ",
      "category": "BRIEFCASE",
-     "tier": "Core",
-     "units": 28.0,
-     "revenue": 77650
+     "tier": "Premium",
+     "units": 25.0,
+     "revenue": 76500
     },
     {
-     "bag": "ZOEZI",
-     "category": "SPORT",
-     "tier": "Premium",
-     "units": 22.0,
-     "revenue": 77100
+     "bag": "BUTTERFLY SLING",
+     "category": "SLING",
+     "tier": "Entry",
+     "units": 47.0,
+     "revenue": 73645
     },
     {
      "bag": "MINI SCHOOL",
@@ -376,39 +390,46 @@
      "revenue": 70600
     },
     {
-     "bag": "FEROZ",
-     "category": "BRIEFCASE",
-     "tier": "Premium",
-     "units": 22.0,
-     "revenue": 67700
-    },
-    {
-     "bag": "BUTTERFLY SLING",
-     "category": "SLING",
-     "tier": "Entry",
-     "units": 43.0,
-     "revenue": 67250
-    },
-    {
      "bag": "WASHBAG",
      "category": "WASHBAG",
      "tier": "Entry",
-     "units": 42.0,
-     "revenue": 66300
+     "units": 43.0,
+     "revenue": 67900
     },
     {
      "bag": "LANKA",
      "category": "HANDBAG",
      "tier": "Entry",
-     "units": 35.0,
-     "revenue": 61700
+     "units": 38.0,
+     "revenue": 67100
     },
     {
      "bag": "LUNCHSET",
      "category": "LUNCH BAG",
      "tier": "Entry",
-     "units": 37.0,
-     "revenue": 57717
+     "units": 39.0,
+     "revenue": 61517
+    },
+    {
+     "bag": "JUMBO",
+     "category": "TRAVEL",
+     "tier": "Premium",
+     "units": 24.0,
+     "revenue": 60060
+    },
+    {
+     "bag": "SPARK",
+     "category": "SCHOOL BAG",
+     "tier": "Core",
+     "units": 24.0,
+     "revenue": 59439
+    },
+    {
+     "bag": "DON",
+     "category": "MAN BAG",
+     "tier": "Entry",
+     "units": 36.0,
+     "revenue": 56700
     },
     {
      "bag": "COLLEGE HB",
@@ -416,20 +437,6 @@
      "tier": "Core",
      "units": 21.0,
      "revenue": 54341
-    },
-    {
-     "bag": "DON",
-     "category": "MAN BAG",
-     "tier": "Entry",
-     "units": 34.0,
-     "revenue": 53500
-    },
-    {
-     "bag": "SPARK",
-     "category": "SCHOOL BAG",
-     "tier": "Core",
-     "units": 21.0,
-     "revenue": 51939
     },
     {
      "bag": "SARAI",
@@ -449,22 +456,15 @@
      "bag": "ZIPPED LUNCHSET",
      "category": "SPORT",
      "tier": "Entry",
-     "units": 30.0,
-     "revenue": 44800
-    },
-    {
-     "bag": "JUMBO",
-     "category": "TRAVEL",
-     "tier": "Premium",
-     "units": 18.0,
-     "revenue": 44226
+     "units": 31.0,
+     "revenue": 46400
     },
     {
      "bag": "KAZ",
      "category": "TRAVEL",
      "tier": "Entry",
-     "units": 20.0,
-     "revenue": 39700
+     "units": 23.0,
+     "revenue": 45700
     },
     {
      "bag": "SCOOBY",
@@ -481,6 +481,13 @@
      "revenue": 33100
     },
     {
+     "bag": "ESMERALDA",
+     "category": "BACKPACK",
+     "tier": "Core",
+     "units": 12.0,
+     "revenue": 30669
+    },
+    {
      "bag": "FANNY PACK",
      "category": "WAIST BAG",
      "tier": "Entry",
@@ -488,18 +495,18 @@
      "revenue": 30400
     },
     {
-     "bag": "ESMERALDA",
-     "category": "BACKPACK",
-     "tier": "Core",
-     "units": 11.0,
-     "revenue": 28069
-    },
-    {
      "bag": "MANDY HB",
      "category": "HANDBAG",
      "tier": "Entry",
-     "units": 16.0,
-     "revenue": 24050
+     "units": 17.0,
+     "revenue": 25550
+    },
+    {
+     "bag": "CODE 9",
+     "category": "BACKPACK",
+     "tier": "Core",
+     "units": 12.0,
+     "revenue": 25200
     },
     {
      "bag": "ZENO",
@@ -509,18 +516,11 @@
      "revenue": 23995
     },
     {
-     "bag": "CODE 9",
-     "category": "BACKPACK",
-     "tier": "Core",
-     "units": 11.0,
-     "revenue": 23100
-    },
-    {
      "bag": "SAFIRI BP",
      "category": "BACKPACK",
      "tier": "Core",
-     "units": 8.0,
-     "revenue": 20891
+     "units": 9.0,
+     "revenue": 23491
     },
     {
      "bag": "JAYDEN MAN",
@@ -528,6 +528,13 @@
      "tier": "Entry",
      "units": 13.0,
      "revenue": 20400
+    },
+    {
+     "bag": "MYSTIQUE",
+     "category": "MESSENGER",
+     "tier": "Premium",
+     "units": 7.0,
+     "revenue": 19347
     },
     {
      "bag": "WANDER LUXE",
@@ -551,6 +558,13 @@
      "revenue": 18000
     },
     {
+     "bag": "ANTITHEFT",
+     "category": "BACKPACK",
+     "tier": "Core",
+     "units": 8.0,
+     "revenue": 17577
+    },
+    {
      "bag": "SATCHEL",
      "category": "BRIEFCASE",
      "tier": "Premium",
@@ -565,18 +579,18 @@
      "revenue": 15439
     },
     {
+     "bag": "BELLO",
+     "category": "BACKPACK",
+     "tier": "Core",
+     "units": 6.0,
+     "revenue": 14400
+    },
+    {
      "bag": "LEILA",
      "category": "SLING",
      "tier": "Entry",
      "units": 9.0,
      "revenue": 14100
-    },
-    {
-     "bag": "MYSTIQUE",
-     "category": "MESSENGER",
-     "tier": "Premium",
-     "units": 5.0,
-     "revenue": 13967
     },
     {
      "bag": "DARIA",
@@ -586,25 +600,11 @@
      "revenue": 12500
     },
     {
-     "bag": "BELLO",
-     "category": "BACKPACK",
-     "tier": "Core",
-     "units": 5.0,
-     "revenue": 11800
-    },
-    {
      "bag": "PRIME",
      "category": "BACKPACK",
      "tier": "Core",
      "units": 5.0,
      "revenue": 11700
-    },
-    {
-     "bag": "ANTITHEFT",
-     "category": "BACKPACK",
-     "tier": "Core",
-     "units": 5.0,
-     "revenue": 11443
     },
     {
      "bag": "NYLA BP",
@@ -649,6 +649,13 @@
      "revenue": 7200
     },
     {
+     "bag": "LOLA",
+     "category": "HANDBAG",
+     "tier": "Core",
+     "units": 4.0,
+     "revenue": 6660
+    },
+    {
      "bag": "LOTUS",
      "category": "BRIEFCASE",
      "tier": "Premium",
@@ -675,13 +682,6 @@
      "tier": "Core",
      "units": 2.0,
      "revenue": 4944
-    },
-    {
-     "bag": "LOLA",
-     "category": "HANDBAG",
-     "tier": "Core",
-     "units": 3.0,
-     "revenue": 4785
     },
     {
      "bag": "MINI MAYA",
@@ -761,6 +761,13 @@
      "revenue": 2800
     },
     {
+     "bag": "VANITY",
+     "category": "MAKE UP",
+     "tier": "Entry",
+     "units": 2.0,
+     "revenue": 2200
+    },
+    {
      "bag": "CLEO",
      "category": "HANDBAG",
      "tier": "Entry",
@@ -810,13 +817,6 @@
      "revenue": 1500
     },
     {
-     "bag": "VANITY",
-     "category": "MAKE UP",
-     "tier": "Entry",
-     "units": 1.0,
-     "revenue": 1100
-    },
-    {
      "bag": "SPLASH BACKPACK",
      "category": "SPORT",
      "tier": "Core",
@@ -830,78 +830,78 @@
    "label": "Power deals",
    "on": true,
    "where": "Kenya only",
-   "units": 4685.0,
-   "revenue": 9832875,
+   "units": 5016.0,
+   "revenue": 10547074,
    "bags": [
     {
      "bag": "JUMBO",
      "category": "TRAVEL",
      "tier": "Premium",
-     "units": 1162.0,
-     "revenue": 2985199
+     "units": 1272.0,
+     "revenue": 3261398
     },
     {
      "bag": "ANTITHEFT",
      "category": "BACKPACK",
      "tier": "Core",
-     "units": 896.0,
-     "revenue": 1925359
-    },
-    {
-     "bag": "SARAI",
-     "category": "TRAVEL",
-     "tier": "Premium",
-     "units": 259.0,
-     "revenue": 943300
+     "units": 973.0,
+     "revenue": 2078859
     },
     {
      "bag": "PRIME",
      "category": "BACKPACK",
      "tier": "Core",
-     "units": 393.0,
-     "revenue": 937781
+     "units": 421.0,
+     "revenue": 1004981
+    },
+    {
+     "bag": "SARAI",
+     "category": "TRAVEL",
+     "tier": "Premium",
+     "units": 268.0,
+     "revenue": 976600
     },
     {
      "bag": "REO TRAVEL",
      "category": "TRAVEL",
      "tier": "Core",
-     "units": 325.0,
-     "revenue": 777450
+     "units": 356.0,
+     "revenue": 851250
     },
     {
      "bag": "LOLA",
      "category": "HANDBAG",
      "tier": "Core",
-     "units": 379.0,
-     "revenue": 683300
+     "units": 397.0,
+     "revenue": 715700
     },
     {
      "bag": "MINI MAYA",
      "category": "HANDBAG",
      "tier": "Entry",
-     "units": 492.0,
-     "revenue": 587400
+     "units": 508.0,
+     "revenue": 606600
     },
     {
      "bag": "NEO MAN",
      "category": "MAN BAG",
      "tier": "Entry",
-     "units": 321.0,
-     "revenue": 358699
+     "units": 331.0,
+     "revenue": 370499
     },
     {
      "bag": "CATHY HANDBAG",
      "category": "HANDBAG",
      "tier": "Entry",
-     "units": 209.0,
-     "revenue": 335100
+     "units": 230.0,
+     "revenue": 368700
     },
     {
      "bag": "ZANE MAN",
      "category": "MAN BAG",
      "tier": "Entry",
-     "units": 249.0,
-     "revenue": 299287
+     "units": 260.0,
+     "revenue": 312487
     }
    ]
   },
@@ -910,50 +910,50 @@
    "label": "Combos",
    "on": true,
    "where": "Kenya, Tanzania, Uganda",
-   "units": 1560.0,
-   "revenue": 3369195,
+   "units": 1605.0,
+   "revenue": 3464891,
    "bags": [
     {
      "bag": "TRAVEL",
      "category": "TRAVEL",
      "tier": "Core",
-     "units": 411.0,
-     "revenue": 916596
+     "units": 421.0,
+     "revenue": 939142
     },
     {
      "bag": "SAFIRI TRAVEL",
      "category": "TRAVEL",
      "tier": "Premium",
-     "units": 160.0,
-     "revenue": 399188
+     "units": 163.0,
+     "revenue": 406686
     },
     {
      "bag": "JUMBO",
      "category": "TRAVEL",
      "tier": "Premium",
-     "units": 138.0,
-     "revenue": 314444
+     "units": 144.0,
+     "revenue": 328092
     },
     {
      "bag": "CODE 3",
      "category": "BACKPACK",
      "tier": "Core",
-     "units": 142.0,
-     "revenue": 267267
+     "units": 145.0,
+     "revenue": 272832
     },
     {
      "bag": "AMAYA",
      "category": "HANDBAG",
      "tier": "Premium",
-     "units": 138.0,
-     "revenue": 262132
+     "units": 143.0,
+     "revenue": 271630
     },
     {
      "bag": "SARAI",
      "category": "TRAVEL",
      "tier": "Premium",
-     "units": 78.0,
-     "revenue": 214088
+     "units": 80.0,
+     "revenue": 219494
     },
     {
      "bag": "PIONEER",
@@ -966,36 +966,36 @@
      "bag": "ZIPPED LUNCH BAG",
      "category": "LUNCH BAG",
      "tier": "Unassigned",
-     "units": 85.0,
-     "revenue": 161458
+     "units": 88.0,
+     "revenue": 167156
     },
     {
      "bag": "MOON BAG",
      "category": "SLING",
      "tier": "Entry",
-     "units": 52.0,
-     "revenue": 98775
+     "units": 54.0,
+     "revenue": 102574
     },
     {
      "bag": "ANTITHEFT",
      "category": "BACKPACK",
      "tier": "Core",
-     "units": 32.0,
-     "revenue": 78272
+     "units": 34.0,
+     "revenue": 83318
     },
     {
      "bag": "FABELA",
      "category": "TRAVEL",
      "tier": "Core",
-     "units": 42.0,
-     "revenue": 76240
+     "units": 43.0,
+     "revenue": 78007
     },
     {
      "bag": "DOUBLE PRESS",
      "category": "BACKPACK",
      "tier": "Core",
-     "units": 24.0,
-     "revenue": 66240
+     "units": 25.0,
+     "revenue": 69000
     },
     {
      "bag": "GYM BAG",
@@ -1005,32 +1005,39 @@
      "revenue": 41800
     },
     {
-     "bag": "LUNA",
-     "category": "MAN BAG",
-     "tier": "Entry",
-     "units": 22.0,
-     "revenue": 38859
-    },
-    {
      "bag": "MAN BAG",
      "category": "MAN BAG",
      "tier": "Entry",
-     "units": 21.0,
-     "revenue": 37498
+     "units": 23.0,
+     "revenue": 40997
+    },
+    {
+     "bag": "LUNA",
+     "category": "MAN BAG",
+     "tier": "Entry",
+     "units": 23.0,
+     "revenue": 40626
     },
     {
      "bag": "TRECENTO",
      "category": "SLING",
      "tier": "Core",
-     "units": 20.0,
-     "revenue": 36880
+     "units": 21.0,
+     "revenue": 38730
     },
     {
      "bag": "LOLA",
      "category": "HANDBAG",
      "tier": "Core",
-     "units": 19.0,
-     "revenue": 35140
+     "units": 20.0,
+     "revenue": 36990
+    },
+    {
+     "bag": "PRIME",
+     "category": "BACKPACK",
+     "tier": "Core",
+     "units": 20.0,
+     "revenue": 34990
     },
     {
      "bag": "FAYOLA",
@@ -1045,13 +1052,6 @@
      "tier": "Entry",
      "units": 20.0,
      "revenue": 33240
-    },
-    {
-     "bag": "PRIME",
-     "category": "BACKPACK",
-     "tier": "Core",
-     "units": 18.0,
-     "revenue": 31491
     },
     {
      "bag": "SIERRA HANDBAG",
@@ -1116,29 +1116,29 @@
    "label": "Deal of wk",
    "on": true,
    "where": "Kenya only",
-   "units": 896.0,
-   "revenue": 1639900,
+   "units": 969.0,
+   "revenue": 1768900,
    "bags": [
     {
      "bag": "FABELA",
      "category": "TRAVEL",
      "tier": "Core",
-     "units": 236.0,
-     "revenue": 472300
+     "units": 245.0,
+     "revenue": 490300
     },
     {
      "bag": "KAI",
      "category": "BACKPACK",
      "tier": "Core",
-     "units": 93.0,
-     "revenue": 223600
+     "units": 97.0,
+     "revenue": 233200
     },
     {
      "bag": "SAFIRI TRAVEL",
      "category": "TRAVEL",
      "tier": "Premium",
-     "units": 41.0,
-     "revenue": 132400
+     "units": 46.0,
+     "revenue": 148400
     },
     {
      "bag": "NIZANA",
@@ -1151,22 +1151,36 @@
      "bag": "MINI UMBRA",
      "category": "CHEST BAG",
      "tier": "Entry",
-     "units": 73.0,
-     "revenue": 86500
-    },
-    {
-     "bag": "OVAL HANDBAG",
-     "category": "HANDBAG",
-     "tier": "Entry",
-     "units": 58.0,
-     "revenue": 69600
+     "units": 74.0,
+     "revenue": 87700
     },
     {
      "bag": "GYM BAG",
      "category": "SPORT",
      "tier": "Core",
-     "units": 31.0,
-     "revenue": 67800
+     "units": 36.0,
+     "revenue": 77800
+    },
+    {
+     "bag": "REMI",
+     "category": "BACKPACK",
+     "tier": "Core",
+     "units": 34.0,
+     "revenue": 77600
+    },
+    {
+     "bag": "OVAL HANDBAG",
+     "category": "HANDBAG",
+     "tier": "Entry",
+     "units": 62.0,
+     "revenue": 74400
+    },
+    {
+     "bag": "BIG MAN BAG",
+     "category": "MAN BAG",
+     "tier": "Core",
+     "units": 43.0,
+     "revenue": 69600
     },
     {
      "bag": "PIONEER",
@@ -1176,18 +1190,11 @@
      "revenue": 65800
     },
     {
-     "bag": "REMI",
-     "category": "BACKPACK",
+     "bag": "LIAM",
+     "category": "TRAVEL",
      "tier": "Core",
-     "units": 26.0,
-     "revenue": 59200
-    },
-    {
-     "bag": "BIG MAN BAG",
-     "category": "MAN BAG",
-     "tier": "Core",
-     "units": 31.0,
-     "revenue": 51600
+     "units": 39.0,
+     "revenue": 61800
     },
     {
      "bag": "CLAIRE HANDBAG",
@@ -1202,13 +1209,6 @@
      "tier": "Core",
      "units": 21.0,
      "revenue": 46200
-    },
-    {
-     "bag": "LIAM",
-     "category": "TRAVEL",
-     "tier": "Core",
-     "units": 28.0,
-     "revenue": 45300
     },
     {
      "bag": "ELYSE",
@@ -1242,22 +1242,22 @@
      "bag": "ARIA SLING",
      "category": "SLING",
      "tier": "Entry",
-     "units": 10.0,
-     "revenue": 10800
+     "units": 18.0,
+     "revenue": 18800
     },
     {
      "bag": "JAMELA",
      "category": "HANDBAG",
      "tier": "Premium",
-     "units": 3.0,
-     "revenue": 10000
+     "units": 4.0,
+     "revenue": 13200
     },
     {
      "bag": "BELT BAG",
      "category": "WAIST BAG",
      "tier": "Entry",
-     "units": 8.0,
-     "revenue": 8000
+     "units": 12.0,
+     "revenue": 12100
     },
     {
      "bag": "JADE",
@@ -1267,18 +1267,18 @@
      "revenue": 5400
     },
     {
+     "bag": "ZIPPED LUNCHSET",
+     "category": "SPORT",
+     "tier": "Entry",
+     "units": 3.0,
+     "revenue": 3600
+    },
+    {
      "bag": "CAIRO BP",
      "category": "BACKPACK",
      "tier": "Entry",
      "units": 2.0,
      "revenue": 3400
-    },
-    {
-     "bag": "ZIPPED LUNCHSET",
-     "category": "SPORT",
-     "tier": "Entry",
-     "units": 2.0,
-     "revenue": 2400
     }
    ]
   },
@@ -1304,113 +1304,127 @@
    "label": "Mid-month offers",
    "on": true,
    "where": "Kenya, Tanzania, Uganda",
-   "units": 2402.0,
-   "revenue": 4178551,
+   "units": 2858.0,
+   "revenue": 4889909,
    "bags": [
     {
      "bag": "CODE 3",
      "category": "BACKPACK",
      "tier": "Core",
-     "units": 375.0,
-     "revenue": 601445
+     "units": 437.0,
+     "revenue": 701145
     },
     {
      "bag": "MAN BAG",
      "category": "MAN BAG",
      "tier": "Entry",
-     "units": 332.0,
-     "revenue": 344867
+     "units": 410.0,
+     "revenue": 424067
     },
     {
      "bag": "TRAVEL",
      "category": "TRAVEL",
      "tier": "Core",
-     "units": 159.0,
-     "revenue": 319570
-    },
-    {
-     "bag": "LAFEMME",
-     "category": "HANDBAG",
-     "tier": "Premium",
-     "units": 37.0,
-     "revenue": 203500
+     "units": 186.0,
+     "revenue": 372370
     },
     {
      "bag": "AURORA",
      "category": "HANDBAG",
      "tier": "Core",
-     "units": 124.0,
-     "revenue": 186200
+     "units": 157.0,
+     "revenue": 235700
     },
     {
-     "bag": "AMAYA",
+     "bag": "LAFEMME",
      "category": "HANDBAG",
      "tier": "Premium",
-     "units": 66.0,
-     "revenue": 179000
+     "units": 39.0,
+     "revenue": 214500
     },
     {
      "bag": "TAJI",
      "category": "TRAVEL",
      "tier": "Core",
-     "units": 59.0,
-     "revenue": 176700
+     "units": 69.0,
+     "revenue": 206700
     },
     {
      "bag": "MINI ZURI",
      "category": "HANDBAG",
      "tier": "Core",
-     "units": 108.0,
-     "revenue": 172940
+     "units": 127.0,
+     "revenue": 203340
+    },
+    {
+     "bag": "AMAYA",
+     "category": "HANDBAG",
+     "tier": "Premium",
+     "units": 74.0,
+     "revenue": 200600
     },
     {
      "bag": "MOON BAG",
      "category": "SLING",
      "tier": "Entry",
-     "units": 145.0,
-     "revenue": 145400
+     "units": 192.0,
+     "revenue": 192400
     },
     {
      "bag": "FABELA",
      "category": "TRAVEL",
      "tier": "Core",
-     "units": 72.0,
-     "revenue": 144400
+     "units": 91.0,
+     "revenue": 182400
     },
     {
      "bag": "BIG MAN BAG",
      "category": "MAN BAG",
      "tier": "Core",
-     "units": 90.0,
-     "revenue": 139600
+     "units": 102.0,
+     "revenue": 157600
     },
     {
      "bag": "LAMORA",
      "category": "SLING",
      "tier": "Premium",
-     "units": 35.0,
-     "revenue": 137300
-    },
-    {
-     "bag": "ZULA",
-     "category": "MAN BAG",
-     "tier": "Core",
-     "units": 55.0,
-     "revenue": 115800
-    },
-    {
-     "bag": "LIAM",
-     "category": "TRAVEL",
-     "tier": "Core",
-     "units": 71.0,
-     "revenue": 108500
+     "units": 38.0,
+     "revenue": 149300
     },
     {
      "bag": "SCHOOL BAG",
      "category": "SCHOOL BAG",
      "tier": "Core",
-     "units": 65.0,
-     "revenue": 107300
+     "units": 83.0,
+     "revenue": 138200
+    },
+    {
+     "bag": "LIAM",
+     "category": "TRAVEL",
+     "tier": "Core",
+     "units": 83.0,
+     "revenue": 126500
+    },
+    {
+     "bag": "ZULA",
+     "category": "MAN BAG",
+     "tier": "Core",
+     "units": 57.0,
+     "revenue": 120200
+    },
+    {
+     "bag": "PIONEER",
+     "category": "BACKPACK",
+     "tier": "Core",
+     "units": 57.0,
+     "revenue": 117400
+    },
+    {
+     "bag": "AVANA HB",
+     "category": "SLING",
+     "tier": "Core",
+     "units": 72.0,
+     "revenue": 108000
     },
     {
      "bag": "LOOP BP",
@@ -1423,22 +1437,15 @@
      "bag": "NIZANA",
      "category": "SLING",
      "tier": "Entry",
-     "units": 101.0,
-     "revenue": 103496
+     "units": 102.0,
+     "revenue": 104496
     },
     {
-     "bag": "PIONEER",
-     "category": "BACKPACK",
+     "bag": "SIERRA HANDBAG",
+     "category": "HANDBAG",
      "tier": "Core",
-     "units": 41.0,
-     "revenue": 85400
-    },
-    {
-     "bag": "AVANA HB",
-     "category": "SLING",
-     "tier": "Core",
-     "units": 53.0,
-     "revenue": 79500
+     "units": 48.0,
+     "revenue": 96000
     },
     {
      "bag": "NALA",
@@ -1448,11 +1455,18 @@
      "revenue": 75440
     },
     {
-     "bag": "SIERRA HANDBAG",
-     "category": "HANDBAG",
+     "bag": "MONAH BP",
+     "category": "BACKPACK",
+     "tier": "Entry",
+     "units": 49.0,
+     "revenue": 73500
+    },
+    {
+     "bag": "GYM BAG",
+     "category": "SPORT",
      "tier": "Core",
      "units": 32.0,
-     "revenue": 64000
+     "revenue": 65600
     },
     {
      "bag": "TRECENTO",
@@ -1462,18 +1476,11 @@
      "revenue": 59100
     },
     {
-     "bag": "MONAH BP",
-     "category": "BACKPACK",
-     "tier": "Entry",
-     "units": 39.0,
-     "revenue": 58500
-    },
-    {
      "bag": "DOUBLE PRESS",
      "category": "BACKPACK",
      "tier": "Core",
-     "units": 27.0,
-     "revenue": 54000
+     "units": 28.0,
+     "revenue": 56000
     },
     {
      "bag": "ZURI",
@@ -1504,11 +1511,11 @@
      "revenue": 45600
     },
     {
-     "bag": "GYM BAG",
-     "category": "SPORT",
-     "tier": "Core",
-     "units": 21.0,
-     "revenue": 43600
+     "bag": "ARIA SLING",
+     "category": "SLING",
+     "tier": "Entry",
+     "units": 41.0,
+     "revenue": 41000
     },
     {
      "bag": "MINI UMBRA",
@@ -1525,11 +1532,11 @@
      "revenue": 20000
     },
     {
-     "bag": "ARIA SLING",
-     "category": "SLING",
+     "bag": "MINI SCHOOL",
+     "category": "SCHOOL BAG",
      "tier": "Entry",
-     "units": 19.0,
-     "revenue": 19000
+     "units": 13.0,
+     "revenue": 19526
     },
     {
      "bag": "REMI",
@@ -1537,13 +1544,6 @@
      "tier": "Core",
      "units": 8.0,
      "revenue": 18400
-    },
-    {
-     "bag": "MINI SCHOOL",
-     "category": "SCHOOL BAG",
-     "tier": "Entry",
-     "units": 12.0,
-     "revenue": 18293
     },
     {
      "bag": "JAMELA",
@@ -1556,8 +1556,8 @@
      "bag": "ELYSE",
      "category": "HANDBAG",
      "tier": "Premium",
-     "units": 4.0,
-     "revenue": 10078
+     "units": 5.0,
+     "revenue": 12398
     },
     {
      "bag": "IMANI",
@@ -1574,11 +1574,32 @@
      "revenue": 7200
     },
     {
+     "bag": "FAYOLA",
+     "category": "MESSENGER",
+     "tier": "Core",
+     "units": 4.0,
+     "revenue": 6000
+    },
+    {
+     "bag": "JUMBO",
+     "category": "TRAVEL",
+     "tier": "Premium",
+     "units": 2.0,
+     "revenue": 5612
+    },
+    {
      "bag": "WASHBAG",
      "category": "WASHBAG",
      "tier": "Entry",
      "units": 4.0,
      "revenue": 5400
+    },
+    {
+     "bag": "LOLA",
+     "category": "HANDBAG",
+     "tier": "Core",
+     "units": 3.0,
+     "revenue": 4785
     },
     {
      "bag": "SCOOBY",
@@ -1595,20 +1616,6 @@
      "revenue": 3900
     },
     {
-     "bag": "LOLA",
-     "category": "HANDBAG",
-     "tier": "Core",
-     "units": 2.0,
-     "revenue": 3190
-    },
-    {
-     "bag": "JUMBO",
-     "category": "TRAVEL",
-     "tier": "Premium",
-     "units": 1.0,
-     "revenue": 3002
-    },
-    {
      "bag": "JADE",
      "category": "BRIEFCASE",
      "tier": "Premium",
@@ -1616,18 +1623,18 @@
      "revenue": 2200
     },
     {
+     "bag": "AMORA",
+     "category": "SLING",
+     "tier": "Core",
+     "units": 1.0,
+     "revenue": 2100
+    },
+    {
      "bag": "ESMERALDA",
      "category": "BACKPACK",
      "tier": "Core",
      "units": 1.0,
      "revenue": 1958
-    },
-    {
-     "bag": "FAYOLA",
-     "category": "MESSENGER",
-     "tier": "Core",
-     "units": 1.0,
-     "revenue": 1500
     },
     {
      "bag": "ZANE MAN",
@@ -1667,28 +1674,28 @@
    "label": "Gift bags",
    "on": false,
    "where": "Kenya only",
-   "units": 197.0,
-   "revenue": 38550,
+   "units": 204.0,
+   "revenue": 39900,
    "bags": [
     {
      "bag": "GIFT BAG",
      "category": "GIFT BAG",
      "tier": "Entry",
-     "units": 197.0,
-     "revenue": 38550
+     "units": 204.0,
+     "revenue": 39900
     }
    ]
   }
  ],
  "unclassified": {
-  "units": 180,
-  "revenue": 68040
+  "units": 185,
+  "revenue": 71840
  },
  "unclassifiedBags": [
   {
    "name": "300.0 KES DISCOUNT ON TOTAL AMOUNT",
-   "units": 154,
-   "revenue": -46200
+   "units": 158,
+   "revenue": -47400
   },
   {
    "name": "PPM(SMALL)",
@@ -1714,6 +1721,11 @@
    "name": "PPM(LARGE)",
    "units": 1,
    "revenue": 6844
+  },
+  {
+   "name": "KIANA BEIGE",
+   "units": 1,
+   "revenue": 5000
   },
   {
    "name": "NORIA MAROON",
@@ -1779,86 +1791,96 @@
  "midParts": [
   {
    "part": "Timed offers",
-   "units": 2087,
-   "revenue": 3219720,
+   "units": 2520,
+   "revenue": 3861620,
    "countries": [
     "Kenya"
    ],
    "bags": [
     {
      "bag": "CODE 3",
-     "units": 374,
-     "revenue": 599850
+     "units": 436,
+     "revenue": 699550
     },
     {
      "bag": "MAN BAG",
-     "units": 325,
-     "revenue": 334600
+     "units": 402,
+     "revenue": 411600
     },
     {
      "bag": "TRAVEL",
-     "units": 159,
-     "revenue": 319570
+     "units": 186,
+     "revenue": 372370
     },
     {
      "bag": "AURORA",
-     "units": 122,
-     "revenue": 183000
-    },
-    {
-     "bag": "AMAYA",
-     "units": 66,
-     "revenue": 179000
+     "units": 155,
+     "revenue": 232500
     },
     {
      "bag": "MINI ZURI",
-     "units": 107,
-     "revenue": 171200
+     "units": 126,
+     "revenue": 201600
+    },
+    {
+     "bag": "AMAYA",
+     "units": 74,
+     "revenue": 200600
     },
     {
      "bag": "MOON BAG",
-     "units": 145,
-     "revenue": 145400
+     "units": 192,
+     "revenue": 192400
     },
     {
      "bag": "FABELA",
-     "units": 72,
-     "revenue": 144400
+     "units": 91,
+     "revenue": 182400
     },
     {
      "bag": "BIG MAN BAG",
-     "units": 90,
-     "revenue": 139600
-    },
-    {
-     "bag": "LIAM",
-     "units": 71,
-     "revenue": 108500
+     "units": 102,
+     "revenue": 157600
     },
     {
      "bag": "SCHOOL BAG",
-     "units": 65,
-     "revenue": 107300
+     "units": 83,
+     "revenue": 138200
     },
     {
-     "bag": "NIZANA",
-     "units": 98,
-     "revenue": 98000
+     "bag": "LIAM",
+     "units": 83,
+     "revenue": 126500
     },
     {
      "bag": "PIONEER",
-     "units": 41,
-     "revenue": 85400
+     "units": 57,
+     "revenue": 117400
     },
     {
      "bag": "AVANA HB",
-     "units": 53,
-     "revenue": 79500
+     "units": 72,
+     "revenue": 108000
+    },
+    {
+     "bag": "NIZANA",
+     "units": 99,
+     "revenue": 99000
     },
     {
      "bag": "SIERRA HANDBAG",
+     "units": 48,
+     "revenue": 96000
+    },
+    {
+     "bag": "MONAH BP",
+     "units": 49,
+     "revenue": 73500
+    },
+    {
+     "bag": "GYM BAG",
      "units": 32,
-     "revenue": 64000
+     "revenue": 65600
     },
     {
      "bag": "TRECENTO",
@@ -1866,14 +1888,9 @@
      "revenue": 59100
     },
     {
-     "bag": "MONAH BP",
-     "units": 39,
-     "revenue": 58500
-    },
-    {
      "bag": "DOUBLE PRESS",
-     "units": 27,
-     "revenue": 54000
+     "units": 28,
+     "revenue": 56000
     },
     {
      "bag": "ZURI",
@@ -1891,19 +1908,14 @@
      "revenue": 45600
     },
     {
-     "bag": "GYM BAG",
-     "units": 21,
-     "revenue": 43600
+     "bag": "ARIA SLING",
+     "units": 41,
+     "revenue": 41000
     },
     {
      "bag": "BELT BAG",
      "units": 20,
      "revenue": 20000
-    },
-    {
-     "bag": "ARIA SLING",
-     "units": 19,
-     "revenue": 19000
     },
     {
      "bag": "REMI",
@@ -1926,21 +1938,21 @@
      "revenue": 7200
     },
     {
+     "bag": "FAYOLA",
+     "units": 4,
+     "revenue": 6000
+    },
+    {
      "bag": "SCOOBY",
      "units": 2,
      "revenue": 4400
-    },
-    {
-     "bag": "FAYOLA",
-     "units": 1,
-     "revenue": 1500
     }
    ]
   },
   {
    "part": "New products",
-   "units": 246,
-   "revenue": 828618,
+   "units": 264,
+   "revenue": 888118,
    "countries": [
     "Kenya",
     "Tanzania",
@@ -1949,23 +1961,23 @@
    "bags": [
     {
      "bag": "LAFEMME",
-     "units": 37,
-     "revenue": 203500
+     "units": 39,
+     "revenue": 214500
     },
     {
      "bag": "TAJI",
-     "units": 59,
-     "revenue": 176700
+     "units": 69,
+     "revenue": 206700
     },
     {
      "bag": "LAMORA",
-     "units": 35,
-     "revenue": 137300
+     "units": 38,
+     "revenue": 149300
     },
     {
      "bag": "ZULA",
-     "units": 55,
-     "revenue": 115800
+     "units": 57,
+     "revenue": 120200
     },
     {
      "bag": "LOOP BP",
@@ -1986,13 +1998,18 @@
      "bag": "VOYAGE",
      "units": 1,
      "revenue": 3900
+    },
+    {
+     "bag": "AMORA",
+     "units": 1,
+     "revenue": 2100
     }
    ]
   },
   {
    "part": "Listed singles",
-   "units": 68,
-   "revenue": 129713,
+   "units": 73,
+   "revenue": 139671,
    "countries": [
     "Tanzania",
     "Uganda"
@@ -2015,13 +2032,23 @@
     },
     {
      "bag": "MAN BAG",
-     "units": 7,
-     "revenue": 10267
+     "units": 8,
+     "revenue": 12467
     },
     {
      "bag": "ELYSE",
+     "units": 5,
+     "revenue": 12398
+    },
+    {
+     "bag": "MINI SCHOOL",
      "units": 4,
-     "revenue": 10078
+     "revenue": 6526
+    },
+    {
+     "bag": "JUMBO",
+     "units": 2,
+     "revenue": 5612
     },
     {
      "bag": "NIZANA",
@@ -2034,24 +2061,14 @@
      "revenue": 5400
     },
     {
-     "bag": "MINI SCHOOL",
+     "bag": "LOLA",
      "units": 3,
-     "revenue": 5293
+     "revenue": 4785
     },
     {
      "bag": "AURORA",
      "units": 2,
      "revenue": 3200
-    },
-    {
-     "bag": "LOLA",
-     "units": 2,
-     "revenue": 3190
-    },
-    {
-     "bag": "JUMBO",
-     "units": 1,
-     "revenue": 3002
     },
     {
      "bag": "JADE",
