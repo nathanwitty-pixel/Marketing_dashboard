@@ -60,9 +60,9 @@
     "semantic_hash": ""
   },
   "migrations/marketing_dashboard.sql": {
-    "mtime": 1793604036.700839,
-    "seen": 1793604069.767447,
-    "ast_hash": "0882f557b339166951f27e82e6a34ada",
+    "mtime": 1796111305.8646376,
+    "seen": 1796146533.888432,
+    "ast_hash": "2f2644f76a385a635daf6904f5736baa",
     "semantic_hash": ""
   },
   "migrations/query_marketing_dashboard.sql": {
@@ -666,9 +666,9 @@
     "semantic_hash": ""
   },
   "data/bags_offer_source.json": {
-    "mtime": 1796027308.1394823,
-    "seen": 1796027654.3927395,
-    "ast_hash": "9f17d4de91fcc2cb5f3ec7a3c08fb240",
+    "mtime": 1796129061.342346,
+    "seen": 1796146533.8724906,
+    "ast_hash": "f8962ef1d1d4b5a5e120c511b369378c",
     "semantic_hash": ""
   },
   "data/bags_offer_source_2026-09.json": {
@@ -696,21 +696,21 @@
     "semantic_hash": ""
   },
   "data/combos_by_shop.json": {
-    "mtime": 1796027308.1343029,
-    "seen": 1796027654.3927505,
-    "ast_hash": "e72318e781fa95095bb87258f808301d",
+    "mtime": 1796129061.3411958,
+    "seen": 1796146533.873207,
+    "ast_hash": "598db5c2df4046e4dd718063e3975ed8",
     "semantic_hash": ""
   },
   "data/monthly_report_history.json": {
     "mtime": 1793604022.5789392,
     "seen": 1793604069.7673054,
-    "ast_hash": "86b5336c16e56dd2e3e0f53cda197a0d",
+    "ast_hash": "",
     "semantic_hash": ""
   },
   "data/monthly_sales_db.json": {
-    "mtime": 1796027176.766878,
-    "seen": 1796027654.3927596,
-    "ast_hash": "aa4de61162d220026f665900c61b6ae5",
+    "mtime": 1796111377.6201246,
+    "seen": 1796146533.873365,
+    "ast_hash": "bb4df9bc17c77dd42387f384b34831c3",
     "semantic_hash": ""
   },
   "data/new_products_weekly_history.json": {
@@ -726,21 +726,21 @@
     "semantic_hash": ""
   },
   "data/posting_mkt_history.json": {
-    "mtime": 1795375837.2220228,
-    "seen": 1795375877.7362156,
-    "ast_hash": "970b0a41d2a0bcf875b9b945c910d90d",
+    "mtime": 1796111682.6719937,
+    "seen": 1796146533.8736868,
+    "ast_hash": "b7a166f42f7002150c39dad058ba3116",
     "semantic_hash": ""
   },
   "data/posting_stock_history.json": {
-    "mtime": 1795375837.2244601,
-    "seen": 1795375877.736217,
-    "ast_hash": "95e6ee2d7b2ad5c7896bed3a6a06dffb",
+    "mtime": 1796111682.6843822,
+    "seen": 1796146533.8736892,
+    "ast_hash": "97b27b2bb13711c410bff975e6b3e6f6",
     "semantic_hash": ""
   },
   "data/previous_snapshot.json": {
-    "mtime": 1796027217.9351203,
-    "seen": 1796027654.3927696,
-    "ast_hash": "a58decaf7f541e1aa1bfba4929a6725f",
+    "mtime": 1796111471.6781538,
+    "seen": 1796146533.8736913,
+    "ast_hash": "e10facf3794f6fe66e870471a1b2c488",
     "semantic_hash": ""
   },
   "data/push_planner_history.json": {
@@ -792,15 +792,15 @@
     "semantic_hash": ""
   },
   "data/weekly_history.json": {
-    "mtime": 1796027409.5603893,
-    "seen": 1796027654.3927886,
-    "ast_hash": "9cf6162228ad47d1c26b578e30d98ab8",
+    "mtime": 1796111523.358332,
+    "seen": 1796146533.8754454,
+    "ast_hash": "7f73b96a814a0530b461847b94c10ebd",
     "semantic_hash": ""
   },
   "data/weekly_sales_db.json": {
-    "mtime": 1796027163.0428517,
-    "seen": 1796027654.39279,
-    "ast_hash": "47e028945521777f857df51bdb7c4382",
+    "mtime": 1796111385.971653,
+    "seen": 1796146533.8754478,
+    "ast_hash": "0046c8b977f9b02510def31294cd95f8",
     "semantic_hash": ""
   },
   "generators/bag_signals.py": {
@@ -1050,21 +1050,21 @@
     "semantic_hash": ""
   },
   "html/bags_on_offer.html": {
-    "mtime": 1796027345.020272,
-    "seen": 1796027654.393114,
-    "ast_hash": "302030f1d64747ed55e07e9ea51b7102",
+    "mtime": 1796111626.242039,
+    "seen": 1796146533.9045887,
+    "ast_hash": "8978bfa82be2454ed9b1e6ce922a8d64",
     "semantic_hash": ""
   },
   "html/current_performance.html": {
-    "mtime": 1796027418.6005354,
-    "seen": 1796027654.3931153,
-    "ast_hash": "982ac93b0a10c01c7ab69e08eea4f266",
+    "mtime": 1796111531.357762,
+    "seen": 1796146533.904591,
+    "ast_hash": "cf914dec399e9fc34f1787fec95a3e28",
     "semantic_hash": ""
   },
   "html/forward_projections.html": {
-    "mtime": 1796027418.5964148,
-    "seen": 1796027654.3931184,
-    "ast_hash": "d2c435b4027f51b437fd239d3bdc15af",
+    "mtime": 1796111531.0899038,
+    "seen": 1796146533.9047353,
+    "ast_hash": "16554615bb30bbffd5f25f4538ea611e",
     "semantic_hash": ""
   },
   "html/history.html": {
@@ -1074,9 +1074,9 @@
     "semantic_hash": ""
   },
   "html/monthly_report.html": {
-    "mtime": 1795375590.7993584,
-    "seen": 1795375682.7067156,
-    "ast_hash": "1e608cbdcc03e886efbde29df2c00446",
+    "mtime": 1796111725.1227717,
+    "seen": 1796146533.9048955,
+    "ast_hash": "0d42097a005cb3f84a1c6a8171ccaffe",
     "semantic_hash": ""
   },
   "html/new_products.html": {
@@ -1092,9 +1092,9 @@
     "semantic_hash": ""
   },
   "html/posting_yields.html": {
-    "mtime": 1795375838.8391416,
-    "seen": 1795375877.7365644,
-    "ast_hash": "bea83c8326f97fc82888357cbe7439d6",
+    "mtime": 1796111684.048746,
+    "seen": 1796146533.9051843,
+    "ast_hash": "44865ad8b0c6e416e5c5cf0bf91cb4b4",
     "semantic_hash": ""
   },
   "html/push_planner.html": {
@@ -1110,9 +1110,9 @@
     "semantic_hash": ""
   },
   "html/self_made_combos.html": {
-    "mtime": 1796027308.1213937,
-    "seen": 1796027654.3931324,
-    "ast_hash": "be3f07eee4c5f9a1706010ff055b25dd",
+    "mtime": 1796129061.3380277,
+    "seen": 1796146533.90565,
+    "ast_hash": "9fd3a6f712708cd96f86bb95d61b36d8",
     "semantic_hash": ""
   },
   "html/shell.html": {
@@ -1134,9 +1134,9 @@
     "semantic_hash": ""
   },
   "html/timed_offers.html": {
-    "mtime": 1796029967.088529,
-    "seen": 1796030014.8752835,
-    "ast_hash": "714484a53e27ff5bd979d6964f80eaf5",
+    "mtime": 1796111823.9986248,
+    "seen": 1796146533.9062839,
+    "ast_hash": "10835cd838c7c6545bb68dd53380fa32",
     "semantic_hash": ""
   },
   "notes/MONTH_END.md": {
@@ -1380,9 +1380,9 @@
     "semantic_hash": ""
   },
   "data/offer_mix.json": {
-    "mtime": 1796027345.0269892,
-    "seen": 1796027654.3927631,
-    "ast_hash": "d0bed149eb83abcbe75983774acf46c1",
+    "mtime": 1796111626.2450292,
+    "seen": 1796146533.8735166,
+    "ast_hash": "dadb8b74f0f7f6f3686e5fc6909730ab",
     "semantic_hash": ""
   },
   "sql/corporate_bag_lines.sql": {
@@ -1446,9 +1446,9 @@
     "semantic_hash": ""
   },
   "data/bags_offer_source_2026-11.json": {
-    "mtime": 1796027308.146752,
-    "seen": 1796027654.3927457,
-    "ast_hash": "9f17d4de91fcc2cb5f3ec7a3c08fb240",
+    "mtime": 1796110838.3401384,
+    "seen": 1796146533.872893,
+    "ast_hash": "651f1f9f920360861f3fe341f983c45d",
     "semantic_hash": ""
   },
   "scripts/odoo_marketing_audit.py": {
@@ -1476,9 +1476,9 @@
     "semantic_hash": ""
   },
   "data/shop_corporate_history.json": {
-    "mtime": 1793540503.7200944,
-    "seen": 1793540832.3587277,
-    "ast_hash": "fecdb772effb891d23f44f808a89fb02",
+    "mtime": 1796111138.2799752,
+    "seen": 1796146533.8740535,
+    "ast_hash": "f473200d884a5395f134c8a056278eb3",
     "semantic_hash": ""
   },
   "lib/offer_units.py": {
@@ -1488,9 +1488,9 @@
     "semantic_hash": ""
   },
   "data/growth_tracking.json": {
-    "mtime": 1793587889.349394,
-    "seen": 1793587992.1441023,
-    "ast_hash": "94bc41b0a698281c2b1f9659d91fd61e",
+    "mtime": 1796111066.6920516,
+    "seen": 1796146533.87336,
+    "ast_hash": "acdd0410a5d48cf7ebe56866ca1f7458",
     "semantic_hash": ""
   },
   "assets/growth_tracking.js": {
@@ -1500,9 +1500,9 @@
     "semantic_hash": ""
   },
   "data/marketing_posts_backup.json": {
-    "mtime": 1796029854.3771393,
-    "seen": 1796030014.8747034,
-    "ast_hash": "c66f91fd88344d707ef811be1ae50ae4",
+    "mtime": 1796129051.6346292,
+    "seen": 1796146533.8733628,
+    "ast_hash": "d3437bfa48a3f3cddaa7347ea307bb80",
     "semantic_hash": ""
   },
   "data/bag_tracking.json": {
@@ -1632,9 +1632,9 @@
     "semantic_hash": ""
   },
   "html/weekly_report.html": {
-    "mtime": 1796028363.8187327,
-    "seen": 1796028635.2677143,
-    "ast_hash": "96613f43780ed39ee502c8c4f14cad4b",
+    "mtime": 1796146277.5285332,
+    "seen": 1796146533.906286,
+    "ast_hash": "b95d3dcce2e3321ee2dd54ccff87cb9e",
     "semantic_hash": ""
   },
   "lib/weekly_products.py": {
@@ -1737,6 +1737,12 @@
     "mtime": 1795713632.6928682,
     "seen": 1795716220.1685739,
     "ast_hash": "2c51f9e4fb27f27a087b918a4cca9df8",
+    "semantic_hash": ""
+  },
+  "data/bags_offer_source_2026-12.json": {
+    "mtime": 1796129061.343355,
+    "seen": 1796146533.8728974,
+    "ast_hash": "f8962ef1d1d4b5a5e120c511b369378c",
     "semantic_hash": ""
   }
 }
