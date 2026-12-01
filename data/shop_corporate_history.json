@@ -317,5 +317,342 @@
   "month": "2026-10",
   "asOf": "31 Oct",
   "savedOn": "2026-11-01"
+ },
+ "2026-11": {
+  "rows": [
+   {
+    "client": "Catherine",
+    "quotes": [
+     {
+      "no": "S00830",
+      "on": "18 Nov",
+      "kes": 300000,
+      "state": "sale",
+      "by": "Administrator"
+     }
+    ],
+    "merged": [],
+    "quotedKes": 300000,
+    "quotedBags": 150,
+    "paidKes": 305100,
+    "bags": 152,
+    "balance": 0,
+    "status": "paid",
+    "paidBefore": 0,
+    "payments": [
+     {
+      "receipt": "HILTON/103755",
+      "on": "17 Nov",
+      "date": "2026-11-17",
+      "bags": 1,
+      "shop": "Hilton",
+      "kes": 2000,
+      "by": "Till No. Hilton",
+      "cashier": "Vivian Kadesa",
+      "cust": "Premier Kenya limited"
+     },
+     {
+      "receipt": "HILTON/104547",
+      "on": "25 Nov",
+      "date": "2026-11-25",
+      "bags": 150,
+      "shop": "Hilton",
+      "kes": 300000,
+      "by": "Bank",
+      "cashier": "Ruth Maina",
+      "cust": "Premier Kenya limited"
+     },
+     {
+      "receipt": "HILTON/104548",
+      "on": "25 Nov",
+      "date": "2026-11-25",
+      "bags": 1,
+      "shop": "Hilton",
+      "kes": 3100,
+      "by": "Till No. Hilton",
+      "cashier": "Ruth Maina",
+      "cust": "Catherine"
+     }
+    ],
+    "hunted": "Hilton",
+    "how": "paid there · Ruth Maina",
+    "lead": "",
+    "paidAt": "",
+    "age": null,
+    "flags": []
+   },
+   {
+    "client": "KEPHER",
+    "quotes": [
+     {
+      "no": "S00809",
+      "on": "2 Oct",
+      "kes": 9000,
+      "state": "draft",
+      "by": "Rosemary Njoki"
+     }
+    ],
+    "merged": [],
+    "quotedKes": 9000,
+    "quotedBags": 3,
+    "paidKes": 11400,
+    "bags": 4,
+    "balance": 0,
+    "status": "paid",
+    "paidBefore": 0,
+    "payments": [
+     {
+      "receipt": "KTDA Shop/12915",
+      "on": "19 Nov",
+      "date": "2026-11-19",
+      "bags": 1,
+      "shop": "KTDA",
+      "kes": 2400,
+      "by": "Till No. KTDA",
+      "cashier": "Petronilla Karimi",
+      "cust": "NELIUS"
+     },
+     {
+      "receipt": "KTDA Shop/12916",
+      "on": "19 Nov",
+      "date": "2026-11-19",
+      "bags": 3,
+      "shop": "KTDA",
+      "kes": 9000,
+      "by": "Till No. KTDA",
+      "cashier": "Cate",
+      "cust": "KEPHER"
+     }
+    ],
+    "hunted": "KTDA",
+    "how": "paid there · Cate",
+    "lead": "",
+    "paidAt": "",
+    "age": null,
+    "flags": []
+   },
+   {
+    "client": "OXYGENE MARKETING COMMUNICATION",
+    "quotes": [
+     {
+      "no": "S00814",
+      "on": "8 Oct",
+      "kes": 195000,
+      "state": "draft",
+      "by": "Rosemary Njoki"
+     }
+    ],
+    "merged": [],
+    "quotedKes": 195000,
+    "quotedBags": 75,
+    "paidKes": 191638,
+    "bags": 75,
+    "balance": 3362,
+    "status": "part",
+    "paidBefore": 0,
+    "payments": [
+     {
+      "receipt": "HILTON/104396",
+      "on": "23 Nov",
+      "date": "2026-11-23",
+      "bags": 75,
+      "shop": "Hilton",
+      "kes": 191638,
+      "by": "Bank",
+      "cashier": "Diana ",
+      "cust": "Oxygen Marketing communications"
+     }
+    ],
+    "hunted": "Hilton",
+    "how": "paid there · Diana ",
+    "lead": "Corporate app lead 12 Jul · Administrator",
+    "paidAt": "",
+    "age": null,
+    "flags": []
+   },
+   {
+    "client": "BANK OF INDIA",
+    "quotes": [
+     {
+      "no": "S00823",
+      "on": "9 Nov",
+      "kes": 90000,
+      "state": "sale",
+      "by": "Rosemary Njoki"
+     }
+    ],
+    "merged": [],
+    "quotedKes": 90000,
+    "quotedBags": 25,
+    "paidKes": 88400,
+    "bags": 25,
+    "balance": 1600,
+    "status": "part",
+    "paidBefore": 0,
+    "payments": [
+     {
+      "receipt": "HILTON/102633",
+      "on": "6 Nov",
+      "date": "2026-11-06",
+      "bags": 25,
+      "shop": "Hilton",
+      "kes": 88400,
+      "by": "Bank",
+      "cashier": "Gilbert Oloo",
+      "cust": "lucy"
+     }
+    ],
+    "hunted": "Hilton",
+    "how": "paid there · Gilbert Oloo",
+    "lead": "Corporate app lead 12 Jul · Administrator",
+    "paidAt": "",
+    "age": null,
+    "flags": [
+     "matched by bags (till: \"lucy\")"
+    ]
+   },
+   {
+    "client": "Light up Hope-Africa",
+    "quotes": [
+     {
+      "no": "S00826",
+      "on": "16 Nov",
+      "kes": 27300,
+      "state": "draft",
+      "by": "Rosemary Njoki"
+     },
+     {
+      "no": "S00828",
+      "on": "17 Nov",
+      "kes": 39000,
+      "state": "draft",
+      "by": "Rosemary Njoki"
+     }
+    ],
+    "merged": [
+     "S00821"
+    ],
+    "quotedKes": 66300,
+    "quotedBags": 28,
+    "paidKes": 39000,
+    "bags": 15,
+    "balance": 27300,
+    "status": "part",
+    "paidBefore": 0,
+    "payments": [
+     {
+      "receipt": "HILTON/105353",
+      "on": "28 Nov",
+      "date": "2026-11-28",
+      "bags": 15,
+      "shop": "Hilton",
+      "kes": 39000,
+      "by": "Bank",
+      "cashier": "Gilbert Oloo",
+      "cust": "light up hope"
+     }
+    ],
+    "hunted": "Hilton",
+    "how": "paid there · Gilbert Oloo",
+    "lead": "Corporate app lead 7 Oct · Scola Mithiri",
+    "paidAt": "",
+    "age": null,
+    "flags": []
+   },
+   {
+    "client": "CHILDCARE WORLDWIDE",
+    "quotes": [
+     {
+      "no": "S00812",
+      "on": "7 Oct",
+      "kes": 14400,
+      "state": "draft",
+      "by": "Rosemary Njoki"
+     }
+    ],
+    "merged": [],
+    "quotedKes": 14400,
+    "quotedBags": 6,
+    "paidKes": 2100,
+    "bags": 1,
+    "balance": 12300,
+    "status": "part",
+    "paidBefore": 0,
+    "payments": [
+     {
+      "receipt": "HILTON/103655",
+      "on": "16 Nov",
+      "date": "2026-11-16",
+      "bags": 1,
+      "shop": "Hilton",
+      "kes": 2100,
+      "by": "Till No. Hilton",
+      "cashier": "Ruth Maina",
+      "cust": "Teresia"
+     }
+    ],
+    "hunted": "Hilton",
+    "how": "paid there · Ruth Maina",
+    "lead": "",
+    "paidAt": "",
+    "age": null,
+    "flags": []
+   },
+   {
+    "client": "ECONOMISTS SOCIETY OF KENYA",
+    "quotes": [
+     {
+      "no": "S00831",
+      "on": "19 Nov",
+      "kes": 340000,
+      "state": "draft",
+      "by": "Rosemary Njoki"
+     }
+    ],
+    "merged": [],
+    "quotedKes": 340000,
+    "quotedBags": 100,
+    "paidKes": 0,
+    "bags": 0,
+    "balance": 340000,
+    "status": "unpaid",
+    "paidBefore": 0,
+    "payments": [],
+    "hunted": "Hazina",
+    "how": "bought there before (same customer)",
+    "lead": "Corporate app lead 17 Sep · Scola Mithiri",
+    "paidAt": "",
+    "age": 11,
+    "flags": []
+   }
+  ],
+  "shops": [
+   {
+    "shop": "Hilton",
+    "paid": 626238,
+    "bags": 268,
+    "owed": 44562,
+    "clients": 5
+   },
+   {
+    "shop": "Hazina",
+    "paid": 0,
+    "bags": 0,
+    "owed": 340000,
+    "clients": 1
+   },
+   {
+    "shop": "KTDA",
+    "paid": 11400,
+    "bags": 4,
+    "owed": 0,
+    "clients": 1
+   }
+  ],
+  "leftOut": [],
+  "period": "Nov 2026",
+  "month": "2026-11",
+  "asOf": "30 Nov",
+  "savedOn": "2026-12-01"
  }
 }

@@ -1,18 +1,6 @@
 {
   "weeks": [
     {
-      "label": "Wk 2",
-      "month": "Sep",
-      "kenya": 68.3,
-      "sinza": 50.0,
-      "uganda": 7.4,
-      "_sig": [
-        243,
-        30,
-        63
-      ]
-    },
-    {
       "label": "Wk 4",
       "month": "Sep",
       "kenya": 24.1,
@@ -142,6 +130,18 @@
         0,
         0,
         0
+      ]
+    },
+    {
+      "label": "Wk 1",
+      "month": "Dec",
+      "kenya": 0.0,
+      "sinza": 46.8,
+      "uganda": 21.5,
+      "_sig": [
+        0,
+        24,
+        30
       ]
     }
   ]

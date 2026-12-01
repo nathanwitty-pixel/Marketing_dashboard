@@ -1,23 +1,893 @@
 {
   "sig": [
     0,
-    0,
-    0
+    24,
+    30
   ],
   "stockSource": "odoo",
   "baseline": {
     "kenya": {},
-    "sinza": {},
-    "uganda": {}
+    "sinza": {
+      "brown|alpha travel brown": {
+        "colour": "Brown",
+        "productName": "ALPHA TRAVEL BROWN",
+        "category": "TRAVEL",
+        "bagType": "ALPHA TRAVEL",
+        "stock": 14
+      },
+      "black|antitheft black": {
+        "colour": "Black",
+        "productName": "ANTITHEFT BLACK",
+        "category": "BACKPACK",
+        "bagType": "ANTITHEFT",
+        "stock": 5
+      },
+      "brown|antitheft brown": {
+        "colour": "Brown",
+        "productName": "ANTITHEFT BROWN",
+        "category": "BACKPACK",
+        "bagType": "ANTITHEFT",
+        "stock": 0
+      },
+      "brown|aria sling spice": {
+        "colour": "Brown",
+        "productName": "ARIA SLING SPICE",
+        "category": "SLING",
+        "bagType": "ARIA SLING",
+        "stock": 7
+      },
+      "grey|aria sling grey": {
+        "colour": "Grey",
+        "productName": "ARIA SLING GREY",
+        "category": "SLING",
+        "bagType": "ARIA SLING",
+        "stock": 8
+      },
+      "black|avana hb black": {
+        "colour": "Black",
+        "productName": "AVANA HB BLACK",
+        "category": "SLING",
+        "bagType": "AVANA HB",
+        "stock": 7
+      },
+      "black|belt bag black": {
+        "colour": "Black",
+        "productName": "BELT BAG BLACK",
+        "category": "WAIST BAG",
+        "bagType": "BELT BAG",
+        "stock": 4
+      },
+      "black|bonita black": {
+        "colour": "Black",
+        "productName": "BONITA BLACK",
+        "category": "TRAVEL",
+        "bagType": "BONITA",
+        "stock": 18
+      },
+      "brown|bonita spice": {
+        "colour": "Brown",
+        "productName": "BONITA SPICE",
+        "category": "TRAVEL",
+        "bagType": "BONITA",
+        "stock": 3
+      },
+      "brown|code 3 brown": {
+        "colour": "Brown",
+        "productName": "CODE 3 BROWN",
+        "category": "BACKPACK",
+        "bagType": "CODE 3",
+        "stock": 16
+      },
+      "black|code 3 black": {
+        "colour": "Black",
+        "productName": "CODE 3 BLACK",
+        "category": "BACKPACK",
+        "bagType": "CODE 3",
+        "stock": 13
+      },
+      "green|code 3 green": {
+        "colour": "Green",
+        "productName": "CODE 3 GREEN",
+        "category": "BACKPACK",
+        "bagType": "CODE 3",
+        "stock": 4
+      },
+      "grey|double press grey": {
+        "colour": "Grey",
+        "productName": "DOUBLE PRESS GREY",
+        "category": "BACKPACK",
+        "bagType": "DOUBLE PRESS",
+        "stock": 1
+      },
+      "brown|double press brown": {
+        "colour": "Brown",
+        "productName": "DOUBLE PRESS BROWN",
+        "category": "BACKPACK",
+        "bagType": "DOUBLE PRESS",
+        "stock": 0
+      },
+      "black|double press black": {
+        "colour": "Black",
+        "productName": "DOUBLE PRESS BLACK",
+        "category": "BACKPACK",
+        "bagType": "DOUBLE PRESS",
+        "stock": 0
+      },
+      "brown|elyse cracked": {
+        "colour": "Brown",
+        "productName": "ELYSE CRACKED",
+        "category": "HANDBAG",
+        "bagType": "ELYSE",
+        "stock": 0
+      },
+      "brown|elyse chocolate": {
+        "colour": "Brown",
+        "productName": "ELYSE CHOCOLATE",
+        "category": "HANDBAG",
+        "bagType": "ELYSE",
+        "stock": 4
+      },
+      "black|fabela black": {
+        "colour": "Black",
+        "productName": "FABELA BLACK",
+        "category": "TRAVEL",
+        "bagType": "FABELA",
+        "stock": 1
+      },
+      "green|fabela green": {
+        "colour": "Green",
+        "productName": "FABELA GREEN",
+        "category": "TRAVEL",
+        "bagType": "FABELA",
+        "stock": 15
+      },
+      "black|fayola black": {
+        "colour": "Black",
+        "productName": "FAYOLA BLACK",
+        "category": "MESSENGER",
+        "bagType": "FAYOLA",
+        "stock": 3
+      },
+      "brown|feroz spice": {
+        "colour": "Brown",
+        "productName": "FEROZ SPICE",
+        "category": "BRIEFCASE",
+        "bagType": "FEROZ",
+        "stock": 5
+      },
+      "black|gym bag black": {
+        "colour": "Black",
+        "productName": "GYM BAG BLACK",
+        "category": "SPORT",
+        "bagType": "GYM BAG",
+        "stock": 3
+      },
+      "grey|gym bag grey": {
+        "colour": "Grey",
+        "productName": "GYM BAG GREY",
+        "category": "SPORT",
+        "bagType": "GYM BAG",
+        "stock": 1
+      },
+      "red|imani maroon 018": {
+        "colour": "Red",
+        "productName": "IMANI MAROON 018",
+        "category": "HANDBAG",
+        "bagType": "IMANI",
+        "stock": 4
+      },
+      "black|jade black": {
+        "colour": "Black",
+        "productName": "JADE BLACK",
+        "category": "BRIEFCASE",
+        "bagType": "JADE",
+        "stock": 14
+      },
+      "black|jumbo black": {
+        "colour": "Black",
+        "productName": "JUMBO BLACK",
+        "category": "TRAVEL",
+        "bagType": "JUMBO",
+        "stock": 5
+      },
+      "brown|jumbo brown": {
+        "colour": "Brown",
+        "productName": "JUMBO BROWN",
+        "category": "TRAVEL",
+        "bagType": "JUMBO",
+        "stock": 5
+      },
+      "green|jumbo green": {
+        "colour": "Green",
+        "productName": "JUMBO GREEN",
+        "category": "TRAVEL",
+        "bagType": "JUMBO",
+        "stock": 3
+      },
+      "grey|jumbo grey": {
+        "colour": "Grey",
+        "productName": "JUMBO GREY",
+        "category": "TRAVEL",
+        "bagType": "JUMBO",
+        "stock": 2
+      },
+      "black|kai black": {
+        "colour": "Black",
+        "productName": "KAI BLACK",
+        "category": "BACKPACK",
+        "bagType": "KAI",
+        "stock": 8
+      },
+      "black|kate black": {
+        "colour": "Black",
+        "productName": "KATE BLACK",
+        "category": "SLING",
+        "bagType": "KATE",
+        "stock": 4
+      },
+      "grey|kate grey": {
+        "colour": "Grey",
+        "productName": "KATE GREY",
+        "category": "SLING",
+        "bagType": "KATE",
+        "stock": 3
+      },
+      "black|liam black": {
+        "colour": "Black",
+        "productName": "LIAM BLACK",
+        "category": "TRAVEL",
+        "bagType": "LIAM",
+        "stock": 3
+      },
+      "beige|liam nude": {
+        "colour": "Beige",
+        "productName": "LIAM NUDE",
+        "category": "TRAVEL",
+        "bagType": "LIAM",
+        "stock": 0
+      },
+      "grey|loop bp cn grey": {
+        "colour": "Grey",
+        "productName": "LOOP BP CN GREY",
+        "category": "BACKPACK",
+        "bagType": "LOOP BP",
+        "stock": 5
+      },
+      "black|lunchset black": {
+        "colour": "Black",
+        "productName": "LUNCHSET BLACK",
+        "category": "LUNCH BAG",
+        "bagType": "LUNCHSET",
+        "stock": 10
+      },
+      "brown|lunchset brown": {
+        "colour": "Brown",
+        "productName": "LUNCHSET BROWN",
+        "category": "LUNCH BAG",
+        "bagType": "LUNCHSET",
+        "stock": 10
+      },
+      "black|man bag black": {
+        "colour": "Black",
+        "productName": "MAN BAG BLACK",
+        "category": "MAN BAG",
+        "bagType": "MAN BAG",
+        "stock": 11
+      },
+      "brown|man bag brown": {
+        "colour": "Brown",
+        "productName": "MAN BAG BROWN",
+        "category": "MAN BAG",
+        "bagType": "MAN BAG",
+        "stock": 5
+      },
+      "brown|mega brown": {
+        "colour": "Brown",
+        "productName": "MEGA BROWN",
+        "category": "BACKPACK",
+        "bagType": "MEGA",
+        "stock": 16
+      },
+      "black|mini umbra black": {
+        "colour": "Black",
+        "productName": "MINI UMBRA BLACK",
+        "category": "CHEST BAG",
+        "bagType": "MINI UMBRA",
+        "stock": 4
+      },
+      "grey|mini umbra grey": {
+        "colour": "Grey",
+        "productName": "MINI UMBRA GREY",
+        "category": "CHEST BAG",
+        "bagType": "MINI UMBRA",
+        "stock": 1
+      },
+      "brown|mini umbra spice": {
+        "colour": "Brown",
+        "productName": "MINI UMBRA SPICE",
+        "category": "CHEST BAG",
+        "bagType": "MINI UMBRA",
+        "stock": 0
+      },
+      "grey|mini zuri grey": {
+        "colour": "Grey",
+        "productName": "MINI ZURI GREY",
+        "category": "HANDBAG",
+        "bagType": "MINI ZURI",
+        "stock": 6
+      },
+      "black|mini zuri black": {
+        "colour": "Black",
+        "productName": "MINI ZURI BLACK",
+        "category": "HANDBAG",
+        "bagType": "MINI ZURI",
+        "stock": 2
+      },
+      "brown|mini zuri cracked": {
+        "colour": "Brown",
+        "productName": "MINI ZURI CRACKED",
+        "category": "HANDBAG",
+        "bagType": "MINI ZURI",
+        "stock": 5
+      },
+      "red|monah bp maroon": {
+        "colour": "Red",
+        "productName": "MONAH BP MAROON",
+        "category": "BACKPACK",
+        "bagType": "MONAH BP",
+        "stock": 4
+      },
+      "grey|mystique grey": {
+        "colour": "Grey",
+        "productName": "MYSTIQUE GREY",
+        "category": "MESSENGER",
+        "bagType": "MYSTIQUE",
+        "stock": 0
+      },
+      "green|nala green": {
+        "colour": "Green",
+        "productName": "NALA GREEN",
+        "category": "HANDBAG",
+        "bagType": "NALA",
+        "stock": 2
+      },
+      "black|nizana black": {
+        "colour": "Black",
+        "productName": "NIZANA BLACK",
+        "category": "SLING",
+        "bagType": "NIZANA",
+        "stock": 12
+      },
+      "brown|nizana cracked": {
+        "colour": "Brown",
+        "productName": "NIZANA CRACKED",
+        "category": "SLING",
+        "bagType": "NIZANA",
+        "stock": 14
+      },
+      "black|pioneer black": {
+        "colour": "Black",
+        "productName": "PIONEER BLACK",
+        "category": "BACKPACK",
+        "bagType": "PIONEER",
+        "stock": 6
+      },
+      "brown|pioneer brown": {
+        "colour": "Brown",
+        "productName": "PIONEER BROWN",
+        "category": "BACKPACK",
+        "bagType": "PIONEER",
+        "stock": 6
+      },
+      "black|prime black": {
+        "colour": "Black",
+        "productName": "PRIME BLACK",
+        "category": "BACKPACK",
+        "bagType": "PRIME",
+        "stock": 6
+      },
+      "brown|prime brown": {
+        "colour": "Brown",
+        "productName": "PRIME BROWN",
+        "category": "BACKPACK",
+        "bagType": "PRIME",
+        "stock": 8
+      },
+      "brown|remi spice": {
+        "colour": "Brown",
+        "productName": "REMI SPICE",
+        "category": "BACKPACK",
+        "bagType": "REMI",
+        "stock": 22
+      },
+      "black|remi black": {
+        "colour": "Black",
+        "productName": "REMI BLACK",
+        "category": "BACKPACK",
+        "bagType": "REMI",
+        "stock": 1
+      },
+      "brown|remi chocolate": {
+        "colour": "Brown",
+        "productName": "REMI CHOCOLATE",
+        "category": "BACKPACK",
+        "bagType": "REMI",
+        "stock": 1
+      },
+      "brown|safiri bp brown": {
+        "colour": "Brown",
+        "productName": "SAFIRI BP BROWN",
+        "category": "BACKPACK",
+        "bagType": "SAFIRI BP",
+        "stock": 0
+      },
+      "brown|safiri travel brown": {
+        "colour": "Brown",
+        "productName": "SAFIRI TRAVEL BROWN",
+        "category": "TRAVEL",
+        "bagType": "SAFIRI TRAVEL",
+        "stock": 7
+      },
+      "black|sarai black": {
+        "colour": "Black",
+        "productName": "SARAI BLACK",
+        "category": "TRAVEL",
+        "bagType": "SARAI",
+        "stock": 0
+      },
+      "grey|sarai grey": {
+        "colour": "Grey",
+        "productName": "SARAI GREY",
+        "category": "TRAVEL",
+        "bagType": "SARAI",
+        "stock": 0
+      },
+      "brown|sarai brown": {
+        "colour": "Brown",
+        "productName": "SARAI BROWN",
+        "category": "TRAVEL",
+        "bagType": "SARAI",
+        "stock": 0
+      },
+      "brown|school bag brown": {
+        "colour": "Brown",
+        "productName": "SCHOOL BAG BROWN",
+        "category": "SCHOOL BAG",
+        "bagType": "SCHOOL BAG",
+        "stock": 5
+      },
+      "beige|travel nude": {
+        "colour": "Beige",
+        "productName": "TRAVEL NUDE",
+        "category": "TRAVEL",
+        "bagType": "TRAVEL",
+        "stock": 0
+      },
+      "brown|trecento spice": {
+        "colour": "Brown",
+        "productName": "TRECENTO SPICE",
+        "category": "SLING",
+        "bagType": "TRECENTO",
+        "stock": 1
+      },
+      "black|trecento black": {
+        "colour": "Black",
+        "productName": "TRECENTO BLACK",
+        "category": "SLING",
+        "bagType": "TRECENTO",
+        "stock": 1
+      },
+      "black|vanity black": {
+        "colour": "Black",
+        "productName": "VANITY BLACK",
+        "category": "MAKE UP",
+        "bagType": "VANITY",
+        "stock": 3
+      },
+      "red|wander luxe pattern red": {
+        "colour": "Red",
+        "productName": "WANDER LUXE PATTERN RED",
+        "category": "TRAVEL",
+        "bagType": "WANDER LUXE",
+        "stock": 3
+      },
+      "black|zuri black": {
+        "colour": "Black",
+        "productName": "ZURI BLACK",
+        "category": "HANDBAG",
+        "bagType": "ZURI",
+        "stock": 2
+      }
+    },
+    "uganda": {
+      "brown|alpha travel brown": {
+        "colour": "Brown",
+        "productName": "ALPHA TRAVEL BROWN",
+        "category": "TRAVEL",
+        "bagType": "ALPHA TRAVEL",
+        "stock": 5
+      },
+      "green|amaya green": {
+        "colour": "Green",
+        "productName": "AMAYA GREEN",
+        "category": "HANDBAG",
+        "bagType": "AMAYA",
+        "stock": 9
+      },
+      "black|antitheft black": {
+        "colour": "Black",
+        "productName": "ANTITHEFT BLACK",
+        "category": "BACKPACK",
+        "bagType": "ANTITHEFT",
+        "stock": 0
+      },
+      "brown|antitheft brown": {
+        "colour": "Brown",
+        "productName": "ANTITHEFT BROWN",
+        "category": "BACKPACK",
+        "bagType": "ANTITHEFT",
+        "stock": 14
+      },
+      "brown|antitheft antelope brown": {
+        "colour": "Brown",
+        "productName": "ANTITHEFT ANTELOPE BROWN",
+        "category": "BACKPACK",
+        "bagType": "ANTITHEFT",
+        "stock": 0
+      },
+      "red|aria sling red": {
+        "colour": "Red",
+        "productName": "ARIA SLING RED",
+        "category": "SLING",
+        "bagType": "ARIA SLING",
+        "stock": 2
+      },
+      "brown|aria sling spice": {
+        "colour": "Brown",
+        "productName": "ARIA SLING SPICE",
+        "category": "SLING",
+        "bagType": "ARIA SLING",
+        "stock": 1
+      },
+      "brown|arm band cracked": {
+        "colour": "Brown",
+        "productName": "ARM BAND CRACKED",
+        "category": "SPORT",
+        "bagType": "ARM BAND",
+        "stock": 1
+      },
+      "black|avana hb black": {
+        "colour": "Black",
+        "productName": "AVANA HB BLACK",
+        "category": "SLING",
+        "bagType": "AVANA HB",
+        "stock": 1
+      },
+      "grey|baby bag grey": {
+        "colour": "Grey",
+        "productName": "BABY BAG GREY",
+        "category": "BABY BAG",
+        "bagType": "BABY BAG",
+        "stock": 2
+      },
+      "grey|big man bag grey": {
+        "colour": "Grey",
+        "productName": "BIG MAN BAG GREY",
+        "category": "MAN BAG",
+        "bagType": "BIG MAN BAG",
+        "stock": 7
+      },
+      "beige|big man bag nude": {
+        "colour": "Beige",
+        "productName": "BIG MAN BAG NUDE",
+        "category": "MAN BAG",
+        "bagType": "BIG MAN BAG",
+        "stock": 1
+      },
+      "grey|bonita grey": {
+        "colour": "Grey",
+        "productName": "BONITA GREY",
+        "category": "TRAVEL",
+        "bagType": "BONITA",
+        "stock": 1
+      },
+      "brown|butterfly sling dark brown": {
+        "colour": "Brown",
+        "productName": "BUTTERFLY SLING DARK BROWN",
+        "category": "SLING",
+        "bagType": "BUTTERFLY SLING",
+        "stock": 0
+      },
+      "black|cathy handbag black": {
+        "colour": "Black",
+        "productName": "CATHY HANDBAG BLACK",
+        "category": "HANDBAG",
+        "bagType": "CATHY HANDBAG",
+        "stock": 7
+      },
+      "black|code 3 black": {
+        "colour": "Black",
+        "productName": "CODE 3 BLACK",
+        "category": "BACKPACK",
+        "bagType": "CODE 3",
+        "stock": 1
+      },
+      "black|college hb black": {
+        "colour": "Black",
+        "productName": "COLLEGE HB BLACK",
+        "category": "HANDBAG",
+        "bagType": "COLLEGE HB",
+        "stock": 0
+      },
+      "green|double press green": {
+        "colour": "Green",
+        "productName": "DOUBLE PRESS GREEN",
+        "category": "BACKPACK",
+        "bagType": "DOUBLE PRESS",
+        "stock": 6
+      },
+      "black|elyse black": {
+        "colour": "Black",
+        "productName": "ELYSE BLACK",
+        "category": "HANDBAG",
+        "bagType": "ELYSE",
+        "stock": 0
+      },
+      "red|elyse black/red": {
+        "colour": "Red",
+        "productName": "ELYSE BLACK/RED",
+        "category": "HANDBAG",
+        "bagType": "",
+        "stock": 0
+      },
+      "black|gym bag black": {
+        "colour": "Black",
+        "productName": "GYM BAG BLACK",
+        "category": "SPORT",
+        "bagType": "GYM BAG",
+        "stock": 6
+      },
+      "black|jumbo black": {
+        "colour": "Black",
+        "productName": "JUMBO BLACK",
+        "category": "TRAVEL",
+        "bagType": "JUMBO",
+        "stock": 30
+      },
+      "grey|jumbo grey": {
+        "colour": "Grey",
+        "productName": "JUMBO GREY",
+        "category": "TRAVEL",
+        "bagType": "JUMBO",
+        "stock": 8
+      },
+      "brown|karina spice": {
+        "colour": "Brown",
+        "productName": "KARINA SPICE",
+        "category": "HANDBAG",
+        "bagType": "KARINA",
+        "stock": 0
+      },
+      "brown|karina cracked": {
+        "colour": "Brown",
+        "productName": "KARINA CRACKED",
+        "category": "HANDBAG",
+        "bagType": "KARINA",
+        "stock": 2
+      },
+      "red|kate red": {
+        "colour": "Red",
+        "productName": "KATE RED",
+        "category": "SLING",
+        "bagType": "KATE",
+        "stock": 1
+      },
+      "black|leila black": {
+        "colour": "Black",
+        "productName": "LEILA BLACK",
+        "category": "SLING",
+        "bagType": "LEILA",
+        "stock": 0
+      },
+      "brown|lola spice": {
+        "colour": "Brown",
+        "productName": "LOLA SPICE",
+        "category": "HANDBAG",
+        "bagType": "LOLA",
+        "stock": 1
+      },
+      "brown|lola dark brown": {
+        "colour": "Brown",
+        "productName": "LOLA DARK BROWN",
+        "category": "HANDBAG",
+        "bagType": "LOLA",
+        "stock": 1
+      },
+      "grey|mandy hb grey": {
+        "colour": "Grey",
+        "productName": "MANDY HB GREY",
+        "category": "HANDBAG",
+        "bagType": "MANDY HB",
+        "stock": 0
+      },
+      "brown|mega brown": {
+        "colour": "Brown",
+        "productName": "MEGA BROWN",
+        "category": "BACKPACK",
+        "bagType": "MEGA",
+        "stock": 6
+      },
+      "black|mini maya wooven black": {
+        "colour": "Black",
+        "productName": "MINI MAYA WOOVEN BLACK",
+        "category": "HANDBAG",
+        "bagType": "MINI MAYA",
+        "stock": 7
+      },
+      "red|mini umbra red": {
+        "colour": "Red",
+        "productName": "MINI UMBRA RED",
+        "category": "CHEST BAG",
+        "bagType": "MINI UMBRA",
+        "stock": 2
+      },
+      "red|mini zuri red": {
+        "colour": "Red",
+        "productName": "MINI ZURI RED",
+        "category": "HANDBAG",
+        "bagType": "MINI ZURI",
+        "stock": 1
+      },
+      "brown|mini zuri spice": {
+        "colour": "Brown",
+        "productName": "MINI ZURI SPICE",
+        "category": "HANDBAG",
+        "bagType": "MINI ZURI",
+        "stock": 0
+      },
+      "beige|monah bp beige": {
+        "colour": "Beige",
+        "productName": "MONAH BP BEIGE",
+        "category": "BACKPACK",
+        "bagType": "MONAH BP",
+        "stock": 1
+      },
+      "brown|neo man brown": {
+        "colour": "Brown",
+        "productName": "NEO MAN BROWN",
+        "category": "MAN BAG",
+        "bagType": "NEO MAN",
+        "stock": 4
+      },
+      "grey|nizana grey": {
+        "colour": "Grey",
+        "productName": "NIZANA GREY",
+        "category": "SLING",
+        "bagType": "NIZANA",
+        "stock": 4
+      },
+      "brown|oval handbag brown": {
+        "colour": "Brown",
+        "productName": "OVAL HANDBAG BROWN",
+        "category": "HANDBAG",
+        "bagType": "OVAL HANDBAG",
+        "stock": 1
+      },
+      "black|oval handbag black": {
+        "colour": "Black",
+        "productName": "OVAL HANDBAG BLACK",
+        "category": "HANDBAG",
+        "bagType": "OVAL HANDBAG",
+        "stock": 13
+      },
+      "brown|pioneer brown": {
+        "colour": "Brown",
+        "productName": "PIONEER BROWN",
+        "category": "BACKPACK",
+        "bagType": "PIONEER",
+        "stock": 1
+      },
+      "grey|pioneer grey": {
+        "colour": "Grey",
+        "productName": "PIONEER GREY",
+        "category": "BACKPACK",
+        "bagType": "PIONEER",
+        "stock": 1
+      },
+      "brown|prime brown": {
+        "colour": "Brown",
+        "productName": "PRIME BROWN",
+        "category": "BACKPACK",
+        "bagType": "PRIME",
+        "stock": 5
+      },
+      "black|sarai black": {
+        "colour": "Black",
+        "productName": "SARAI BLACK",
+        "category": "TRAVEL",
+        "bagType": "SARAI",
+        "stock": 4
+      },
+      "red|satchel red": {
+        "colour": "Red",
+        "productName": "SATCHEL RED",
+        "category": "BRIEFCASE",
+        "bagType": "SATCHEL",
+        "stock": 8
+      },
+      "black|school bag black": {
+        "colour": "Black",
+        "productName": "SCHOOL BAG BLACK",
+        "category": "SCHOOL BAG",
+        "bagType": "SCHOOL BAG",
+        "stock": 5
+      },
+      "black|sierra handbag wooven black": {
+        "colour": "Black",
+        "productName": "SIERRA HANDBAG WOOVEN BLACK",
+        "category": "HANDBAG",
+        "bagType": "SIERRA HANDBAG",
+        "stock": 8
+      },
+      "black|spark black": {
+        "colour": "Black",
+        "productName": "SPARK BLACK",
+        "category": "SCHOOL BAG",
+        "bagType": "SPARK",
+        "stock": 2
+      },
+      "brown|spark brown": {
+        "colour": "Brown",
+        "productName": "SPARK BROWN",
+        "category": "SCHOOL BAG",
+        "bagType": "SPARK",
+        "stock": 0
+      },
+      "black|travel black": {
+        "colour": "Black",
+        "productName": "TRAVEL BLACK",
+        "category": "TRAVEL",
+        "bagType": "TRAVEL",
+        "stock": 10
+      },
+      "brown|trecento spice": {
+        "colour": "Brown",
+        "productName": "TRECENTO SPICE",
+        "category": "SLING",
+        "bagType": "TRECENTO",
+        "stock": 0
+      },
+      "black|tyler black": {
+        "colour": "Black",
+        "productName": "TYLER BLACK",
+        "category": "BACKPACK",
+        "bagType": "TYLER",
+        "stock": 1
+      },
+      "red|washbag red": {
+        "colour": "Red",
+        "productName": "WASHBAG RED",
+        "category": "WASHBAG",
+        "bagType": "WASHBAG",
+        "stock": 3
+      },
+      "brown|zane man spice": {
+        "colour": "Brown",
+        "productName": "ZANE MAN SPICE",
+        "category": "MAN BAG",
+        "bagType": "ZANE MAN",
+        "stock": 5
+      },
+      "red|zane man red": {
+        "colour": "Red",
+        "productName": "ZANE MAN RED",
+        "category": "MAN BAG",
+        "bagType": "ZANE MAN",
+        "stock": 9
+      }
+    }
   },
   "history": [
-    {
-      "label": "Wk 5",
-      "month": "Aug",
-      "kenya": 272,
-      "sinza": 130,
-      "uganda": 35
-    },
     {
       "label": "Wk 2",
       "month": "Sep",
@@ -91,6 +961,13 @@
     {
       "label": "Wk 4",
       "month": "Nov",
+      "kenya": 0,
+      "sinza": 0,
+      "uganda": 0
+    },
+    {
+      "label": "Wk 1",
+      "month": "Dec",
       "kenya": 0,
       "sinza": 0,
       "uganda": 0

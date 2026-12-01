@@ -1,69 +1,17 @@
 {
   "weeks": [
     {
-      "weekStart": "2026-11-01",
+      "weekStart": "2026-12-01",
       "label": "Wk 1",
-      "month": "Nov",
-      "salesPct": 12.63,
-      "salesBags": 4209,
+      "month": "Dec",
+      "salesPct": 0.32,
+      "salesBags": 122,
       "prevSalesPct": 0.0,
       "prevSalesBags": 0,
-      "weeklySales": 4209,
-      "posBags": 4148,
-      "corporateBags": 61,
-      "declinedBy": -4121
-    },
-    {
-      "weekStart": "2026-11-08",
-      "label": "Wk 2",
-      "month": "Nov",
-      "salesPct": 26.25,
-      "salesBags": 8745,
-      "prevSalesPct": 12.63,
-      "prevSalesBags": 4209,
-      "weeklySales": 4536,
-      "posBags": 4493,
-      "corporateBags": 43,
-      "declinedBy": -3794
-    },
-    {
-      "weekStart": "2026-11-15",
-      "label": "Wk 3",
-      "month": "Nov",
-      "salesPct": 39.34,
-      "salesBags": 13106,
-      "prevSalesPct": 26.25,
-      "prevSalesBags": 8745,
-      "weeklySales": 4361,
-      "posBags": 4332,
-      "corporateBags": 29,
-      "declinedBy": -3969
-    },
-    {
-      "weekStart": "2026-11-22",
-      "label": "Wk 4",
-      "month": "Nov",
-      "salesPct": 57.79,
-      "salesBags": 19256,
-      "prevSalesPct": 39.34,
-      "prevSalesBags": 13106,
-      "weeklySales": 6150,
-      "posBags": 6014,
-      "corporateBags": 136,
-      "declinedBy": -2180
-    },
-    {
-      "weekStart": "2026-11-29",
-      "label": "Wk 5",
-      "month": "Nov",
-      "salesPct": 58.57,
-      "salesBags": 19516,
-      "prevSalesPct": 57.79,
-      "prevSalesBags": 19256,
-      "weeklySales": 260,
-      "posBags": 260,
-      "corporateBags": 0,
-      "declinedBy": -8070
+      "weeklySales": 122,
+      "posBags": 100,
+      "corporateBags": 22,
+      "declinedBy": -7449
     }
   ]
 }
