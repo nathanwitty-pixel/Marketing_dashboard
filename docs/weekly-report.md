@@ -120,6 +120,11 @@ The report grows one menu at a time. It starts with Performance › Current Perf
 The Sales card ("Sales, Odoo, this month") and what its hover shows (sales vs the month's target, this week's growth %,
 the previous % achieved, corporate by client).
 
+**The period's month, not today's (2 Dec 2026, user's call):** the slide covers the month of the period's last day,
+up to that day. The live Current Performance figures (projection, revenue, corporate, their recs) are used only when
+the period ends on yesterday or today. Any earlier period (e.g. Custom 1–30 Nov) uses only that month's tills and
+Odoo target: no projection line, and the recs come from its slowest and best 7 days and its gap to the target pace.
+
 - **Headline:** where the month lands in **bags and revenue** (23 Nov 2026, user's call): "November is on course for
   about 18,300 bags (55% of the 33,313 target) and KES 36.8M (55% of the KES 66.6M revenue target)." Bags from
   `PROJ.beats.summary`, revenue from `PROJ.forecastedRevenue` / `forecastedRevenuePct` / `revenueTarget` (the Forward

@@ -237,10 +237,24 @@ def source_change(market):
 
 
 # ── Slide 1: Sales this month ─────────────────────────────────────────────────
-month_start = today.replace(day=1) if today.day > 1 else (today - dt.timedelta(days=1)).replace(day=1)
+# The slide covers the period's month up to the period's last day (a 1-30 Nov report must not show December).
+# PERF / PROJ are the live month to yesterday, so they are used only when the period ends there ("live").
+month_start = week_end.replace(day=1)
+live_start = today.replace(day=1) if today.day > 1 else (today - dt.timedelta(days=1)).replace(day=1)
+live = month_start == live_start and week_end >= today - dt.timedelta(days=1)
+if not live:
+    import calendar
+    days_in_month = calendar.monthrange(month_start.year, month_start.month)[1]
+    month_name = f"{month_start:%B}"
+    try:
+        from lib import product_targets
+        target = product_targets.total_for(month_start)[0] or None
+    except Exception as e:                                   # noqa: BLE001
+        print(f"  WARNING: {month_name} target unavailable: {e}")
+        target = None
 prev_end = month_start - dt.timedelta(days=1)
 prev_start = prev_end.replace(day=1)
-last_done = min(today - dt.timedelta(days=1), month_start + dt.timedelta(days=days_in_month - 1))
+last_done = min(today - dt.timedelta(days=1), week_end, month_start + dt.timedelta(days=days_in_month - 1))
 
 slide1 = {"ok": False}
 if db_ok:
@@ -265,7 +279,7 @@ if db_ok:
         # projection: last actual day → month end, Forward Projections' rest of month spread by weekday pattern
         proj = [None] * days_in_month
         rest, wd = pace.get("restBags"), pace.get("weekdays")
-        if rest is not None and done and done < days_in_month:
+        if live and rest is not None and done and done < days_in_month:
             left = [month_start + dt.timedelta(days=i) for i in range(done, days_in_month)]
             w = [(wd[d.weekday()] if wd and len(wd) == 7 else 1) or 0 for d in left]
             tot = sum(w) or len(w)
@@ -281,7 +295,7 @@ if db_ok:
         print(f"  WARNING: slide 1 graph skipped: {e}")
 
 insight1 = []
-if sales is not None and target:
+if live and sales is not None and target:
     gone = round(current_day / days_in_month * 100)
     insight1.append(f"Denri has sold <b>{fmt(sales)}</b> bags so far ({fmt(sales_pos)} at the shop tills and {fmt(corp_bags)} corporate), "
                     f"<b>{field('salesPctAchieved')}</b> of the {fmt(target)} target, with {gone}% of the month gone.")
@@ -318,14 +332,18 @@ if slide1.get("ok") and slide1.get("samePrev"):
         prev_full = next((v for v in reversed(slide1["prev"]) if v is not None), None)
         now_pct, then_pct = slide1["tillToDate"] / target * 100, slide1["samePrev"] / prev_t * 100
         slide1["prevTarget"] = prev_t
-        insight1.append(f"<b>We improved, but the target rose more:</b> this month's target of {fmt(target)} is <b>{signed(t_up)}</b> on "
-                        f"{slide1['prevLabel']}'s {fmt(prev_t)}, while the tills are up only <b>{signed(d)}</b> ({fmt(slide1['tillToDate'])} "
-                        f"against {fmt(slide1['samePrev'])} by day {slide1['done']}). So we are at {now_pct:.0f}% of target, against "
+        faster = d is not None and t_up is not None and d >= t_up    # the words must match the two numbers
+        insight1.append((f"<b>The tills grew faster than the target:</b> {month_name}'s target of {fmt(target)} is <b>{signed(t_up)}</b> on "
+                         f"{slide1['prevLabel']}'s {fmt(prev_t)}, and the tills are up <b>{signed(d)}</b> ({fmt(slide1['tillToDate'])} "
+                         if faster else
+                         f"<b>We improved, but the target rose more:</b> {month_name}'s target of {fmt(target)} is <b>{signed(t_up)}</b> on "
+                         f"{slide1['prevLabel']}'s {fmt(prev_t)}, while the tills are up only <b>{signed(d)}</b> ({fmt(slide1['tillToDate'])} ")
+                        + f"against {fmt(slide1['samePrev'])} by day {slide1['done']}). So we are at {now_pct:.0f}% of target, against "
                         f"{slide1['prevLabel']}'s {then_pct:.0f}% at this point; on {slide1['prevLabel']}'s target we would be at "
                         f"{slide1['tillToDate'] / prev_t * 100:.0f}%."
                         + (f" {slide1['prevLabel']} finished at {fmt(prev_full)} bags ({prev_full / prev_t * 100:.0f}% of its target)." if prev_full else ""))
 so_far = pace.get("soFar") or {}
-if so_far.get("kes") is not None and rev_target:
+if live and so_far.get("kes") is not None and rev_target:
     rev_now = (so_far.get("kes") or 0) + (so_far.get("corpKes") or 0)
     price = (beats.get("price") or {}).get("headline", "")
     insight1.append(f"Revenue so far is <b>{kes_m(rev_now)}</b> ({rev_now / rev_target * 100:.1f}% of {kes_m(rev_target)}), "
@@ -336,12 +354,39 @@ _owed = sum(max((c.get("agreedKes") or 0) - (c.get("receivedKes") or 0), 0) for 
 _sc = field("shopCorporate") or {}
 _coll += sum(r.get("paidKes") or 0 for r in _sc.get("rows") or [])
 _owed += sum(r.get("balance") or 0 for r in _sc.get("rows") or [])
-if corp_beat.get("headline"):
+if live and corp_beat.get("headline"):
     _ch = corp_beat["headline"].rstrip(".")
     _ch = ("On the corporate side, " + _ch[len("Corporate: "):]) if _ch.startswith("Corporate: ") else _ch
     insight1.append(_ch + (f"; Denri has collected {kes_m(_coll)} and is still owed <b>{kes_m(_owed)}</b>"
                            " (Corporate app and shops)." if _cc or _sc else "."))
-rec1 = [r for r in (summary.get("rec"), (beats.get("projections") or {}).get("rec"), corp_beat.get("rec")) if r]
+rec1 = [r for r in (summary.get("rec"), (beats.get("projections") or {}).get("rec"), corp_beat.get("rec")) if r] if live else []
+if not live:
+    # a past period: headline, first insight and recs come from the period's own till days, never the live month
+    headline1, tone1 = f"No {month_name} till figures: Odoo wasn't reachable at build time.", "neutral"
+    if slide1.get("ok"):
+        till, done = slide1["tillToDate"], slide1["done"]
+        upto = "for the whole month" if done == days_in_month else f"by {day_label(last_done)}"
+        headline1 = f"{month_name}: the shop tills sold {fmt(till)} bags {upto}."
+        if target:
+            got, gone = till / target * 100, done / days_in_month * 100
+            headline1 = headline1[:-1] + f", {got:.0f}% of the {fmt(target)} target."
+            tone1 = "bad" if got < gone * 0.9 else "good" if got >= gone else "neutral"
+            insight1.insert(0, f"At the shop tills, {month_name} reached <b>{fmt(till)}</b> bags {upto}: <b>{got:.0f}%</b> "
+                               f"of the {fmt(target)} target, with {gone:.0f}% of the month gone.")
+            short = round(target * done / days_in_month - till)
+            if short > 0:
+                rec1.append(f"{month_name} was {fmt(short)} bags behind the target pace {upto}. "
+                            "Find the cause in the slowest 7 days below before the same days come round again.")
+        cum = slide1["cur"][:done]
+        daily = [b - a for a, b in zip([0] + cum, cum)]
+        if done >= 14:                                       # two weeks at least, so the best and worst 7 days differ
+            wk7 = [sum(daily[i:i + 7]) for i in range(done - 6)]
+            lo, hi, avg = wk7.index(min(wk7)), wk7.index(max(wk7)), sum(daily) / done
+            span = lambda i: f"{i + 1}–{i + 7} {month_start:%b}"   # noqa: E731
+            rec1.append(f"Check {span(lo)}, the slowest 7 days ({fmt(wk7[lo] / 7)} bags a day against {fmt(avg)} on average): "
+                        "stock, offers and posts on those days.")
+            rec1.append(f"Repeat what ran on {span(hi)}, the best 7 days ({fmt(wk7[hi] / 7)} bags a day): "
+                        "the posts, offers and stock of that week.")
 
 # ── Slide 2: Did new followers sell bags? (Kenya) ─────────────────────────────
 slide2 = {"ok": False}
@@ -847,10 +892,11 @@ WR = {
     "asOf": day_label(today),
     "owner": {"name": owner.get("name", ""), "title": owner.get("title", "")},
     "slides": [
-        {"id": "sales", "kicker": f"Sales, {month_name} to date (as of {day_label(today)})",
+        {"id": "sales", "kicker": f"Sales, {month_name} to date (as of {day_label(today if live else last_done)})",
          "headline": headline1, "tone": tone1,
          "graph": slide1, "insight": insight1, "rec": rec1,
-         "source": "Odoo tills and the Corporate app, the Current Performance page's Sales card and its hover."},
+         "source": "Odoo tills and the Corporate app, the Current Performance page's Sales card and its hover." if live
+                   else f"Odoo shop tills, 1 {month_start:%b} to {day_label(last_done)}, and the Odoo targets for {month_name}."},
         {"id": "followers", "kicker": "Followers vs sales, Kenya",
          "headline": headline2, "tone": "neutral",
          "graph": slide2, "insight": insight2, "rec": rec2, "band": ft_bands.get("KE", []),
