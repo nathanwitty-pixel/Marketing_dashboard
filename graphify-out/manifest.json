@@ -1212,9 +1212,9 @@
     "semantic_hash": ""
   },
   "html/product_performance.html": {
-    "mtime": 1796611965.0959258,
-    "seen": 1796612477.1525283,
-    "ast_hash": "f68c6a533e686de3a63fafe73c9b185e",
+    "mtime": 1796631887.820201,
+    "seen": 1796631901.592191,
+    "ast_hash": "6963ccbd15fc8b2cc1852bead1de0c2e",
     "semantic_hash": ""
   },
   "generators/shop_stock_levels.py": {
