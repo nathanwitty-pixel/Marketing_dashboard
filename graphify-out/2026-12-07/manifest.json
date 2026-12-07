@@ -1620,27 +1620,27 @@
     "semantic_hash": ""
   },
   "generators/weekly_report.py": {
-    "mtime": 1796650123.4504757,
-    "seen": 1796650326.3372114,
-    "ast_hash": "99d75ef0ea7ab67be9f9947c0dbae897",
+    "mtime": 1796652552.189566,
+    "seen": 1796652829.6842666,
+    "ast_hash": "f2e6beb0b5d67c00c60abd7ff4e789ed",
     "semantic_hash": ""
   },
   "docs/weekly-report.md": {
-    "mtime": 1796650311.2311904,
-    "seen": 1796650326.3592603,
-    "ast_hash": "ba4411db8db783f3b90f87a64a3490c8",
+    "mtime": 1796652819.1965008,
+    "seen": 1796652829.7009156,
+    "ast_hash": "ab97664ba82e99608db99f61f527d808",
     "semantic_hash": ""
   },
   "html/weekly_report.html": {
-    "mtime": 1796650297.1537325,
-    "seen": 1796650326.3624253,
-    "ast_hash": "0299eb8ece83c028cc2ae8e0f31dfecc",
+    "mtime": 1796652818.5510612,
+    "seen": 1796652829.7033095,
+    "ast_hash": "2c18b00930b513c90021bc69468847aa",
     "semantic_hash": ""
   },
   "lib/weekly_products.py": {
-    "mtime": 1796630305.7644615,
-    "seen": 1796630483.0403466,
-    "ast_hash": "0d2990aca8112bae00effc90b99e8ca0",
+    "mtime": 1796652694.682575,
+    "seen": 1796652829.689268,
+    "ast_hash": "c23c77155dcc4ea8dd4ffcdcf53039d4",
     "semantic_hash": ""
   },
   "lib/bag_gender.py": {

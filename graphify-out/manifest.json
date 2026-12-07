@@ -703,8 +703,8 @@
   },
   "data/monthly_report_history.json": {
     "mtime": 1796111305.0918863,
-    "seen": 1796631872.3570743,
-    "ast_hash": "",
+    "seen": 1796653198.6049464,
+    "ast_hash": "8adadaa79145e2c153ee696ad500b3ac",
     "semantic_hash": ""
   },
   "data/monthly_sales_db.json": {
