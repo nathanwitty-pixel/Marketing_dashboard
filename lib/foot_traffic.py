@@ -112,6 +112,38 @@ WHERE i.date BETWEEN CAST(:start_date AS DATE) AND CAST(:end_date AS DATE)
 GROUP BY 1
 """
 
+# WhatsApp buyers matched to till orders by phone (last 9 digits), user's call 7 Dec 2026.
+# A chat that bought is a "walk-in" when that phone has a walk-in till order from the
+# period's first day to the day after its last day (a Saturday chat may come in on Sunday);
+# "online" when it has only online orders. No phone, or no order under that phone = unmatched.
+WA_TILL_SQL = r"""
+WITH wa AS (
+    SELECT sh.name AS shop, RIGHT(REGEXP_REPLACE(COALESCE(i.phone_key, ''), '\D', '', 'g'), 9) AS k
+    FROM denri_monitor_interaction i
+    JOIN denri_monitor_shop sh ON sh.id = i.shop_id
+    WHERE i.date BETWEEN CAST(:start_date AS DATE) AND CAST(:end_date AS DATE)
+      AND i.activity IS DISTINCT FROM 'transferred'
+      AND (i.activity = 'purchased' OR COALESCE(i.is_purchased, FALSE))
+),
+till AS (
+    SELECT RIGHT(REGEXP_REPLACE(COALESCE(rp.mobile, rp.phone, ''), '\D', '', 'g'), 9) AS k,
+           BOOL_OR(po.customer_type = 'walkin') AS walkin, BOOL_OR(po.customer_type = 'online') AS online
+    FROM pos_order po
+    JOIN res_partner rp ON rp.id = po.partner_id
+    WHERE po.state NOT IN ('draft', 'cancel') AND po.amount_total > 0
+      AND po.date_order >= (CAST(:start_date AS TIMESTAMP) AT TIME ZONE 'Africa/Nairobi' AT TIME ZONE 'UTC')
+      AND po.date_order <  ((CAST(:end_date AS TIMESTAMP) + INTERVAL '2 day')
+                            AT TIME ZONE 'Africa/Nairobi' AT TIME ZONE 'UTC')
+    GROUP BY 1
+)
+SELECT wa.shop AS "Shop",
+       COUNT(*) FILTER (WHERE LENGTH(wa.k) = 9 AND t.walkin)                  AS "Came In",
+       COUNT(*) FILTER (WHERE LENGTH(wa.k) = 9 AND t.online AND NOT t.walkin) AS "Online",
+       COUNT(*)                                                               AS "Bought"
+FROM wa LEFT JOIN till t ON t.k = wa.k AND LENGTH(wa.k) = 9
+GROUP BY 1
+"""
+
 MARKETS = ("KE", "UG", "TZ")
 
 
@@ -143,6 +175,16 @@ def shop_days(start: _dt.date, end: _dt.date) -> pd.DataFrame:
     return df
 
 
+def _day_list(rows: pd.DataFrame) -> list:
+    """Shop-days as [shop, ISO date, walk-in orders, visitors (None = not counted)], by shop then date."""
+    out = []
+    for _, r in rows.sort_values(["Location", "Date"]).iterrows():
+        v = r["Visitors"]
+        out.append([str(r["Location"]).strip(), pd.Timestamp(r["Date"]).date().isoformat(),
+                    int(r["Walk-in Orders"]), None if pd.isna(v) else int(v)])
+    return out
+
+
 def summary(start: _dt.date, end: _dt.date) -> dict:
     """The Foot Traffic page's three KPI rows for each market over [start, end]."""
     days = shop_days(start, end)
@@ -150,6 +192,13 @@ def summary(start: _dt.date, end: _dt.date) -> dict:
     wa = db.run_query(WA_SQL, {"start_date": start.isoformat(), "end_date": end.isoformat()})
     if wa is not None and not wa.empty:
         wa = wa[wa["Shop"] != "Not recorded"].assign(Market=lambda f: f["Shop"].map(market))
+    try:
+        wt = db.run_query(WA_TILL_SQL, {"start_date": start.isoformat(), "end_date": end.isoformat()})
+        if wt is not None:
+            wt = wt.assign(Market=wt["Shop"].map(market) if not wt.empty else [])
+    except Exception as e:                                   # noqa: BLE001
+        print(f"  WARNING: WhatsApp walk-ins skipped: {e}")
+        wt = None
     out = {}
     for m in MARKETS:
         shown = days[days["Market"] == m]
@@ -171,6 +220,9 @@ def summary(start: _dt.date, end: _dt.date) -> dict:
                 "refunds": round(float(shown["Refunds"].sum())),
                 "daysNotCounted": int(shown["Visitors"].isna().sum()),
                 "undercounted": int((counted["Walk-in Orders"] > counted["Visitors"]).sum()),
+                # which shop and day (user, 7 Dec 2026): [shop, "YYYY-MM-DD", walk-in orders, visitors or None]
+                "notCountedDays": _day_list(shown[shown["Visitors"].isna()]),
+                "undercountedDays": _day_list(counted[counted["Walk-in Orders"] > counted["Visitors"]]),
             },
             "whatsapp": {
                 "chats": round(chats), "purchased": round(float(w.get("Purchased", 0))),
@@ -179,6 +231,10 @@ def summary(start: _dt.date, end: _dt.date) -> dict:
                 "adPurchased": round(float(w.get("Ad Purchased", 0))),
                 "avgResponse": round(float(w.get("Response Minutes", 0)) / sampled, 1) if sampled else None,
                 "sampled": round(sampled),
+                # None when the phone match could not run
+                "tillMatch": None if wt is None else {
+                    k: int(wt.loc[wt["Market"] == m, c].sum())
+                    for k, c in (("cameIn", "Came In"), ("online", "Online"), ("bought", "Bought"))},
             },
         }
     return out

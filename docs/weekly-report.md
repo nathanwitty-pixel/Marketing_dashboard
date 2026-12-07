@@ -768,3 +768,19 @@ The bar above the slides has a **Period** dropdown: Today, Yesterday, This Week,
   5+ a week in Kenya (1+ outside) with under 1 week of stock, restocked to 2.5 weeks (the Shop Stock Levels rule). A week's
   average = the last 4 weeks, bulk orders left out. Bags with 0 or negative stock are never listed. Gift, sample,
   reject, packaging and paper bags are left out. Table option `hideGroup` hides the section column.
+
+### Not counted / Undercounted: which shop and day (7 Dec 2026)
+- `lib/foot_traffic.summary` adds `notCountedDays` and `undercountedDays`: `[shop, ISO date, walk-in orders, visitors]`.
+- The tile shows the shop and day (one entry), the shop names (two shops), or "N shops". "none" when there are none.
+- The band note ends with the full list per market, e.g. "Not counted, Kenya: Starmall Sun 29 Nov (2 walk-in sales, no count)".
+
+### WhatsApp walk-ins tile, "Came in" (7 Dec 2026)
+- `lib/foot_traffic.WA_TILL_SQL`: WhatsApp chats that bought, matched to POS orders by phone (last 9 digits of `phone_key` vs the order partner's mobile/phone).
+- Order window: the period's first day to the day after its last day.
+- Came in = the phone has a walk-in order. Online = online orders only. Not matched = no phone on the chat, or no order under that phone.
+- It is a floor: buyers who paid under another number are not matched. Do NOT use "WhatsApp bought − Online orders": online orders include website and other non-WhatsApp buyers.
+- Kenya, Sun 29 Nov to Sat 5 Dec 2026: 156 came in, 302 online, 362 not matched, of 820.
+
+### Weakest bags: actionable only; Stock to act on removed (7 Dec 2026)
+- Top 5 categories cards: the lowest sellers that fill the weakest list to 3 need ACT_MIN in the shops (KE 10, UG/TZ 5) and 2+ weeks of stock at their own pace. Gift, sample, reject, packaging and paper bags never show. A card may list fewer than 3, or "none".
+- The "Stock to act on" slides (stock-KE/UG/TZ) are removed (user's call). The generator's RETIRED set stops "keep the last good slide" from carrying them back.

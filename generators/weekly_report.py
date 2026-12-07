@@ -820,6 +820,29 @@ def _ft_band(name: str, f: dict) -> dict:
     """One market's three rows, labelled as on the Denri dashboard's Foot Traffic page."""
     w, n, a = f["walkins"], f["not_walkins"], f["whatsapp"]
     p = lambda v: "—" if v is None else f"{v:.1f}%"                       # noqa: E731
+
+    # which shop and day (user, 7 Dec 2026): short on the tile, in full in the band note
+    def day_(iso):
+        d = dt.date.fromisoformat(iso)
+        return f"{d:%a} {d.day} {d:%b}"
+
+    def tile_(rows):
+        if not rows:
+            return "none"
+        shops = sorted({r[0] for r in rows})
+        return f"{shops[0]} {day_(rows[0][1])}" if len(rows) == 1 else \
+            ", ".join(shops) if len(shops) <= 2 else f"{len(shops)} shops"
+
+    def full_(rows, under):
+        by = {}
+        for shop, iso, orders, seen in rows:
+            by.setdefault(shop, []).append(f"{day_(iso)} ({fmt(orders)} walk-in sale{'' if orders == 1 else 's'}"
+                                           + (f", {fmt(seen)} counted)" if under else ", no count)"))
+        return "; ".join(f"{s} {', '.join(v)}" for s, v in by.items())
+
+    nc, uc = n.get("notCountedDays", []), n.get("undercountedDays", [])
+    detail = [[f"Not counted, {name}", full_(nc, False)]] if nc else []
+    detail += [[f"Undercounted, {name}", full_(uc, True)]] if uc else []
     return {"name": name, "groups": [
         {"label": "Walk-ins", "note": "the people who came into the shops", "items": [
             ["Walk-ins counted", fmt(w["counted"]), f"{w['shopDays']} shop-days counted"],
@@ -829,12 +852,14 @@ def _ft_band(name: str, f: dict) -> dict:
             ["Revenue per walk-in", "—" if w["revPerWalkin"] is None else f"KES {w['revPerWalkin']:,}", "walk-in revenue ÷ counted"]]},
         # 7 Dec 2026 (user): the full meaning of each tile is printed under the band (html: .bandnote), not only on hover
         {"label": "Not walk-ins", "note": "orders left out of walk-in conversion (Odoo POS orders, the Foot Traffic page's rules)",
-         "explain": True, "items": [
+         "explain": True, "detail": detail, "items": [
             ["Online orders", fmt(n["online"]), "paid orders whose customer type is “online”; these buyers did not walk in"],
             ["Activation & employee", fmt(n["other"]), "orders with customer type “activation” or “employee”: activations and staff purchases"],
             ["Refunds", fmt(n["refunds"]), "orders with a negative total (returns)"],
-            ["Days not counted", fmt(n["daysNotCounted"]), "shop-days with no footfall count entered, so that day's walk-in sales have nothing to divide by"],
-            ["Undercounted days", fmt(n["undercounted"]), "shop-days where walk-in purchases were more than the people counted, so the count was too low"]]},
+            ["Days not counted", fmt(n["daysNotCounted"]), "shop-days with no footfall count entered, so that day's walk-in sales have nothing to divide by",
+             tile_(nc)],
+            ["Undercounted days", fmt(n["undercounted"]), "shop-days where walk-in purchases were more than the people counted, so the count was too low",
+             tile_(uc)]]},
         {"label": "WhatsApp", "note": f"chats handled by every {name} shop, from the WhatsApp Monitor", "items": [
             # the 4th field is printed on the tile: the people behind each figure (user's call, 23 Nov 2026)
             ["Performance", p(a["performance"]), "chats that bought ÷ all chats",
@@ -843,7 +868,13 @@ def _ft_band(name: str, f: dict) -> dict:
              f"{fmt(a.get('adPurchased', 0))} bought" if a["ads"] else "none"],
             ["Avg response", "—" if a["avgResponse"] is None else f"{a['avgResponse']:.1f} min",
              "average time to answer a chat, over the chats with a timed reply",
-             f"{fmt(a['sampled'])} of {fmt(a['chats'])} timed"]]},
+             f"{fmt(a['sampled'])} of {fmt(a['chats'])} timed"]]
+            # 7 Dec 2026 (user): WhatsApp buyers who came into a shop, matched to till orders by phone
+            + ([["WhatsApp walk-ins", fmt(tm["cameIn"]),
+                 "WhatsApp chats that bought and whose phone has a walk-in till order in the period (or the day after); "
+                 "a floor: buyers with no phone on the chat, or who paid under another number, are not matched",
+                 f"{fmt(tm['online'])} online, {fmt(tm['bought'] - tm['cameIn'] - tm['online'])} not matched"]]
+               if (tm := a.get("tillMatch")) else [])},
     ]}
 
 
@@ -987,7 +1018,10 @@ try:
 except Exception:                                            # noqa: BLE001
     _old = {}
 if _old.get("weekStart") == str(WR.get("weekStart")) and _old.get("weekEnd") == str(WR.get("weekEnd")):
-    _good = {sl.get("id"): sl for sl in _old.get("slides") or [] if (sl.get("graph") or {}).get("ok") and sl.get("headline")}
+    # slides taken out of the report on purpose are never carried back
+    RETIRED = {"stock-KE", "stock-UG", "stock-TZ"}           # "Stock to act on", removed 7 Dec 2026 (user's call)
+    _good = {sl.get("id"): sl for sl in _old.get("slides") or []
+             if (sl.get("graph") or {}).get("ok") and sl.get("headline") and sl.get("id") not in RETIRED}
     for _i, _sl in enumerate(WR["slides"]):
         if not ((_sl.get("graph") or {}).get("ok") and _sl.get("headline")) and _sl.get("id") in _good:
             WR["slides"][_i] = {**_good[_sl["id"]], "carried": _old.get("built")}
