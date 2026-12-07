@@ -260,7 +260,12 @@ slide1 = {"ok": False}
 if db_ok:
     try:
         cur = daily_bags(month_start, last_done) or {}
-        prv = daily_bags(prev_start, prev_end) or {}
+        # the 3 finished months before this one, in one query (last month's daily line is a subset)
+        m_starts = [prev_start]
+        for _ in range(2):
+            m_starts.insert(0, (m_starts[0] - dt.timedelta(days=1)).replace(day=1))
+        hist = daily_bags(m_starts[0], prev_end) or {}
+        prv = {d_: v for d_, v in hist.items() if d_ >= prev_start}
         cum, run = [], 0.0
         for i in range(days_in_month):
             d = month_start + dt.timedelta(days=i)
@@ -274,14 +279,22 @@ if db_ok:
             run += prv.get(prev_start + dt.timedelta(days=i), {}).get("all", 0.0)
             pcum.append(round(run))
         done = (last_done - month_start).days + 1
-        same_day_prev = pcum[min(done, len(pcum)) - 1] if pcum else None
         till_to_date = cum[done - 1] if done else 0
         # projection: last actual day → month end, Forward Projections' rest of month spread by weekday pattern
         proj = [None] * days_in_month
         rest, wd = pace.get("restBags"), pace.get("weekdays")
-        if live and rest is not None and done and done < days_in_month:
+        # 7 Dec 2026 (user): also when the report ends before yesterday (a Sun-Sat week read on Monday), as long as
+        # Forward Projections' pace covers this month up to the same last day as the chart
+        same_pace = proj_field("projMonth") == f"{month_start:%B}" and pace.get("done") == done
+        wt = lambda d: (wd[d.weekday()] if wd and len(wd) == 7 else 1) or 0
+        if not ((live or same_pace) and rest is not None) and done and cum[done - 1]:
+            # any other date filter whose month is still open: the filter's own run rate (bags per weekday weight
+            # so far) carried to month end with the same weekday pattern, so the line never depends on the filter
+            past_w = sum(wt(month_start + dt.timedelta(days=i)) for i in range(done)) or done
+            rest = cum[done - 1] / past_w * sum(wt(month_start + dt.timedelta(days=i)) for i in range(done, days_in_month))
+        if rest is not None and done and done < days_in_month:
             left = [month_start + dt.timedelta(days=i) for i in range(done, days_in_month)]
-            w = [(wd[d.weekday()] if wd and len(wd) == 7 else 1) or 0 for d in left]
+            w = [wt(d) for d in left]
             tot = sum(w) or len(w)
             run = cum[done - 1]
             proj[done - 1] = run
@@ -289,8 +302,45 @@ if db_ok:
                 run += rest * x / tot
                 proj[done + i] = round(run)
         slide1 = {"ok": True, "days": list(range(1, days_in_month + 1)), "cur": cum, "prev": pcum, "proj": proj,
-                  "target": target, "done": done, "tillToDate": till_to_date, "samePrev": same_day_prev,
+                  "target": target, "done": done, "tillToDate": till_to_date,
                   "prevLabel": f"{prev_start:%B}", "curLabel": month_name}
+
+        # How the last 3 months finished + the quarter so far (user, 6 Dec 2026: last month's line on the
+        # graph confused people; show where each month ended and the quarter instead). Tills only, as the graph.
+        def _tgt(s):
+            if s == month_start:
+                return target
+            try:
+                from lib import product_targets
+                return product_targets.total_for(s)[0] or None
+            except Exception:                                # noqa: BLE001
+                return None
+
+        def _mend(s):
+            return (s.replace(day=28) + dt.timedelta(days=4)).replace(day=1) - dt.timedelta(days=1)
+
+        def _bags(s, e):
+            return round(sum(v["all"] for d_, v in hist.items() if s <= d_ <= e))
+
+        months = []
+        for s in m_starts:
+            b, t = _bags(s, _mend(s)), _tgt(s)
+            months.append({"label": f"{s:%B}", "bags": b, "target": t, "pct": round(b / t * 100) if t else None})
+        q_start = month_start.replace(month=(month_start.month - 1) // 3 * 3 + 1)
+        q_months = [q_start.replace(month=q_start.month + i) for i in range(3)]
+        q_tgts = [_tgt(s) for s in q_months]
+        q_past = _bags(q_start, prev_end) if q_start < month_start else 0
+        q_bags = q_past + till_to_date
+        q_target = sum(q_tgts) if all(q_tgts) else None
+        q_days = (_mend(q_months[-1]) - q_start).days + 1
+        proj_end = next((v for v in reversed(proj) if v is not None), None)
+        q_proj = q_past + proj_end if proj_end is not None and month_start == q_months[-1] else None
+        slide1["months"] = months
+        slide1["quarter"] = {"label": f"Q{(q_start.month - 1) // 3 + 1} ({q_start:%b} to {q_months[-1]:%b})",
+                             "bags": q_bags, "target": q_target,
+                             "pct": round(q_bags / q_target * 100) if q_target else None,
+                             "gone": round(((last_done - q_start).days + 1) / q_days * 100),
+                             "proj": q_proj, "projPct": round(q_proj / q_target * 100) if q_proj and q_target else None}
     except Exception as e:                                   # noqa: BLE001
         print(f"  WARNING: slide 1 graph skipped: {e}")
 
@@ -315,33 +365,12 @@ elif db_ok:
                         + f" {P.prev} ({P.prev_dates}: {fmt(_b0)}).")
     except Exception as e:                                   # noqa: BLE001
         print(f"  WARNING: period sales line skipped: {e}")
-if slide1.get("ok") and slide1.get("samePrev"):
-    d = pct(slide1["tillToDate"], slide1["samePrev"])
-    same_day = (f"At the tills, {fmt(slide1['tillToDate'])} bags by day {slide1['done']} vs {fmt(slide1['samePrev'])} by the same day of "
-                f"{slide1['prevLabel']} (<b>{signed(d)}</b>).")
-    # better than last month, but the target rose more: say both so the team sees the improvement and the gap
-    try:
-        from lib import product_targets
-        prev_t, _ = product_targets.total_for(prev_start)
-    except Exception:                                        # noqa: BLE001
-        prev_t = 0
-    if not (prev_t and target and slide1.get("prev")):
-        insight1.append(same_day)
-    else:
-        t_up = pct(target, prev_t)
-        prev_full = next((v for v in reversed(slide1["prev"]) if v is not None), None)
-        now_pct, then_pct = slide1["tillToDate"] / target * 100, slide1["samePrev"] / prev_t * 100
-        slide1["prevTarget"] = prev_t
-        faster = d is not None and t_up is not None and d >= t_up    # the words must match the two numbers
-        insight1.append((f"<b>The tills grew faster than the target:</b> {month_name}'s target of {fmt(target)} is <b>{signed(t_up)}</b> on "
-                         f"{slide1['prevLabel']}'s {fmt(prev_t)}, and the tills are up <b>{signed(d)}</b> ({fmt(slide1['tillToDate'])} "
-                         if faster else
-                         f"<b>We improved, but the target rose more:</b> {month_name}'s target of {fmt(target)} is <b>{signed(t_up)}</b> on "
-                         f"{slide1['prevLabel']}'s {fmt(prev_t)}, while the tills are up only <b>{signed(d)}</b> ({fmt(slide1['tillToDate'])} ")
-                        + f"against {fmt(slide1['samePrev'])} by day {slide1['done']}). So we are at {now_pct:.0f}% of target, against "
-                        f"{slide1['prevLabel']}'s {then_pct:.0f}% at this point; on {slide1['prevLabel']}'s target we would be at "
-                        f"{slide1['tillToDate'] / prev_t * 100:.0f}%."
-                        + (f" {slide1['prevLabel']} finished at {fmt(prev_full)} bags ({prev_full / prev_t * 100:.0f}% of its target)." if prev_full else ""))
+# 6 Dec 2026 (user): no same-days-of-last-month comparison here; the chips show how each month finished
+_q = slide1.get("quarter") or {}
+if _q.get("pct") is not None:
+    insight1.append(f"<b>The quarter, {_q['label']}:</b> {fmt(_q['bags'])} bags at the tills, <b>{_q['pct']}%</b> of the "
+                    f"{fmt(_q['target'])} target, with {_q['gone']}% of the quarter gone"
+                    + (f"; heading for {fmt(_q['proj'])} ({_q['projPct']}%)." if _q.get("projPct") is not None else "."))
 so_far = pace.get("soFar") or {}
 if live and so_far.get("kes") is not None and rev_target:
     rev_now = (so_far.get("kes") or 0) + (so_far.get("corpKes") or 0)

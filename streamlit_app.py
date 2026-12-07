@@ -477,7 +477,7 @@ for _i, (_sec, _items) in enumerate(NAV):
         if _lbl in LOCKED:
             _ic = "lock"
         _tabs.append(f"<a class='tn-item{' on' if _on else ''}' href='?page={quote(_lbl)}&amp;theme={THEME}' target='_self'"
-                     f" data-nav='{_nav_idx[_lbl]}'"
+                     f" data-nav='{_nav_idx[_lbl]}' data-page='{_esc(_lbl, quote=True)}'"
                      f"{' aria-current=\"page\"' if _on else ''} title='{_esc(_pm.get('purpose', ''), quote=True)}'>"
                      f"<span class='tn-ic' aria-hidden='true'>{_ic}</span>{_esc(_pm.get('short') or _lbl)}</a>")
 _themes = "".join(
@@ -536,26 +536,31 @@ _run_js("""<script>(function(){var P=window.parent,D;try{D=P.document;}catch(e){
   var R=D.documentElement,t=null;
   // Saved views of each menu (docs/README.md › Menu clicks show the last view at once)
   P.__dashSnaps=P.__dashSnaps||{};var db=null;
-  try{var rq=P.indexedDB.open('denri-dash',1);
-    rq.onupgradeneeded=function(){rq.result.createObjectStore('snaps');};
+  try{var rq=P.indexedDB.open('denri-dash',2);          // v2: views keyed by page name (v1 keys were tab positions)
+    rq.onupgradeneeded=function(){var d=rq.result;try{d.deleteObjectStore('snaps');}catch(e){}d.createObjectStore('snaps');};
     rq.onsuccess=function(){db=rq.result;try{var cur=db.transaction('snaps').objectStore('snaps').openCursor();
       cur.onsuccess=function(e){var c=e.target.result;if(c){if(!P.__dashSnaps[c.key])P.__dashSnaps[c.key]=c.value;c.continue();}};}catch(e){}};
   }catch(e){}
   P.__dashSnapSave=function(k,h){P.__dashSnaps[k]=h;try{if(db)db.transaction('snaps','readwrite').objectStore('snaps').put(h,k);}catch(e){}};
   function hideSnap(){var o=D.getElementById('dash-snap');if(!o)return;o.style.opacity='0';setTimeout(function(){o.remove();},260);}
-  function showSnap(k,frameRect){var h=P.__dashSnaps[k];if(!h)return false;
+  function showSnap(k,frameRect,name){var h=P.__dashSnaps[k];
     var old=D.getElementById('dash-snap');if(old)old.remove();
     var bar=D.querySelector('.tn-bar'),top=bar?bar.getBoundingClientRect().bottom:0;
     var r=frameRect||{left:0,width:P.innerWidth,top:top};
     var o=D.createElement('div');o.id='dash-snap';
     o.style.cssText='position:fixed;z-index:999990;bottom:0;transition:opacity .25s ease;opacity:1;overflow:hidden;background:var(--v5-bg,#0b0d14);'
-      +'left:'+r.left+'px;width:'+r.width+'px;top:'+Math.max(r.top,top)+'px;';
-    var f=D.createElement('iframe');f.setAttribute('srcdoc',h);f.setAttribute('aria-hidden','true');f.tabIndex=-1;
-    f.style.cssText='width:100%;height:100%;border:0;pointer-events:none;display:block;';
-    var b=D.createElement('div');b.textContent='Last view, updating\u2026';
+      +'left:'+r.left+'px;width:'+r.width+'px;top:'+top+'px;';   // from the menu bar down: no strip of the old menu shows
+    // The saved view scrolls (wheel / touch) while the live page builds; links and buttons in it do nothing
+    // (sandbox: no scripts, no navigation). No saved view: a plain cover, so the old menu never shows under the new tab.
+    if(h){var f=D.createElement('iframe');f.setAttribute('sandbox','allow-same-origin');f.tabIndex=-1;
+      f.setAttribute('srcdoc',h.replace('</head>','<style>html,body{overflow:auto!important;height:auto!important;min-height:100%}'
+        +'a,button,select,input,summary,[onclick]{pointer-events:none!important}</style></head>'));
+      f.style.cssText='width:100%;height:100%;border:0;display:block;';o.appendChild(f);}
+    var b=D.createElement('div');b.textContent=h?'Last view, updating\u2026':'Loading '+(name||'page')+'\u2026';
     b.style.cssText='position:absolute;top:8px;right:12px;font:600 12px Segoe UI,system-ui,sans-serif;color:#fff;background:rgba(79,70,229,.92);'
       +'padding:4px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25);';
-    o.appendChild(f);o.appendChild(b);D.body.appendChild(o);return true;}
+    if(!h){b.style.top='40%';b.style.right='auto';b.style.left='50%';b.style.transform='translateX(-50%)';}
+    o.appendChild(b);D.body.appendChild(o);return !!h;}
   P.__dashReveal=function(){clearTimeout(t);R.classList.remove('dash-leaving','dash-swapping');hideSnap();};
   // A dashboard frame gets new content (same iframe, new srcdoc — or a fresh iframe): hide the area until
   // the new page has drawn. Dashboard frames are the ones carrying EMBED_FIX (id st-embed-fix).
@@ -580,12 +585,13 @@ _run_js("""<script>(function(){var P=window.parent,D;try{D=P.document;}catch(e){
     var cf=D.querySelector('iframe[data-dash-page]'),key=null,rect=null;
     try{if(cf){var cw=cf.contentWindow;cw.__dashSnapSave&&cw.__dashSnapSave();key=cw.__dashKey||null;
       var rr=cf.getBoundingClientRect();rect={left:rr.left,width:rr.width,top:rr.top};}}catch(err){}
-    var theme=key?String(key).split('|')[1]:(new URL(P.location.href).searchParams.get('theme')||'');
-    showSnap(a.getAttribute('data-nav')+'|'+theme,rect);
+    var theme=key?String(key).split('|').pop():(new URL(P.location.href).searchParams.get('theme')||'');
+    var nm=a.getAttribute('data-page')||'',lb=a.cloneNode(true),ic=lb.querySelector('.tn-ic');if(ic)ic.remove();
+    showSnap(nm+'|'+theme,rect,(lb.textContent||'').trim()||nm);
     R.classList.remove('dash-swapping');R.classList.add('dash-leaving');
     [D.scrollingElement,D.querySelector('[data-testid="stMain"]'),D.querySelector('[data-testid="stAppViewContainer"]')]
       .forEach(function(el){if(el&&el.scrollTop>0)el.scrollTo({top:0,behavior:'smooth'});});
-    clearTimeout(t);t=setTimeout(P.__dashReveal,10000);    // never leave the page hidden
+    clearTimeout(t);t=setTimeout(P.__dashReveal,30000);    // never leave the page hidden (30 s: slow pages keep the cover, not the old menu)
     b.click();
   });})();</script>""")
 
@@ -1235,7 +1241,8 @@ if os.path.exists(html_path):
         _v5_mtimes += [int(os.path.getmtime(paths.asset(*_f.split("/")))) for _f in _anim_files]
     except OSError:
         pass
-    _snap_key = '<script>window.__dashKey=' + _json.dumps(f"{_nav_idx.get(label, label)}|{THEME}") + ';</script>'
+    # keyed by the page NAME (6 Dec 2026): tab-position keys showed another menu's view after the menu list changed
+    _snap_key = '<script>window.__dashKey=' + _json.dumps(f"{label}|{THEME}") + ';</script>'
     if "</body>" in html:
         html = html.replace("</body>", _v5_block + _snap_key + EMBED_FIX + "</body>", 1)
     else:

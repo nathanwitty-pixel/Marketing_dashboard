@@ -129,8 +129,14 @@ Odoo target: no projection line, and the recs come from its slowest and best 7 d
   about 18,300 bags (55% of the 33,313 target) and KES 36.8M (55% of the KES 66.6M revenue target)." Bags from
   `PROJ.beats.summary`, revenue from `PROJ.forecastedRevenue` / `forecastedRevenuePct` / `revenueTarget` (the Forward
   Projections revenue card). Red when either is under 90%.
-- **Graph:** bags sold to date, day by day, cumulative: **this month** (solid), **last month** to the same day (dashed),
-  and the **target pace** (a straight line from 0 to the month's target on the last day). **Projection** (23 Nov 2026,
+- **Last 3 months + quarter chips (6 Dec 2026, user's call):** last month's line is no longer drawn (it confused
+  people). Above the graph, one chip row "Last 3 months": each finished month's till bags and % of its own Odoo
+  target (green at 100%+, else red). A second row "Quarter": calendar quarter to date (till bags ÷ the sum of its
+  3 monthly targets; green when the % is at or above the % of the quarter gone), the % of the quarter gone, and in the
+  quarter's last month where it is heading (finished months + this month's projection end). Data: `graph.months`,
+  `graph.quarter`; an Insight line repeats the quarter. The Insight no longer compares with the same days of last
+  month (removed 6 Dec 2026, user's call).
+- **Graph:** bags sold to date, day by day, cumulative: **this month** (solid) and the **target pace** (a straight line from 0 to the month's target on the last day). **Projection** (23 Nov 2026,
   user's call): a dashed blue line from this month's last day to month end, ending at Forward Projections' till figure
   (`PROJ.pace.soFar.bags + restBags` = `projBags`); each remaining day adds its share of `restBags` by the weekday
   pattern (`pace.weekdays`), so it bends like a real month. It is the tills only: the headline's figure adds corporate. Till bags from
@@ -730,3 +736,22 @@ The bar above the slides has a **Period** dropdown: Today, Yesterday, This Week,
 - *Month to date, whatever the period:* Sales (graph and month figures), Bag of the Month, Who buys, New products vs target, What if, Price, Corporate.
 
 **Titles.** Last Week keeps "Weekly Marketing Report" and "Week of …". Any other period is "Marketing Report" / "Sales Report" with "Yesterday: Mon 23 Nov 2026, compared with Sun 22 Nov" on the cover and infographic, and the period's name in the export file names.
+
+## 7 Dec 2026 changes (user's calls)
+- **Sales projection, any period:** the dashed December projection shows for every Period filter whose month is still open.
+  It uses Forward Projections' pace when the period ends on the same day as that page. Otherwise it uses the period's own
+  run rate with the same weekday pattern (`generators/weekly_report.py`, slide 1).
+- **New styles slide:** products with "Reject" in the name are left out (`lib/weekly_newproducts.py`).
+- **Combo ranking slides** (`rank-KE`, `rank-TZ`, `rank-UG`, `lib/weekly_combos._rank_slide`): one table-only slide after each
+  combos slide. It lists every listed running combo, then every Power Deal (Sinza / Uganda: listed single offers), most sold
+  first within each type. Columns: Month, last week, KES, stock now, Action (Best: keep pushing / Steady / Weak: push /
+  Not sold: push / Restock first). Data: the combos page cards, cut to the report's weeks. The slide is skipped when the
+  page holds another month. Table options `only` (no chart) and `left` (text columns) are in `html/weekly_report.html`.
+- **Bag of the Month and Deals of the Week slides** (`rank-botm`, `rank-dow-MMDD`, `lib/weekly_combos._deal_slides`): Kenya only,
+  after the Kenya ranking slide. Sales ON each Odoo deal (its tills and dates, `lib/offer_check._deal_sales`) from the 1st to the
+  report's last day; "Last 7 days" = the 7 days to that day. One slide for Bag of the Month (every colour; stock = Kenya shops),
+  one per Deals of the Week round that started by the report's last day (stock = the deal shops, from the combos page).
+- **Runway slide** (`np-runway`): styles first created in the 30 days to the report's last day, the New Products page's
+  "Runway Bags — sold this month" rule. It was "created in last calendar month", which showed only Small Sling in December.
+- **Ranking tables, grouped and coloured:** table options `group` (column index: a spaced header row when the type changes)
+  and `act` (Action column: green = Best, red = Weak / Not sold / Restock, grey = Steady), in `html/weekly_report.html`.

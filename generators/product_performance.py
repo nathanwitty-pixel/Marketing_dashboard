@@ -390,11 +390,11 @@ class Offers:
         return t
 
     @staticmethod
-    def listings(month_name, typ):
+    def listings(month_name, typ, year=None):
         """{mkt: {BAG: [text]}} for Sinza / Uganda from offers_monthly.csv."""
         out = {}
         for mkt, key, cur in (("TZ", "sinza", "TSh"), ("UG", "uganda", "USh")):
-            o = receipt_combos.load_offers(month_name, key) or {}
+            o = receipt_combos.load_offers(month_name, key, year) or {}
             per = collections.defaultdict(list)
             for c in o.get("combos", []):
                 for slot in c["slots"]:
@@ -882,7 +882,7 @@ def build(today=None):
     base_ctx = {"levels": levels, "disp": disp, "stock_now": stock_now, "offers": offers,
                 "posts_w": posts_w, "posts_m": posts_m or {}, "posts_prev": posts_prev,
                 "posts_between": posts_between(typ), "wa": _wa_taps(),
-                "listings": Offers.listings(today.strftime("%B"), typ)}
+                "listings": Offers.listings(today.strftime("%B"), typ, today.year)}
     words = {"lastweek": ("last week", "the week before"),
              "weekly": ("this week", "the same days last week"),
              "monthly": ("this month", "the same days last month"),

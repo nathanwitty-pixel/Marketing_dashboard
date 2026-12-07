@@ -4,14 +4,27 @@
       "weekStart": "2026-12-01",
       "label": "Wk 1",
       "month": "Dec",
-      "salesPct": 0.32,
-      "salesBags": 122,
+      "salesPct": 10.04,
+      "salesBags": 3799,
       "prevSalesPct": 0.0,
       "prevSalesBags": 0,
-      "weeklySales": 122,
-      "posBags": 100,
-      "corporateBags": 22,
-      "declinedBy": -7449
+      "weeklySales": 3799,
+      "posBags": 3771,
+      "corporateBags": 28,
+      "declinedBy": -3772
+    },
+    {
+      "weekStart": "2026-12-06",
+      "label": "Wk 2",
+      "month": "Dec",
+      "salesPct": 10.69,
+      "salesBags": 4048,
+      "prevSalesPct": 10.04,
+      "prevSalesBags": 3799,
+      "weeklySales": 249,
+      "posBags": 249,
+      "corporateBags": 0,
+      "declinedBy": -7322
     }
   ]
 }

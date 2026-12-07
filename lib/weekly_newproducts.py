@@ -172,17 +172,20 @@ def slides(week_start: dt.date, week_end: dt.date) -> list:
         s1["rec"].append("Post the new products more: Kenya posts fell last week.")
     out.append(s1)
 
-    # ── 2. Runway Bags Sold: last month's runway styles (created in the previous calendar month) ──
+    # ── 2. Runway Bags Sold: styles first created in the 30 days to the report's last day — the New Products page's
+    #    "Runway Bags — sold this month" rule (user, 7 Dec 2026; was: created in the previous calendar month) ──
     from lib import runway_bags
     typ = runway_bags.type_fn()
-    p_end = m1 - dt.timedelta(days=1)
-    p_start = p_end.replace(day=1)
+    p_end = week_end
+    p_start = p_end - dt.timedelta(days=29)
     try:
-        rbags = runway_bags.runway_bags(today=p_end, days=(p_end - p_start).days, typ=typ)
+        rbags = runway_bags.runway_bags(today=p_end, days=30, typ=typ)
     except Exception as e:                                  # noqa: BLE001
         print(f"  WARNING: runway styles skipped: {e}")
         rbags = []
-    rbags = [b for b in rbags if p_start.isoformat() <= b["created"] <= p_end.isoformat()]
+    # 7 Dec 2026 (user): "[Reject]" products are factory rejects, not new styles: never on this slide
+    rbags = [b for b in rbags if p_start.isoformat() <= b["created"] <= p_end.isoformat()
+             and "reject" not in str(b.get("name", "")).lower()]
     rnames = [b["name"] for b in rbags]
     styles = {}
     if rnames:
@@ -201,7 +204,7 @@ def slides(week_start: dt.date, week_end: dt.date) -> list:
     unproven = sorted(s for s, v in styles.items() if v["life"] == 0 and v["stock"] <= 0)
     styles = {s: v for s, v in styles.items() if s not in unproven}
     order = sorted(styles, key=lambda s: (-styles[s]["month"], -styles[s]["life"], s))
-    s2 = {"id": "np-runway", "kicker": f"Runway bags sold: last month's new styles (created in {p_start:%B})",
+    s2 = {"id": "np-runway", "kicker": f"Runway bags sold: new styles first created in the last 30 days ({_d(p_start)} to {_d(p_end)})",
           "tone": "neutral", "insight": [], "rec": [],
           "source": f"Odoo: bag styles first created {_d(p_start)} to {_d(p_end)} (New Products left out); POS bags "
                     f"(combo bags included) to {_d(week_end)}; live stock, Kenya shops + Sinza and Uganda.",
@@ -212,14 +215,14 @@ def slides(week_start: dt.date, week_end: dt.date) -> list:
                "state": ("cleared" if styles[s]["stock"] <= 0 else "selling" if styles[s]["month"] > 0 else "idle")}
               for s in order[:14]]}}
     if order:                                        # the styles together: what they sold this month and last week
-        s2["graph"]["total"] = {"label": f"All {p_start:%B} styles", "month": sum(v["month"] for v in styles.values()),
+        s2["graph"]["total"] = {"label": "All runway styles", "month": sum(v["month"] for v in styles.values()),
                                 "last": sum(v["last"] for v in styles.values()), "prev": sum(v["prev"] for v in styles.values()),
                                 "life": sum(v["life"] for v in styles.values()), "stock": sum(v["stock"] for v in styles.values())}
     if order:
         tot = sum(v["month"] for v in styles.values())
         tl, tp = sum(v["last"] for v in styles.values()), sum(v["prev"] for v in styles.values())
         top = order[0]
-        s2["headline"] = (f"{p_start:%B}'s {len(styles)} new styles in the shops sold {_fmt(tot)} bags this month"
+        s2["headline"] = (f"The {len(styles)} runway styles in the shops sold {_fmt(tot)} bags this month"
                           + (f", led by {_t(top)} ({_fmt(styles[top]['month'])})" if styles[top]["month"] else "")
                           + f"; {WHEN} {_fmt(tl)} ({_signed(_pct(tl, tp))} on {PREV}).")
         s2["insight"].append("Since they were created, the best sellers have been " + ", ".join(
@@ -247,11 +250,11 @@ def slides(week_start: dt.date, week_end: dt.date) -> list:
         if idle:
             s2["rec"].append(f"Start with the ones not selling: {listed(idle)}.")
         if unproven:
-            s2["insight"].append(f"The chart leaves out {len(unproven)} other {p_start:%B} styles that were created in Odoo but never "
+            s2["insight"].append(f"The chart leaves out {len(unproven)} other runway styles that were created in Odoo but never "
                                  f"stocked or sold ({', '.join(_t(s) for s in unproven[:5])}{' and more' if len(unproven) > 5 else ''}).")
-        s2["rec"] = s2["rec"][:3] or [f"Keep posting {p_start:%B}'s new styles: they are in the shops and selling."]
+        s2["rec"] = s2["rec"][:3] or [f"Keep posting the runway styles: they are in the shops and selling."]
     else:
-        s2["headline"] = f"No new bag styles were created in Odoo in {p_start:%B}."
+        s2["headline"] = f"No new bag styles were created in Odoo in the 30 days to {_d(p_end)}."
     out.append(s2)
 
     # ── 3. Sales by Shop ──

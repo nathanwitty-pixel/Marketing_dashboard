@@ -40,9 +40,102 @@ WHERE lower(pc."name") IN :tills
 """
 
 
+# Head-office monthly combos (user, 6 Dec 2026): for Sinza and Uganda the month's RUNNING combos are the request-hub
+# (pos_combo_request) combos whose reason starts "<Month> <year> poster deal" at that market's tills. Shops' own hub
+# combos are self-made. offers_monthly.csv only names them (same bags + price) and is the fallback.
+HUB_TILLS = {"sinza": ("sinza", "dar-es-alam"), "uganda": ("uganda",)}
+_HUB_ALIAS = {"SAFIRI": "SAFIRI TRAVEL", "MINIZURI": "MINI ZURI", "LUNCH SET": "LUNCHSET", "ALPHA": "ALPHA TRAVEL",
+              "OVAL": "OVAL HANDBAG", "OVAL BAG": "OVAL HANDBAG", "MANBAG": "MAN BAG", "BIG MAN": "BIG MAN BAG",
+              "MINI SCHOOL BAG": "MINI SCHOOL", "KAI BACKPACK": "KAI", "DOUBLEPRESS": "DOUBLE PRESS"}
+_hub_cache = {}
+_infer = None
+
+
+def _bag_type(opt):
+    """A hub combo's bag word ("Safiri", "Kai Backpack") → the standard bag type used on receipts."""
+    global _infer
+    o = re.sub(r"\s+", " ", opt.strip().upper())
+    o = _HUB_ALIAS.get(o, o)
+    if _infer is None:
+        try:
+            import sys
+            sys.path.insert(0, paths.root("generators"))
+            import self_made_combos as smc
+            _infer = smc.bag_classifier(set())[0]
+        except Exception:                                    # noqa: BLE001
+            _infer = lambda x: None                           # noqa: E731
+    return _infer(o) or o
+
+
+def hub_combos(month_name, market, year):
+    """The month's head-office combos for a market from the request hub: [{name, slots, was, now, currency}],
+    [] when there are none, None when Odoo can't be read."""
+    key = (month_name.lower(), market, int(year))
+    if key in _hub_cache:
+        return _hub_cache[key]
+    tills = HUB_TILLS.get(market)
+    if not tills:
+        return []
+    try:
+        df = db.run_query("""
+            SELECT r.combo_name, r.price_incl, r.reason
+            FROM pos_combo_request r JOIN pos_config pc ON pc.id = r.config_id
+            JOIN product_template pt ON pt.id = r.combo_product_id
+            WHERE r.state = 'approved' AND pt.active AND lower(pc."name") IN :tills
+              AND r.reason ILIKE :rs
+            ORDER BY r.id""".replace(":tills", "(" + ", ".join("'" + t + "'" for t in tills) + ")"),
+                          {"rs": f"{month_name} {int(year)} poster deal%"})
+    except Exception:                                        # noqa: BLE001
+        df = None
+    if df is None:
+        return None
+    out = []
+    for r in df.itertuples(index=False):
+        name = re.sub(r"\s*\([^)]*\)\s*$", "", str(r.combo_name)).strip()
+        was = re.search(r"was\s+[A-Z]{3}\s+([\d,]+)", str(r.reason or ""))
+        out.append({"name": name, "slots": [{_bag_type(o) for o in part.split("/") if o.strip()}
+                                            for part in name.split("+") if part.strip()],
+                    "was": int(was.group(1).replace(",", "")) if was else 0, "now": int(round(float(r.price_incl or 0))),
+                    "currency": "TSh" if market == "sinza" else "USh"})
+    _hub_cache[key] = out
+    return out
+
+
+def _same_slots(a, b):
+    return len(a) == len(b) and any(all(a[i] & b[j] for i, j in enumerate(perm))
+                                    for perm in itertools.permutations(range(len(b))))
+
+
 def load_offers(month_name, market, year=None):
-    """{'combos': [...], 'singles': [...]} for the month/market from offers_monthly.csv, or None.
-    Each offer: {name, slots: [set(bag types)], was, now, disc, currency, wasKsh, nowKsh}."""
+    """{'combos': [...], 'singles': [...]} for the month/market, or None. Singles from offers_monthly.csv; combos =
+    the request hub's head-office poster deals when the month has them (hub_combos), else the csv's combos.
+    Each offer: {name, slots: [set(bag types)], was, now, disc, currency, wasKsh, nowKsh, source}."""
+    out = _load_csv(month_name, market, year)
+    hub = hub_combos(month_name, market, year) if year and market in HUB_TILLS else None
+    if not hub:
+        return out
+    listed = (out or {}).get("combos", [])
+    rate = sorted(c["now"] / c["nowKsh"] for c in listed if c.get("nowKsh")) or [0]
+    rate = rate[len(rate) // 2]
+    combos, used = [], set()
+    for h in hub:
+        m = next((i for i, c in enumerate(listed) if i not in used and abs(c["now"] - h["now"]) <= 2
+                  and _same_slots(c["slots"], h["slots"])), None)
+        if m is not None:                                    # on the shared list too: keep its name and KSH figures
+            used.add(m)
+            combos.append({**listed[m], "source": "hub"})
+            continue
+        if listed:                                           # the month has a shared list: it decides (user, 6 Dec 2026:
+            continue                                         # Sinza Alpha + Antitheft + Man Bag runs at 158,000, not 120,000)
+        o = {**h, "disc": max(h["was"] - h["now"], 0), "wasKsh": round(h["was"] / rate) if rate else 0,
+             "nowKsh": round(h["now"] / rate) if rate else 0, "source": "hub"}
+        o["colours"] = _name_colours(o["name"], o["slots"])
+        combos.append(o)
+    return {"combos": combos, "singles": (out or {}).get("singles", [])}
+
+
+def _load_csv(month_name, market, year=None):
+    """{'combos': [...], 'singles': [...]} for the month/market from offers_monthly.csv, or None."""
     try:
         with open(OFFERS_CSV, encoding="utf-8", newline="") as f:
             rows = [r for r in csv.DictReader(f)
@@ -316,7 +409,9 @@ def classify(lines, offers, infer, month_start):
             continue
         combos, left = _groups(rec["bags"], rec.get("fixed"))     # [(bags, revenue)], [(bag, price)]
         for bags, rev in combos:
-            offer = next((o["name"] for o in (offers or {}).get("combos", []) if _fits(bags, o["slots"])), None)
+            fit = [o for o in (offers or {}).get("combos", []) if _fits(bags, o["slots"])]
+            # two combos with the same bags (Sinza Alpha + Antitheft + Man Bag at 158,000 and 120,000): the price nearest
+            offer = min(fit, key=lambda o: abs((o.get("now") or 0) - (rev or 0)))["name"] if fit else None
             if offer:
                 bump(out["running"], offer, None, rev, wk, d.isoformat())
             else:
@@ -326,7 +421,7 @@ def classify(lines, offers, infer, month_start):
             bump(out["singles"], b.lstrip("*"), None, unit, wk)
             o = single_offer(b, rec, (offers or {}).get("singles", []))
             if o:
-                bump(out["singlesOffer"], o["name"], None, unit, wk)
+                bump(out["singlesOffer"], o["name"], None, unit, wk, d.isoformat())
         out["comboReceipts"] += bool(combos)
     return out
 

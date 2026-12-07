@@ -17,7 +17,7 @@ from lib import paths
 
 FALL = -15                                         # % week on week that counts as a fall
 PROMOTE = {"KE": 5, "TZ": 3, "UG": 3}              # a self-made pairing sold this often → consider making it official
-ROW_COLOUR = {"OFF": "#94a3b8", "POWER": "#7c3aed", "COMBOS": "#2563eb", "DOW": "#ea580c", "CORP": "#0891b2",
+ROW_COLOUR = {"OFF": "#94a3b8", "POWER": "#7c3aed", "COMBOS": "#2563eb", "DOW": "#ea580c", "BOTM": "#ca8a04", "CORP": "#0891b2",
               "MID": "#db2777", "SAMPLE": "#64748b", "GIFT": "#059669"}
 
 
@@ -81,6 +81,9 @@ def _kenya(m1, week_end, smc, boo, weeks):
 
     @functools.lru_cache(maxsize=None)
     def is_self(p):
+        hub = smc_gen.hub_names()                  # Kenya: made in the request hub = self-made (user, 6 Dec 2026)
+        if hub is not None:
+            return str(p).strip().upper() in hub
         return smc_gen._matches_sheet(p, slots) is None if slots else str(p).strip().upper() in sm_names
     anchor = m1 - dt.timedelta(days=(m1.weekday() + 1) % 7)
     w = {"running": collections.Counter(), "self": collections.Counter(), "power": collections.Counter()}
@@ -127,6 +130,23 @@ def _receipts(key, m1, week_end):
     return w, kes, s
 
 
+def _not_sold(mkt, weeks):
+    """The month's listed combos with 0 sold, from the offer check (data/offer_check.json, written by
+    bags_on_offer.py) when it is from today and for the slide's month (user, 6 Dec 2026: show the combos that
+    didn't sell too)."""
+    try:
+        r = json.load(open(paths.data("offer_check.json"), encoding="utf-8"))
+        as_of = dt.date.fromisoformat(r["asOf"])
+        last_end = weeks[-1][2] if weeks else None
+        if as_of != dt.date.today() or not last_end or (last_end.year, last_end.month) != (as_of.year, as_of.month):
+            return []
+    except Exception:                                        # noqa: BLE001
+        return []
+    market = {"KE": "Kenya", "TZ": "Sinza", "UG": "Uganda"}[mkt]
+    return [x["offer"] for x in r.get("rows", []) if x.get("list") == "Combos" and x.get("market") == market
+            and "sold" in x and not x["sold"]]
+
+
 def _market_slide(mkt, name, kname, w, kes, weeks, rw, extra):
     from lib import fx as fx_rates
     fx = 1 if mkt == "KE" else fx_rates.rates()[mkt]    # local currency per KES, Odoo's rate (as the combos page)
@@ -168,6 +188,9 @@ def _market_slide(mkt, name, kname, w, kes, weeks, rw, extra):
                                 f"running combos brought in KES {_fmt(kes['running'] / fx)} and self-made ones KES {_fmt(kes['self'] / fx)}.")
     if extra.get("topRun"):
         slide["insight"].append(f"The best running combos {LW} were " + ", ".join(f"{_t(n)} ({_fmt(u)})" for n, u in extra["topRun"]) + ".")
+    idle = _not_sold(mkt, weeks)
+    if idle:
+        slide["insight"].append(f"<b>Not sold yet this month</b> (on the {kname} combo list): " + ", ".join(idle) + ".")
     if extra.get("topSelf"):
         slide["insight"].append("Buyers' favourite self-made pairings this month were " + ", ".join(f"{_t(n)} ({_fmt(u)})" for n, u in extra["topSelf"]) + ".")
     if extra.get("topDeal"):
@@ -187,6 +210,133 @@ def _market_slide(mkt, name, kname, w, kes, weeks, rw, extra):
         slide["rec"].append(f"Check {third.lower()}' stock and display: down {abs(pp_):.0f}% {LW}.")
     slide["rec"] = slide["rec"][:3] or [f"Keep the combo list as it is: running combos held up {LW}."]
     return slide
+
+
+def _rank_slide(mkt, kname, smc, m1, weeks, rw):
+    """Every listed combo and power deal (Sinza / Uganda: listed single offers), best to weakest, with the stock
+    there now and what marketing should do (user, 7 Dec 2026: "which combo to push due to stocks being there").
+    From the combos page's cards (SMC), cut to the report's weeks, so it follows the report's period filter."""
+    if str(smc.get("monthStart") or "")[:7] != f"{m1:%Y-%m}":
+        return None                                          # the page holds another month: no honest figures
+    from lib import fx as fx_rates
+    fx = 1 if mkt == "KE" else fx_rates.rates()[mkt]
+    third = "Power deal" if mkt == "KE" else "Single offer"
+    wsum = lambda wk, upto: sum((x or {}).get("sold", 0) for x in (wk or [])[:upto])          # noqa: E731
+    wone = lambda wk, n: ((wk or [])[n - 1] or {}).get("sold", 0) if len(wk or []) >= n else 0  # noqa: E731
+    items = []
+    if mkt == "KE":
+        for c in smc.get("runningCards") or []:
+            items.append((c.get("sheetLabel") or c["name"], "Combo", c.get("weeks"), c.get("price") or 0, c.get("totalStock")))
+        for d in (smc.get("deals") or {}).get("powerDeals") or []:
+            items.append((d["product"], third, d.get("weeks"), d.get("now") or 0, d.get("stock")))
+    else:
+        reg = (smc.get("regions") or {}).get({"TZ": "sinza", "UG": "uganda"}[mkt]) or {}
+        for g in reg.get("groups") or []:
+            typ = "Combo" if "combo" in str(g.get("label", "")).lower() else third
+            for c in g.get("cards") or []:
+                items.append((c["name"], typ, c.get("weeks"), (c.get("price") or 0) / fx, c.get("stock")))
+    if not items:
+        return None
+    rows_ = [{"name": _t(n), "type": t, "month": wsum(wk, rw), "last": wone(wk, rw), "kes": wsum(wk, rw) * p,
+              "stock": s} for n, t, wk, p, s in items]
+    return _rank_build(
+        f"rank-{mkt}", f"Combos and {third.lower()}s, {kname}: best to weakest, with stock",
+        "The Self-made vs Running Combos page: every listed running combo and " + third.lower() + " of the month, "
+        "sales cut to this report's weeks; stock = bags in the shops now (a combo's stock = its bags' stock). "
+        + ("" if mkt == "KE" else f"KES = local ÷ {fx:.2f} (Odoo's rate)."),
+        f"Every combo, then every {third.lower()}, most sold first in each ({_d(weeks[0][1])} to {_d(weeks[-1][2])})",
+        f"Wk {rw}", f"{kname}: {len(rows_)} combos and {third.lower()}s on the list", rows_)
+
+
+def _rank_build(sid, kicker, source, title, last_col, head, rows_):
+    """A table-only ranking slide: rows {name, type, month, last, kes, stock}, ranked within each type (in the
+    order the types first appear: a combo and a single bag sell at different levels), with a marketing action."""
+    order = list(dict.fromkeys(r["type"] for r in rows_))
+    rows_.sort(key=lambda r: (order.index(r["type"]), -r["month"], -(r["stock"] or 0)))
+    for typ in order:
+        grp = [r for r in rows_ if r["type"] == typ]
+        sold = sorted(r["month"] for r in grp)
+        median = sold[len(sold) // 2]
+        for i, r in enumerate(grp):
+            st = r["stock"]
+            r["rank"] = i + 1
+            r["act"] = ("Restock first" if st is not None and st <= 0 else
+                        "Best: keep pushing" if i < 3 and r["month"] > 0 else
+                        "Not sold: push" if r["month"] == 0 else
+                        "Weak: push" if r["month"] < median else "Steady")
+    slide = {"id": sid, "kicker": kicker, "tone": "neutral", "insight": [], "rec": [], "source": source,
+             "graph": {"ok": True, "kind": "ranklist",
+                       "table": {"title": title, "only": True, "left": [1, 2, 7], "group": 2, "act": 7,
+                                 "cols": ["#", "Offer", "Type", "Month", last_col, "KES month", "Stock now", "Action"],
+                                 "rows": [[str(r["rank"]), r["name"], r["type"], _fmt(r["month"]), _fmt(r["last"]),
+                                           f"KES {_fmt(r['kes'])}", "—" if r["stock"] is None else _fmt(r["stock"]), r["act"]]
+                                          for r in rows_]}}}
+    best = sorted((r for r in rows_ if r["act"].startswith("Best")), key=lambda r: -r["month"])
+    push = [r for r in rows_ if r["act"] in ("Not sold: push", "Weak: push") and (r["stock"] or 0) > 0]
+    push.sort(key=lambda r: -(r["stock"] or 0))
+    restock = [r for r in rows_ if r["act"] == "Restock first"]
+    slide["headline"] = (f"{head}; " + (f"best {best[0]['name']} ({_fmt(best[0]['month'])} sold)" if best else "none sold yet")
+                         + (f", {len(push)} have stock but sell weakly." if push else "."))
+    if best:
+        for typ in dict.fromkeys(r["type"] for r in best):
+            slide["insight"].append(f"Best in {typ} so far this month: " + ", ".join(
+                f"{r['name']} ({_fmt(r['month'])})" for r in best if r["type"] == typ) + ".")
+    if push:
+        slide["insight"].append("In stock but weak (most stock first): " + ", ".join(
+            f"{r['name']} ({_fmt(r['month'])} sold, {_fmt(r['stock'])} in stock)" for r in push[:6]) + ".")
+        slide["rec"].append(f"Marketing: push {', '.join(r['name'] for r in push[:3])}; the stock is in the shops.")
+    if restock:
+        slide["rec"].append("Restock before pushing: " + ", ".join(r["name"] for r in restock[:4]) + ".")
+    if best:
+        slide["rec"].append(f"Keep {best[0]['name']} in the posts: it leads the list.")
+    slide["rec"] = slide["rec"][:3]
+    return slide
+
+
+def _deal_slides(smc, m1, week_end):
+    """Kenya's Bag of the Month and Deals of the Week (user, 7 Dec 2026): sales ON each Odoo deal (its tills, its
+    dates; lib/offer_check._deal_sales), from the 1st to the report's last day, ranked, with stock. One slide for
+    Bag of the Month, one per Deals of the Week round that started by the report's last day."""
+    from lib import offer_check, stock, runway_bags
+    deals = [g for g in offer_check._deal_sales(m1, week_end) if g["start"] <= week_end]
+    if not deals:
+        return []
+    ke = stock.odoo_stock_by_product("kenya") or {}
+    typ = runway_bags.type_fn()
+    by_type = {}
+    for prod, q in ke.items():
+        t = typ(prod)
+        if t:
+            by_type[t] = by_type.get(t, 0) + int(q or 0)
+    dow_stock = {(str(d["product"]).upper(), str(d.get("start"))[:10]): d.get("stock")
+                 for d in (smc.get("deals") or {}).get("dealOfWeek") or []}
+    price = lambda g: g["price"] or 0                                              # noqa: E731
+    span = f"{_d(m1)} to {_d(week_end)}"
+    out = []
+    botm = [g for g in deals if g["campaign"] == "Bag of the Month"]
+    if botm:
+        rows_ = [{"name": _t(g["bag"]), "type": "Bag of the Month", "month": g["sold"], "last": g["sold7"],
+                  "kes": g["sold"] * price(g), "stock": ke.get(str(g["bag"]).upper(), 0)} for g in botm]
+        out.append(_rank_build("rank-botm", "Bag of the Month, Kenya: every colour, best to weakest, with stock",
+                               "Odoo POS Requests: the Bag of the Month deal; sales = bags sold at the deal price on its tills "
+                               "(lib/offer_check). Stock = Kenya shops now.",
+                               f"Every Bag of the Month colour, most sold first ({span})", "Last 7 days",
+                               f"Bag of the Month: {len(rows_)} colours", rows_))
+    for start in sorted({g["start"] for g in deals if g["campaign"] == "Deals of the Week"}):
+        rnd = [g for g in deals if g["campaign"] == "Deals of the Week" and g["start"] == start]
+        label = f"{start:%d %b} to {rnd[0]['end']:%d %b}"
+        rows_ = []
+        for g in rnd:
+            st = dow_stock.get((str(g["bag"]).upper(), start.isoformat()))
+            rows_.append({"name": _t(g["bag"]), "type": f"DoW {label}", "month": g["sold"], "last": g["sold7"],
+                          "kes": g["sold"] * price(g), "stock": st if st is not None else by_type.get(str(g["bag"]).upper())})
+        out.append(_rank_build(f"rank-dow-{start:%m%d}", f"Deals of the Week, Kenya ({label}): best to weakest, with stock",
+                               "Odoo POS Requests > Deals: the Deals of the Week round; sales = bags sold at the deal price on "
+                               "its tills and dates (lib/offer_check), from " + f"{max(start, m1):%d %b}" + ". Stock = the "
+                               "deal shops now (else all Kenya shops).",
+                               f"Every Deal of the Week bag in the round, most sold first ({_d(max(start, m1))} to {_d(week_end)})",
+                               "Last 7 days", f"Deals of the Week {label}: {len(rows_)} bags", rows_))
+    return out
 
 
 def _offer_mix(boo, weeks, rw):
@@ -220,7 +370,7 @@ def _offer_mix(boo, weeks, rw):
         slide["headline"] = "No offer-type figures for this month yet."
         return slide
     off = mtd_r.get("OFF", 0) / all_r * 100
-    on_keys = [k for k in ("POWER", "COMBOS", "DOW", "MID") if k in keys]
+    on_keys = [k for k in ("POWER", "COMBOS", "DOW", "BOTM", "MID") if k in keys]
     on = sum(mtd_r[k] for k in on_keys) / all_r * 100
     slide["headline"] = (f"Month to date, {on:.0f}% of Denri's revenue came on offer and {off:.0f}% not on offer "
                          f"(KES {all_r / 1e6:.1f}M in all); {LW} KES {tot.get(rw, 0) / 1e6:.1f}M"
@@ -242,6 +392,15 @@ def _offer_mix(boo, weeks, rw):
         slide["rec"].append(f"Watch the discount cost: only {off:.0f}% of revenue came at full price (not on offer).")
     slide["rec"] = slide["rec"][:3] or [f"Keep the offer mix: no offer type fell {LW}."]
     return slide
+
+
+def _add_rank(out, mkt, kname, smc, m1, weeks, rw):
+    try:
+        s = _rank_slide(mkt, kname, smc, m1, weeks, rw)
+        if s:
+            out.append(s)
+    except Exception as e:                                     # noqa: BLE001
+        print(f"  WARNING: {kname} combo ranking slide skipped: {e}")
 
 
 LW = "last week"   # the latest week of the month in words: "last week" for Last Week, else "in Wk 4" (set by slides)
@@ -274,6 +433,11 @@ def slides(week_start: dt.date, week_end: dt.date) -> list:
                                  {"topRun": top_run, "topSelf": prod["self"].most_common(3), "topDeal": top_deal, "runFaller": faller}))
     except Exception as e:                                     # noqa: BLE001
         print(f"  WARNING: Kenya combos slide skipped: {e}")
+    _add_rank(out, "KE", "Kenya", smc, m1, weeks, rw)
+    try:
+        out.extend(_deal_slides(smc, m1, week_end))
+    except Exception as e:                                     # noqa: BLE001
+        print(f"  WARNING: Bag of the Month / Deals of the Week slides skipped: {e}")
     for key, mkt, name, kname in (("sinza", "TZ", "Sinza", "Tanzania (Sinza)"), ("uganda", "UG", "Uganda", "Uganda")):
         try:
             w, kes, s = _receipts(key, m1, week_end)
@@ -288,6 +452,7 @@ def slides(week_start: dt.date, week_end: dt.date) -> list:
                                      {"topRun": [t for t in run_last if t[1]][:3], "topSelf": top_self, "runFaller": faller}))
         except Exception as e:                                 # noqa: BLE001
             print(f"  WARNING: {name} combos slide skipped: {e}")
+        _add_rank(out, mkt, name, smc, m1, weeks, rw)
     try:
         out.append(_offer_mix(boo, weeks, rw))
     except Exception as e:                                     # noqa: BLE001

@@ -1,24 +1,6 @@
 {
   "weeks": [
     {
-      "weekStart": "2026-08-09",
-      "label": "Wk 2",
-      "month": "Aug",
-      "weeklyTotal": 101,
-      "kenyaPosts": 74,
-      "outsidePosts": 6,
-      "pct": 56.74
-    },
-    {
-      "weekStart": "2026-08-16",
-      "label": "Wk 3",
-      "month": "Aug",
-      "weeklyTotal": 90,
-      "kenyaPosts": 69,
-      "outsidePosts": 2,
-      "pct": 50.56
-    },
-    {
       "weekStart": "2026-08-23",
       "label": "Wk 4",
       "month": "Aug",
@@ -143,6 +125,24 @@
       "outsidePosts": 0,
       "label": "Wk 4",
       "pct": 22.27
+    },
+    {
+      "weekStart": "2026-11-29",
+      "month": "Nov",
+      "weeklyTotal": 0,
+      "kenyaPosts": 0,
+      "outsidePosts": 1,
+      "label": "Partial",
+      "pct": 0.0
+    },
+    {
+      "weekStart": "2026-12-06",
+      "month": "Dec",
+      "weeklyTotal": 3,
+      "kenyaPosts": 0,
+      "outsidePosts": 0,
+      "label": "Wk 2",
+      "pct": 1.75
     }
   ]
 }

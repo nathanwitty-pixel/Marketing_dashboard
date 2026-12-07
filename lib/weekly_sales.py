@@ -420,7 +420,7 @@ def _price(pg):
     bags_need = still / act if still and act else None
     rows = [r for r in ((pm.get("offerMix") or {}).get("rows") or [])     # bag sales only: gift bags and samples aren't
             if r.get("ppb") and r.get("key") not in ("GIFT", "SAMPLE")]     # sold at the target price
-    OFFERS = ("POWER", "COMBOS", "DOW", "MID")          # the offer types the committee chooses and runs
+    OFFERS = ("POWER", "COMBOS", "DOW", "BOTM", "MID")          # the offer types the committee chooses and runs
     for r in rows:
         # Mid-month offers keep their bags under parts (timed offers, new products, listed singles): count those too
         src = (r.get("items") or []) + [x for pt in (r.get("parts") or []) for x in (pt.get("items") or [])]

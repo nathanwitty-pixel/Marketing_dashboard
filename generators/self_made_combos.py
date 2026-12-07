@@ -44,6 +44,7 @@ WITH cbr AS (
     SELECT DISTINCT combo_product_id
     FROM pos_combo_request
     WHERE combo_product_id IS NOT NULL
+      AND COALESCE(reason, '') NOT ILIKE '%%poster deal%%'   -- head-office monthly combos are running, not self-made
 )
 SELECT pt."name" AS product,
        pt.id      AS tmpl_id,
@@ -88,7 +89,8 @@ ORDER BY qty DESC, value DESC
 SM_BY_SHOP_SQL = """
 SELECT pt."name" AS product, COALESCE(pc."name", '(no till)') AS till, __WK__ AS wk,
        SUM(pl.qty)::int AS qty, ROUND(SUM(pl.price_subtotal_incl))::numeric AS value,
-       (pt.id IN (SELECT DISTINCT combo_product_id FROM pos_combo_request WHERE combo_product_id IS NOT NULL)) AS is_cbr
+       (pt.id IN (SELECT DISTINCT combo_product_id FROM pos_combo_request WHERE combo_product_id IS NOT NULL
+                  AND COALESCE(reason, '') NOT ILIKE '%%poster deal%%')) AS is_cbr
 FROM pos_order p
 JOIN POS_LINES(p) pl ON pl.order_id = p.id
 LEFT JOIN pos_session ps ON p.session_id = ps.id
@@ -810,6 +812,56 @@ def _local_deal_rows(month_name):
     return [rows[0]] + body
 
 
+def _odoo_dow(month_name):
+    """The month's Deals of the Week from Odoo (lib/odoo_deals; label 'Deals of the Week <region>'), in
+    _read_deals' shape: ({key: {product, tier, orig, now, disc, locations, start, end, region}}, rows), or None
+    before Nov 2026 / when Odoo has none or can't be read. Each round (start date) is a wave: Tier 3, 4, … in
+    date order, so tierCompare names it "Regional <start>"."""
+    import calendar as _cal
+    from lib import odoo_deals
+    try:
+        mi = {n.lower(): i for i, n in enumerate(_cal.month_name) if n}[month_name.lower()]
+        today = datetime.date.today()
+        y = today.year if mi <= today.month + 1 else today.year - 1
+        ms = datetime.date(y, mi, 1)
+        me = datetime.date(y, mi, _cal.monthrange(y, mi)[1])
+        if me < odoo_deals.FROM:
+            return None
+        rows = odoo_deals.deals(ms, me)
+        camps = [c for c in odoo_deals.campaigns(rows) if c["kind"] == "dow"]
+    except Exception as e:                                   # noqa: BLE001
+        print(f"  Odoo Deals of the Week unavailable ({e}) — deals_kenya.csv used")
+        return None
+    if not camps:
+        return None
+    starts = sorted({c["start"] for c in camps})
+    out, n = {}, 0
+    for c in camps:
+        tier = f"Tier {3 + starts.index(c['start'])}"
+        for r in c["rows"]:
+            n += 1
+            prod = str(r.get("family") or r.get("product") or "").strip()
+            loc = _SHOP_TO_LOC.get(str(r.get("shop") or "").strip().upper())
+            reg = re.sub(r"(?i)^deals? of the week\s*", "", str(r.get("label") or "")).strip() or None
+            k = (prod.upper(), tier, c["start"], c["end"])
+            e = out.setdefault(k, {"product": prod, "tier": tier, "orig": int(round(r["was_incl"] or 0)),
+                                   "now": int(round(r["deal_incl"] or 0)), "disc": 0, "locations": [],
+                                   "start": c["start"].isoformat(), "end": c["end"].isoformat(), "region": reg,
+                                   "source": "Odoo"})
+            e.setdefault("_was", []).append(int(round(r["was_incl"] or 0)))
+            e.setdefault("_now", []).append(int(round(r["deal_incl"] or 0)))
+            if loc and loc not in e["locations"]:
+                e["locations"].append(loc)
+    import collections as _co
+    for e in out.values():                                   # the most common till price (one odd colour can't skew it)
+        e["orig"] = _co.Counter(e.pop("_was")).most_common(1)[0][0]
+        e["now"] = _co.Counter(e.pop("_now")).most_common(1)[0][0]
+        e["disc"] = max(e["orig"] - e["now"], 0)
+    print(f"  Deals of the Week for {month_name}: Odoo (POS Requests > Deals) — {len(camps)} rounds, "
+          f"{len(out)} bag deals, {n} till rows")
+    return out, n
+
+
 def _read_deals(month_name):
     """Power Deals & Deal of the Week for the given month (Kenya sheet). Columns:
     A Tier · B Month · C Product · D Location · E Type · F Original · G Current · H Discount.
@@ -868,6 +920,13 @@ def _read_deals(month_name):
             if loc and loc not in e["locations"]:
                 e["locations"].append(loc)
 
+    # From Nov 2026 the Deals of the Week come from Odoo (POS Requests > Deals, by each round's dates; user,
+    # 6 Dec 2026): they replace the poster rows, so a finished round never shows as still running.
+    odoo_dow = _odoo_dow(month_name)
+    if odoo_dow is not None:
+        dow, dow_rows = odoo_dow
+        DOW_MIRROR = {}                                      # Odoo lists every till itself
+
     # A mirror shop inherits every DoW product its parent runs.
     for parent, shops in DOW_MIRROR.items():
         for e in dow.values():
@@ -909,6 +968,24 @@ _COMBO_PHRASE_ALIAS = {"LAPTOP BACKPACK": "CODE 3", "STANDARD TRAVEL": "STANDARD
                        "NEO MAN BAG": "NEO MAN", "CAIRO BACKPACK": "CAIRO BP",
                        # Jade first, so "JADE BRIEFCASE" → JADE before BRIEFCASE is rewritten
                        "JADE BRIEFCASE": "JADE", "BRIEFCASE": "BRIEF CASE"}
+
+
+_HUB_NAMES = None
+
+
+def hub_names():
+    """UPPER names of the combo products shops made in the request hub (pos_combo_request; head-office
+    '<Month> <year> poster deal' combos left out) — the Kenya self-made rule (user, 6 Dec 2026). None if offline."""
+    global _HUB_NAMES
+    if _HUB_NAMES is None:
+        df = db.run_query("""
+            SELECT DISTINCT UPPER(TRIM(pt."name")) AS n FROM pos_combo_request r
+            JOIN product_template pt ON pt.id = r.combo_product_id
+            WHERE COALESCE(r.reason, '') NOT ILIKE '%%poster deal%%'""")
+        if df is None:
+            return None
+        _HUB_NAMES = set(df["n"])
+    return _HUB_NAMES
 
 
 def _combo_norm_option(opt):
@@ -1637,7 +1714,7 @@ def _apply_receipt_offers(regions, m_start, m_end, stocks):
                                              month_name=m_start.strftime("%B")) or {}
         reg["goal"] = _region_goal(summ, prev, m_start, m_end, last_wk)
         reg["tillTarget"] = _till_targets(key, m_start, m_end, summ, prev, reg.get("currency", ""))
-        print(f"  {reg['label']}: offers from offers_monthly.csv — running {reg['receipts']['runningCount']}, "
+        print(f"  {reg['label']}: combos from the request hub poster deals (else offers_monthly.csv) — running {reg['receipts']['runningCount']}, "
               f"self-made {reg['receipts']['selfMadeCount']}, bulk receipts {summ['bulk']['receipts']}")
 
 
@@ -1667,10 +1744,10 @@ def build_payload(m_start, m_end):
             # Grey + Jumbo Black Combo" all count. A Jumbo + a *different* bag matches no
             # sheet combo, so it stays self-made. Fall back to the old heuristic only if
             # the sheet is missing.
-            if sheet_slots:
-                is_running = _matches_sheet(row["name"], sheet_slots) is not None
-            else:
-                is_running = bool(r["include_all"]) and not is_cbr
+            # Kenya rule (user, 6 Dec 2026): a combo made in the request hub (a CBR, not a head-office
+            # poster deal) and sold = SELF-MADE; every other combo sold = RUNNING. The month's list only
+            # names the running cards (_matches_sheet below).
+            is_running = not is_cbr
             if is_running:
                 row["tmpl"] = int(r["tmpl_id"]) if pd.notna(r["tmpl_id"]) else None
                 running.append(row)
@@ -2095,6 +2172,41 @@ def build_payload(m_start, m_end):
             "usage": usage_by_label.get(_sheet_lbl),
             "sheetLabel": _sheet_lbl,
         })
+
+    # Every combo on the month's list gets a card, sold or not (user, 6 Dec 2026): a listed combo with no sale yet
+    # gets a 0 card with its bags' stock and its combo-button row, flagged notSold.
+    try:
+        from lib import offer_data
+        _have = {rc["sheetLabel"] for rc in running_cards if rc.get("sheetLabel")}
+        for _o in offer_data.month_rows("offers_monthly.csv", m_start.strftime("%B"), m_start.year):
+            if _o["Market"].strip().lower() != "kenya" or _o["Type"].strip().lower() != "combo":
+                continue
+            _lbl = _matches_sheet(_o["Name"], sheet_slots) or _o["Name"].strip()
+            if _lbl in _have:
+                continue
+            _have.add(_lbl)
+            all_b, picks = _combo_bags(_o.get("Bags") or _o["Name"])
+            bags = [{"name": b, "stock": stock_map.get(b, 0), "star": b in picks, "sold": 0,
+                     "tok": _combo_norm_option(b)} for b in all_b]
+            raw_r = sum(bag_targets.get(b, {}).get("remaining", 0) for b in picks)
+            remaining = int(round(raw_r / 2))
+            try:
+                _price = int(float(str(_o.get("Now") or 0).replace(",", "")))
+            except ValueError:
+                _price = 0
+            weeks = [{"label": "Wk %d" % i, "sold": 0} for i in range(1, max_wk + 1)]
+            running_cards.append({
+                "name": _lbl, "price": _price, "value": 0, "colourOptions": 0, "weeks": weeks, "total": 0, "avg": 0,
+                "bags": bags, "totalStock": sum(b["stock"] for b in bags),
+                "target": int(round(sum(bag_targets.get(b, {}).get("target", 0) for b in picks) / 2)),
+                "remaining": remaining, "weekTgt": int(-(-remaining // weeks_left)) if weeks_left else remaining,
+                "diff": 0, "connections": [], "connUnits": 0, "connValue": 0, "connCombos": 0,
+                "lastLabel": weeks[-1]["label"] if weeks else "Wk 1",
+                "prevLabel": weeks[-2]["label"] if len(weeks) > 1 else (weeks[-1]["label"] if weeks else "Wk 1"),
+                "usage": usage_by_label.get(_lbl), "sheetLabel": _lbl, "notSold": True,
+            })
+    except Exception as _e:                                  # noqa: BLE001
+        print(f"  WARNING: unsold list combos not added ({_e})")
 
     for row in running:            # tmpl(s) were only needed to build the cards
         row.pop("tmpl", None)

@@ -3,6 +3,8 @@
 - **Generator:** `bags_on_offer.py` (reads `bags_offer_source.json`, written by `self_made_combos.py`)
 - **HTML:** `bags_on_offer.html`
 - **Data markers:** `<!-- BOO_DATA_START -->…<!-- BOO_DATA_END -->` (const `BOO`)
+- **Offers vs Odoo panel** (HIDDEN since 7 Dec 2026; see docs/offer-check.md) (under the KPI tiles, 6 Dec 2026): the month's offer lists checked against Odoo, plus the
+  Supabase archive; `BOO.offerCheck` from `lib/offer_check.py`. Spec: [offer-check.md](offer-check.md).
 - **Scope:** **Kenya, Tanzania (Sinza) and Uganda on one page** (9 Oct 2026). Kenya = every till except
   `sinza`, `dar-es-alam`, `uganda`, plus Kenya corporate invoices. Tanzania and Uganda come from their till
   receipts (see *Three countries, one page*). The shops-vs-target table and the two bag tables stay Kenya.
@@ -512,3 +514,10 @@ live by running `self_made_combos.fetch()`.
 ## Corporate-lead till orders
 
 **Corporate-lead till orders (16 Oct 2026, user's call — revised the same day):** when a client the **Corporate team** brought in (a Corporate-app lead) pays at a shop till, the sale is **credited to that shop** like any till sale, but it's still marked as a Corporate lead (October: ESK Company, HAZINA/29958 + 29613, KES 1,707,197 → Hazina, "Corporate app lead 17 Sep · Scola Mithiri"). One that hasn't paid yet goes to the shop that hunted it (quote note → bought there before → client's town), still noted as a Corporate lead; with no shop link it isn't shown at all until something is paid at a till. Here: they count in the shop's till revenue (shop vs target) and its bag lines, like any till sale.
+
+## Bag of month row and Odoo monthly offers (6 Dec 2026, user's call)
+
+- **Bag of month** (`BOTM`) is its own offer-type row, after Deal of wk, counted as on offer: a Kenya single sale on
+  an Odoo deal labelled "Bag of the Month" (`lib/odoo_deals.campaigns`). Order: Power Deal → Deal of the Week → Bag of
+  the Month → Mid-month offer.
+- A Kenya sale on an Odoo **monthly offer** (`pos_monthly_offer`) is a single: Mid-month offers, part "Listed singles".

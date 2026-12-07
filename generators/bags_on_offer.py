@@ -231,8 +231,8 @@ WHERE {_KD} BETWEEN :s AND :e AND p.state IN ('done', 'invoiced', 'paid') AND pl
 # Week; a combo bag sold singly is the fallback.
 # On offer (9 Oct 2026) = combo sales + Power Deal + Deal of the Week + Mid-month offers (a timed-offer sale
 # or a new product). A combo bag bought on its own is NOT on offer (full-price single) — docs/bags-on-offer.md.
-_SOURCE_ORDER = ["Power Deal", "Deal of the Week", "Mid-month offer"]
-_TAG_ORDER = ["Timed offer", "Power Deal", "Deal of the Week", "Mid-month offer", "Combo component"]   # which offers a bag is in
+_SOURCE_ORDER = ["Power Deal", "Deal of the Week", "Bag of the Month", "Mid-month offer"]
+_TAG_ORDER = ["Timed offer", "Power Deal", "Deal of the Week", "Bag of the Month", "Mid-month offer", "Combo component"]   # which offers a bag is in
 _NON_KENYA = ("SINZA", "DAR-ES-ALAM", "UGANDA", "?")
 # Shop-table keys for the two other countries: Tanzania's Sinza + Dar-es-Salaam tills show as one
 # "Sinza" row (as everywhere else on the page), Uganda as "Uganda" — both in the Diaspora region.
@@ -249,10 +249,10 @@ _OTHER_GROUPS = (("GIFT BAG", "Gift bags"), ("SAMPLE", "Samples"))
 # Rows, in display order. Every sale lands in exactly one (see docs/bags-on-offer.md).
 # All three countries (9 Oct 2026): Power deals / Deal of wk / Corporate / Samples / Gift bags are Kenya only.
 OFFER_ROWS = [("OFF", "Not on offer"), ("POWER", "Power deals"), ("COMBOS", "Combos"),
-              ("DOW", "Deal of wk"), ("CORP", "Corporate"), ("MID", "Mid-month offers"),
+              ("DOW", "Deal of wk"), ("BOTM", "Bag of month"), ("CORP", "Corporate"), ("MID", "Mid-month offers"),
               ("SAMPLE", "Samples"), ("GIFT", "Gift bags")]
 _ROW_OF_SOURCE = {"Combo sale": "COMBOS", "Power Deal": "POWER", "Deal of the Week": "DOW",
-                  "Mid-month offer": "MID"}
+                  "Bag of the Month": "BOTM", "Mid-month offer": "MID"}
 _ROW_OF_OTHER = {"Gift bags": "GIFT", "Samples": "SAMPLE"}
 COUNTRIES = ["Kenya", "Tanzania", "Uganda"]
 # The 18 bag categories (offer sheet, bag_names tab) — "Top 5" + "Other 13".
@@ -457,7 +457,7 @@ def _market_records(lo, hi, infer, new_of, new_names):
             d = _as_date(rec["d"])
             mn = d.strftime("%B")
             if mn not in listed:
-                offers = rc.load_offers(mn, mk) or {}
+                offers = rc.load_offers(mn, mk, d.year) or {}
                 listed[mn] = offers.get("singles", [])          # colour-aware: rc.single_offer
                 running[mn] = [o["slots"] for o in offers.get("combos", [])]
             combos, left = rc._groups(rec["bags"], rec.get("fixed"))
@@ -602,8 +602,8 @@ def _build_period(w, lines, till, corp, target_rows, classify, extra_off, month_
         row = ("OFF" if side == "off" else _ROW_OF_SOURCE.get(srcs[0]) if side == "on"
                else _ROW_OF_OTHER.get(srcs[0]) if side == "oth" else None)
         if row == "MID":
-            add_mid("Runway bags" if "Runway" in offers else "New products" if is_new else "Timed offers",
-                    bag, u, rev)
+            add_mid("Runway bags" if "Runway" in offers else "New products" if is_new
+                    else "Listed singles" if r.get("timed") == "single" else "Timed offers", bag, u, rev)
         if row:
             add_mtx(row, seg_of(r["name"], side, bag, srcs), u, rev)
             if w["trend"] == "week":                         # offer type per week of the month
@@ -961,10 +961,13 @@ def fetch():
             srcs = [x for x in ("Power Deal",) if x in static]
             if dow_ok:
                 srcs.append("Deal of the Week")
+            if not srcs and timed == "botm":                 # an Odoo Bag of the Month deal (6 Dec 2026)
+                srcs.append("Bag of the Month")
             if not srcs and (timed or is_new):
                 srcs.append("Mid-month offer")
-            mid = timed and timed != "dow"
+            mid = timed and timed not in ("dow", "botm")
             all_offers = sorted(set(static) | ({"Deal of the Week"} if runs or timed == "dow" else set())
+                                | ({"Bag of the Month"} if timed == "botm" else set())
                                 | ({"Timed offer"} if mid or bt in timed_bags else set())
                                 | ({"Mid-month offer"} if mid or is_new or bt in timed_bags else set()),
                                 key=lambda x: _TAG_ORDER.index(x) if x in _TAG_ORDER else 99)
@@ -1043,17 +1046,22 @@ def fetch():
     if o_lo <= hi:                                           # Nov 2026 on: Odoo's deals (lib/odoo_deals)
         deal_rows = odoo_deals.deals(o_lo, hi)
         idx = odoo_deals.index(deal_rows)
-        dow = {s for c in odoo_deals.campaigns(deal_rows) if c["kind"] == "dow" for s in c["srcs"]}
+        camps = odoo_deals.campaigns(deal_rows)
+        dow = {s for c in camps if c["kind"] == "dow" for s in c["srcs"]}
+        botm = {s for c in camps if c["name"] == "Bag of the Month" for s in c["srcs"]}
         sql = TIMED_SQL + " AND " + odoo_deals.on_offer_sql()
         for r in need(sql, {"s": o_lo.isoformat(), "e": hi.isoformat()}).to_dict("records"):
             kind, bt = base(str(r["name"]))[:2]
             on = odoo_deals.deals_on(idx, r["cfg"], r["pid"], _as_date(r["d"]))
             if kind != "bag" or not on:
                 continue
-            kd = "dow" if on & dow else "mid"
+            # kind: Deal of the Week › Bag of the Month › an Odoo monthly offer ("single", the listed singles,
+            # user 6 Dec 2026) › any other deal ("mid", a timed offer)
+            kd = ("dow" if on & dow else "botm" if on & botm
+                  else "single" if all(x.startswith("M") for x in on) else "mid")
             timed_lines[r["line_id"]] = (str(r["shop"]), str(r["name"]), _as_date(r["d"]),
                                          int(r["units"] or 0), int(r["revenue"] or 0), kd)
-            if kd == "mid":
+            if kd in ("mid", "single"):
                 timed_bags.add(bt)
         timed_names.append("Odoo deals")
     for o in _timed_offers():                                # before Nov 2026: timed_offers_config.json
@@ -1131,7 +1139,13 @@ def fetch():
             if not bags:                                     # returned combo: no sub-lines → the name's slots
                 bags = [(re.sub(r"\s+COMBO$", "", re.split(r"\s+OR\s+", x.strip())[0]).strip(), u)
                         for x in name.split("+") if x.strip()]
-            lbl = smc._matches_sheet(name, slots_for(d))
+            # Kenya (user, 6 Dec 2026): made in the request hub = self-made; any other combo = running,
+            # named by the month's list when it is on it
+            hub = smc.hub_names()
+            if hub is None:
+                lbl = smc._matches_sheet(name, slots_for(d))
+            else:
+                lbl = None if re.sub(r"\s+", " ", name.strip().upper()) in hub else (smc._matches_sheet(name, slots_for(d)) or name)
             if lbl is not None:
                 run_by.append({"d": d, "combo": lbl, "bags": bags})
                 lines.append({"shop": shop, "name": name, "d": d, "units": sum(n for _, n in bags), "revenue": rev})
@@ -1341,7 +1355,7 @@ def inject(payload):
 
 # The month's on / off offer split, for the Price per Bag card (forward_projections.py reads it).
 OFFER_MIX_JSON = paths.data("offer_mix.json")
-_ON_KEYS = ("POWER", "COMBOS", "DOW", "MID")          # = totals.on (Corporate, Samples, Gift bags are 'others')
+_ON_KEYS = ("POWER", "COMBOS", "DOW", "BOTM", "MID")          # = totals.on (Corporate, Samples, Gift bags are 'others')
 
 
 def save_offer_mix(payload):
@@ -1384,6 +1398,16 @@ def main():
     payload = fetch()
     if payload is None:                                      # fetch() printed why; keep the last good page
         sys.exit(1)
+    # Offers vs Odoo + the Supabase archive (lib/offer_check, docs/offer-check.md); a failed check never stops the page
+    try:
+        from lib import offer_check
+        payload["offerCheck"] = offer_check.run()
+        oc = payload["offerCheck"]
+        print(f"  Offer check: {oc['ok']} of {oc['checked']} offer lines match Odoo; "
+              f"Supabase {(oc.get('supabase') or {}).get('state')}. Exceptions: data/offer_exceptions.csv")
+    except Exception as e:                                   # noqa: BLE001
+        print(f"  WARNING: offer check skipped: {e}")
+        payload["offerCheck"] = {"error": str(e)[:200]}
     inject(payload)
     save_offer_mix(payload)
     print(f"bags_on_offer.html updated — {payload['month']} (Kenya, Tanzania, Uganda).")

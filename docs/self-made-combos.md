@@ -225,6 +225,16 @@ category word ("Jamela handbag", "Kai backpack"). Matching:
   (`powerSoldExCombo`, `dowSoldExCombo`). The **cards still render** every deal, and the
   Discount KPI still uses every deal.
 
+### Deals of the Week from Odoo (from Nov 2026; user's call 6 Dec 2026)
+
+`_odoo_dow()` builds the month's Deals of the Week from Odoo (POS Requests > Deals, `lib/odoo_deals`, label
+"Deals of the Week <region>") and replaces the poster rows of deals_kenya.csv for them, so a finished round never
+shows as still running. Each round touching the month (by its start date) is a wave: Tier 3, 4, … in date order,
+shown as "Regional <start>" (December 2026: Regional 22 Nov = 22 Nov to 5 Dec, 20 bags; Regional 6 Dec = 6 to 19 Dec,
+17 bags). Locations = the tills on the request (no DOW_MIRROR); was / now = the most common till price; region = the
+label. Power Deals still come from the month's list (deals_kenya.csv); Odoo prices them through the bags' list price.
+Odoo offline → deals_kenya.csv as before.
+
 ### Regional Deals of the Week (from Sun 25 Oct 2026, user's call)
 
 The Deal of the Week changed from per-shop lists in two phases (Tier 1 = Wk 1–2, Tier 2 = Wk 3 on) to **one list
@@ -690,6 +700,38 @@ dropdown, so a compact toggle — **Lifetime / Monthly / Last week / Waiting now
 cards (remembered in this browser).
 **Colours:** each bag entry carries `colours: [[colour, people, [[shop, people], …]], …]`, high → low;
 the colour is the colour **family** (`lib/colours.family` — Maroon → Red, Choco → Brown), like every other colour on this page. A request whose product has no colour shows as "No colour".
+
+## Every offer this month, sold or not — removed from this page (6 Dec 2026, user's call)
+
+The panel was added and then removed the same day; the list lives on Bags on Offer ("Offers vs Odoo" panel,
+docs/offer-check.md). The running combo cards still show every listed combo, sold or not (section below).
+
+## Running combo cards: every listed combo, sold or not (6 Dec 2026, user's call)
+
+Kenya's **Running combos** cards (`runningCards`) also hold each combo on the month's list (`offers_monthly.csv`,
+Kenya, Combo) that has not sold yet: a 0 card with its bags' stock (from the list's `Bags`), the combo-button row,
+the weekly target, `notSold: true` and the advice "not sold yet this month". Sinza and Uganda cards already list
+every listed combo and single. The page totals (runTotals, 9 running combos) still count sold combos only.
+
+## Power Deal cards are numbered (7 Dec 2026, user's call)
+In the Power deals view, the tiles and the list cards show their place in the current Sort order ("1.", "2.", ...),
+like the combo cards. `dealRows` numbers its rows too, but the Deal of the Week table is not on the page now.
+
+## Running vs self-made: the request hub rule (6 Dec 2026, user's call)
+
+| Market | Running combos | Self-made combos |
+|---|---|---|
+| Kenya | every combo product sold that was NOT made in the request hub | a combo product made in the request hub (`pos_combo_request`, a CBR) and sold |
+| Sinza, Uganda | the request hub's head-office combos for the month: `reason` starts "<Month> <year> poster deal" at that market's tills (`lib/receipt_combos.hub_combos`) | every other combo found on a receipt |
+
+- Head-office poster deals are never self-made, in any market (`hub_names()` and the `cbr` CTE leave them out).
+- The month's list (`offers_monthly.csv`) now only gives names: a Kenya running combo takes its list label when it
+  matches; a Sinza / Uganda hub combo with the same bags and price takes the list row's name and KSH figures.
+- A month with no poster deals in the hub (November 2026 and before) uses the list's combos, as before.
+- When the month has a shared list, only hub combos on it run (user, 6 Dec 2026: Sinza Alpha + Antitheft + Man Bag
+  runs at 158,000; the hub's 120,000 copy does not). A receipt with those bags at any price counts as that combo.
+- Two running combos with the same bags: a receipt goes to the one nearest its price.
+- December 2026 impact: Kenya 1 unit moved (Sierra Wooven Black + Nizana Black, a Starmall CBR, to self-made);
 
 ## Sinza & Uganda — combos counted from receipts (Oct 2026)
 

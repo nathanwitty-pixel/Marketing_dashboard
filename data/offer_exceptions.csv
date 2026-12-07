@@ -1,0 +1,4 @@
+﻿Month,Market,List,Offer,Sheet price,Odoo match,Odoo price,Status,What to fix
+December 2026,Kenya,Bag of the Month,Mini Maya Wooven Black,"1,200","15 tills, was 1,600","1,200",Not live everywhere,no live price rule at KISII (the till charges the normal price or another rule)
+December 2026,Kenya,Bag of the Month,Mini Maya Wooven Maroon,"1,200","15 tills, was 1,600","1,200",Not live everywhere,no live price rule at KISII (the till charges the normal price or another rule)
+December 2026,All,Supabase archive,2026-11,,,,down,"connection to server at ""aws-0-eu-north-1.pooler.supabase.com"" (16.16.102.12), port 5432 failed: timeout expired (the project is probably paused: restore it in the Supabase dashboard)"

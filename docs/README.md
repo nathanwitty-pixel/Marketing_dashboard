@@ -101,7 +101,15 @@ On a click, if the chosen menu has a saved view, it shows **at once** in front o
 small "Last view, updating…" badge) while Streamlit builds the live page; when the live page has drawn
 (`__dashReveal`) the saved view fades out. No saved view yet (first visit on that browser) → the old behaviour: the
 current page dims, then the new one fades in. The saved view isn't clickable (it's a picture of the last state); the
-10-second safety net still removes it.
+30-second safety net still removes it.
+
+**6 Dec 2026 fixes (user: "let me scroll while it loads; never show another menu's data"):**
+- Saved views are keyed by the page **name** + theme (`window.__dashKey`, the tab's `data-page`), not the tab position:
+  position keys showed another menu's view after the menu list changed. IndexedDB `denri-dash` v2 drops the old store.
+- The saved view **scrolls** (wheel / touch) while the live page builds; it is a sandboxed frame (no scripts, no
+  navigation) and its links / buttons do nothing.
+- No saved view yet → a plain cover with "Loading <menu>…" from the menu bar down, so the old menu never shows under
+  the new tab. The cover starts under the menu bar (no strip of the old page shows).
 
 ## How the dashboard is built
 
@@ -285,6 +293,7 @@ Reject Sale); this table is the per-menu spec index.
 | 3 | Timed Offers Analytics | [timed-offers.md](timed-offers.md) | `timed_offers.py` | `timed_offers.html` |
 | 4 | Self made combos vs running combos | [self-made-combos.md](self-made-combos.md) | `self_made_combos.py` (+ `offer_data.py`) | `self_made_combos.html` |
 | 5 | Bags on offer vs not on offer | [bags-on-offer.md](bags-on-offer.md) | `bags_on_offer.py` (reads `bags_offer_source.json` from `self_made_combos.py`) | `bags_on_offer.html` |
+| 5c | Offers vs Odoo panel (on the Bags on Offer page) + Supabase archive check | [offer-check.md](offer-check.md) | `lib/offer_check.py` (run by `bags_on_offer.py`) | `bags_on_offer.html`, `data/offer_exceptions.csv` |
 | 5a | Shop Stock Levels (min / max per shop · stocks report · next-month preparedness · OOS leads) | [shop-stock-levels.md](shop-stock-levels.md) | `shop_stock_levels.py` | `shop_stock_levels.html` |
 | 5b | Bag Tracking (the chosen bags: Kenya shop stock at the start vs now · sold / received since · price was → now) | [bag-tracking.md](bag-tracking.md) | `bag_tracking.py` (config `bag_tracking.json`, frozen start stock `bag_tracking_baseline.json`) | `bag_tracking.html` |
 | 6 | Posting – Sales Yields from Accurate Posting | [posting-yields.md](posting-yields.md) | `posting_yields.py` | `posting_yields.html` |
