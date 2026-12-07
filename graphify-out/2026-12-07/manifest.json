@@ -714,8 +714,8 @@
     "semantic_hash": ""
   },
   "data/new_products_weekly_history.json": {
-    "mtime": 1796586643.1664903,
-    "seen": 1796586988.4475236,
+    "mtime": 1796612831.649012,
+    "seen": 1796613142.802651,
     "ast_hash": "67f2826069fa0b624d4b34502b8bb902",
     "semantic_hash": ""
   },
@@ -1080,9 +1080,9 @@
     "semantic_hash": ""
   },
   "html/new_products.html": {
-    "mtime": 1796586690.5962653,
-    "seen": 1796586988.4746344,
-    "ast_hash": "f9c8a85977a7b7b04da07313ceae6c5c",
+    "mtime": 1796612881.9880517,
+    "seen": 1796613142.824438,
+    "ast_hash": "ca3b2662d4b9486a92f6b6c434b49660",
     "semantic_hash": ""
   },
   "html/offer_picking.html": {
@@ -1500,9 +1500,9 @@
     "semantic_hash": ""
   },
   "data/marketing_posts_backup.json": {
-    "mtime": 1796611951.2600956,
-    "seen": 1796612477.1308913,
-    "ast_hash": "ee290c700d8765f7e555ac8ca80509f9",
+    "mtime": 1796612815.5369089,
+    "seen": 1796613142.8025453,
+    "ast_hash": "223e935c4418e7b3d4a2cd6ed8a49aa6",
     "semantic_hash": ""
   },
   "data/bag_tracking.json": {
@@ -1626,15 +1626,15 @@
     "semantic_hash": ""
   },
   "docs/weekly-report.md": {
-    "mtime": 1796612465.463102,
-    "seen": 1796612477.151484,
-    "ast_hash": "633a7b43784271a9e9ee9a1f8b74a784",
+    "mtime": 1796613462.8983743,
+    "seen": 1796613472.8941872,
+    "ast_hash": "e812d7fcf762cb779d5eec46104af5f5",
     "semantic_hash": ""
   },
   "html/weekly_report.html": {
-    "mtime": 1796612447.8803704,
-    "seen": 1796612477.1532757,
-    "ast_hash": "dc314c7c4f4390ac3bd4e7e6b6361d68",
+    "mtime": 1796613448.826176,
+    "seen": 1796613472.896236,
+    "ast_hash": "de840c493adf2915ceaaf7d28018fcd7",
     "semantic_hash": ""
   },
   "lib/weekly_products.py": {
@@ -1662,15 +1662,15 @@
     "semantic_hash": ""
   },
   "lib/weekly_newproducts.py": {
-    "mtime": 1796611893.6299815,
-    "seen": 1796612477.1395917,
-    "ast_hash": "835a9833b858bcf896c738d024da98ae",
+    "mtime": 1796612949.97938,
+    "seen": 1796613142.811525,
+    "ast_hash": "a02ce672bcddbe5869268798928520fb",
     "semantic_hash": ""
   },
   "lib/weekly_combos.py": {
-    "mtime": 1796612346.316975,
-    "seen": 1796612477.139494,
-    "ast_hash": "3b0768cb85ae0513d1b87ef2d4d2276b",
+    "mtime": 1796613343.724952,
+    "seen": 1796613472.8820915,
+    "ast_hash": "8ab9fc8214f25316d6910b2a5102e15e",
     "semantic_hash": ""
   },
   "lib/weekly_sales.py": {
