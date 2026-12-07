@@ -1612,7 +1612,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 112,
-      "community_name": "build_offer",
+      "community_name": "timed_offers.py",
       "file_type": "code",
       "norm_label": "build_offer()",
       "source_file": "generators/timed_offers.py",
@@ -1624,7 +1624,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 112,
-      "community_name": "build_offer",
+      "community_name": "timed_offers.py",
       "file_type": "code",
       "norm_label": "_avg()",
       "source_file": "generators/timed_offers.py",
@@ -1636,7 +1636,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 112,
-      "community_name": "build_offer",
+      "community_name": "timed_offers.py",
       "file_type": "code",
       "norm_label": "_bulk_qty()",
       "source_file": "generators/timed_offers.py",
@@ -1648,7 +1648,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 112,
-      "community_name": "build_offer",
+      "community_name": "timed_offers.py",
       "file_type": "code",
       "norm_label": "_fmt_time()",
       "source_file": "generators/timed_offers.py",
@@ -1660,7 +1660,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 112,
-      "community_name": "build_offer",
+      "community_name": "timed_offers.py",
       "file_type": "code",
       "norm_label": "_sum()",
       "source_file": "generators/timed_offers.py",
@@ -1672,11 +1672,23 @@
       "_callable": true,
       "_origin": "ast",
       "community": 112,
-      "community_name": "build_offer",
+      "community_name": "timed_offers.py",
       "file_type": "code",
       "norm_label": "_wk_start()",
       "source_file": "generators/timed_offers.py",
       "source_location": "L1155"
+    },
+    {
+      "id": "generators_timed_offers_fmt_int",
+      "label": "fmt_int()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 112,
+      "community_name": "timed_offers.py",
+      "file_type": "code",
+      "norm_label": "fmt_int()",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L59"
     },
     {
       "id": "generators_timed_offers_name_sql",
@@ -1684,11 +1696,59 @@
       "_callable": true,
       "_origin": "ast",
       "community": 112,
-      "community_name": "build_offer",
+      "community_name": "timed_offers.py",
       "file_type": "code",
       "norm_label": "_name_sql()",
       "source_file": "generators/timed_offers.py",
       "source_location": "L194"
+    },
+    {
+      "id": "generators_timed_offers_odoo_bag_daily_value",
+      "label": "odoo_bag_daily_value()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 112,
+      "community_name": "timed_offers.py",
+      "file_type": "code",
+      "norm_label": "odoo_bag_daily_value()",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L681"
+    },
+    {
+      "id": "generators_timed_offers_odoo_bag_prices",
+      "label": "odoo_bag_prices()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 112,
+      "community_name": "timed_offers.py",
+      "file_type": "code",
+      "norm_label": "odoo_bag_prices()",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L347"
+    },
+    {
+      "id": "generators_timed_offers_odoo_bulk_lines",
+      "label": "odoo_bulk_lines()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 112,
+      "community_name": "timed_offers.py",
+      "file_type": "code",
+      "norm_label": "odoo_bulk_lines()",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L383"
+    },
+    {
+      "id": "generators_timed_offers_odoo_daily_kenya",
+      "label": "odoo_daily_kenya()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 112,
+      "community_name": "timed_offers.py",
+      "file_type": "code",
+      "norm_label": "odoo_daily_kenya()",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L307"
     },
     {
       "id": "generators_timed_offers_odoo_list_price",
@@ -1696,7 +1756,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 112,
-      "community_name": "build_offer",
+      "community_name": "timed_offers.py",
       "file_type": "code",
       "norm_label": "odoo_list_price()",
       "source_file": "generators/timed_offers.py",
@@ -1708,11 +1768,23 @@
       "_callable": true,
       "_origin": "ast",
       "community": 112,
-      "community_name": "build_offer",
+      "community_name": "timed_offers.py",
       "file_type": "code",
       "norm_label": "odoo_offer_price()",
       "source_file": "generators/timed_offers.py",
       "source_location": "L661"
+    },
+    {
+      "id": "generators_timed_offers_odoo_window_sales",
+      "label": "odoo_window_sales()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 112,
+      "community_name": "timed_offers.py",
+      "file_type": "code",
+      "norm_label": "odoo_window_sales()",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L261"
     },
     {
       "id": "generators_timed_offers_offer_kenya_posts",
@@ -1720,11 +1792,23 @@
       "_callable": true,
       "_origin": "ast",
       "community": 112,
-      "community_name": "build_offer",
+      "community_name": "timed_offers.py",
       "file_type": "code",
       "norm_label": "offer_kenya_posts()",
       "source_file": "generators/timed_offers.py",
       "source_location": "L728"
+    },
+    {
+      "id": "generators_timed_offers_ok",
+      "label": "_ok()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 112,
+      "community_name": "timed_offers.py",
+      "file_type": "code",
+      "norm_label": "_ok()",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L225"
     },
     {
       "id": "generators_timed_offers_post_window",
@@ -1732,7 +1816,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 112,
-      "community_name": "build_offer",
+      "community_name": "timed_offers.py",
       "file_type": "code",
       "norm_label": "post_window()",
       "source_file": "generators/timed_offers.py",
@@ -1744,11 +1828,23 @@
       "_callable": true,
       "_origin": "ast",
       "community": 112,
-      "community_name": "build_offer",
+      "community_name": "timed_offers.py",
       "file_type": "code",
       "norm_label": "_price_sql()",
       "source_file": "generators/timed_offers.py",
       "source_location": "L182"
+    },
+    {
+      "id": "generators_timed_offers_q",
+      "label": "_q()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 112,
+      "community_name": "timed_offers.py",
+      "file_type": "code",
+      "norm_label": "_q()",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L43"
     },
     {
       "id": "generators_timed_offers_shop_sql",
@@ -1756,7 +1852,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 112,
-      "community_name": "build_offer",
+      "community_name": "timed_offers.py",
       "file_type": "code",
       "norm_label": "_shop_sql()",
       "source_file": "generators/timed_offers.py",
@@ -1768,7 +1864,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 112,
-      "community_name": "build_offer",
+      "community_name": "timed_offers.py",
       "file_type": "code",
       "norm_label": "_time_sql()",
       "source_file": "generators/timed_offers.py",
@@ -1780,7 +1876,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 112,
-      "community_name": "build_offer",
+      "community_name": "timed_offers.py",
       "file_type": "code",
       "norm_label": "_win_label()",
       "source_file": "generators/timed_offers.py",
@@ -1979,16 +2075,52 @@
       "source_location": "L289"
     },
     {
-      "id": "lib_odoo_deals_campaigns",
-      "label": "campaigns()",
+      "id": "generators_timed_offers_day",
+      "label": "_day()",
       "_callable": true,
       "_origin": "ast",
       "community": 12,
       "community_name": "test_offers_odoo.py",
       "file_type": "code",
-      "norm_label": "campaigns()",
+      "norm_label": "_day()",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L232"
+    },
+    {
+      "id": "generators_timed_offers_deal_flags",
+      "label": "_deal_flags()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 12,
+      "community_name": "test_offers_odoo.py",
+      "file_type": "code",
+      "norm_label": "_deal_flags()",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L216"
+    },
+    {
+      "id": "lib_odoo_deals_deals_on",
+      "label": "deals_on()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 12,
+      "community_name": "test_offers_odoo.py",
+      "file_type": "code",
+      "norm_label": "deals_on()",
       "source_file": "lib/odoo_deals.py",
-      "source_location": "L109"
+      "source_location": "L98"
+    },
+    {
+      "id": "lib_odoo_deals_index",
+      "label": "index()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 12,
+      "community_name": "test_offers_odoo.py",
+      "file_type": "code",
+      "norm_label": "index()",
+      "source_file": "lib/odoo_deals.py",
+      "source_location": "L90"
     },
     {
       "id": "tests_test_offers_odoo_row",
@@ -2109,6 +2241,30 @@
       "norm_label": "test_one_day_label()",
       "source_file": "tests/test_offers_odoo.py",
       "source_location": "L110"
+    },
+    {
+      "id": "tests_test_offers_odoo_test_sale_on_deal_day_at_that_till_is_on_offer",
+      "label": "test_sale_on_deal_day_at_that_till_is_on_offer()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 12,
+      "community_name": "test_offers_odoo.py",
+      "file_type": "code",
+      "norm_label": "test_sale_on_deal_day_at_that_till_is_on_offer()",
+      "source_file": "tests/test_offers_odoo.py",
+      "source_location": "L29"
+    },
+    {
+      "id": "tests_test_offers_odoo_test_same_bag_other_till_or_day_is_not_on_offer",
+      "label": "test_same_bag_other_till_or_day_is_not_on_offer()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 12,
+      "community_name": "test_offers_odoo.py",
+      "file_type": "code",
+      "norm_label": "test_same_bag_other_till_or_day_is_not_on_offer()",
+      "source_file": "tests/test_offers_odoo.py",
+      "source_location": "L34"
     },
     {
       "id": "lib_ads_campaigns",
@@ -2289,6 +2445,78 @@
       "norm_label": "_as_date()",
       "source_file": "generators/bags_on_offer.py",
       "source_location": "L859"
+    },
+    {
+      "id": "generators_bags_on_offer_build_period",
+      "label": "_build_period()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 122,
+      "community_name": "fetch",
+      "file_type": "code",
+      "norm_label": "_build_period()",
+      "source_file": "generators/bags_on_offer.py",
+      "source_location": "L517"
+    },
+    {
+      "id": "generators_bags_on_offer_build_period_add_mid",
+      "label": "add_mid()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 122,
+      "community_name": "fetch",
+      "file_type": "code",
+      "norm_label": "add_mid()",
+      "source_file": "generators/bags_on_offer.py",
+      "source_location": "L532"
+    },
+    {
+      "id": "generators_bags_on_offer_build_period_add_mtx",
+      "label": "add_mtx()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 122,
+      "community_name": "fetch",
+      "file_type": "code",
+      "norm_label": "add_mtx()",
+      "source_file": "generators/bags_on_offer.py",
+      "source_location": "L546"
+    },
+    {
+      "id": "generators_bags_on_offer_build_period_blank",
+      "label": "blank()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 122,
+      "community_name": "fetch",
+      "file_type": "code",
+      "norm_label": "blank()",
+      "source_file": "generators/bags_on_offer.py",
+      "source_location": "L523"
+    },
+    {
+      "id": "generators_bags_on_offer_build_period_pace_of",
+      "label": "_pace_of()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 122,
+      "community_name": "fetch",
+      "file_type": "code",
+      "norm_label": "_pace_of()",
+      "source_file": "generators/bags_on_offer.py",
+      "source_location": "L705"
+    },
+    {
+      "id": "generators_bags_on_offer_build_period_tkey",
+      "label": "tkey()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 122,
+      "community_name": "fetch",
+      "file_type": "code",
+      "norm_label": "tkey()",
+      "source_file": "generators/bags_on_offer.py",
+      "source_location": "L557"
     },
     {
       "id": "generators_bags_on_offer_fetch",
@@ -2495,6 +2723,18 @@
       "source_location": "L347"
     },
     {
+      "id": "generators_bags_on_offer_offer_types",
+      "label": "_offer_types()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 122,
+      "community_name": "fetch",
+      "file_type": "code",
+      "norm_label": "_offer_types()",
+      "source_file": "generators/bags_on_offer.py",
+      "source_location": "L837"
+    },
+    {
       "id": "generators_bags_on_offer_other_group",
       "label": "_other_group()",
       "_callable": true,
@@ -2505,6 +2745,30 @@
       "norm_label": "_other_group()",
       "source_file": "generators/bags_on_offer.py",
       "source_location": "L293"
+    },
+    {
+      "id": "generators_bags_on_offer_pick_target",
+      "label": "_pick_target()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 122,
+      "community_name": "fetch",
+      "file_type": "code",
+      "norm_label": "_pick_target()",
+      "source_file": "generators/bags_on_offer.py",
+      "source_location": "L491"
+    },
+    {
+      "id": "generators_bags_on_offer_region_of",
+      "label": "_region_of()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 122,
+      "community_name": "fetch",
+      "file_type": "code",
+      "norm_label": "_region_of()",
+      "source_file": "generators/bags_on_offer.py",
+      "source_location": "L360"
     },
     {
       "id": "generators_bags_on_offer_shop_label",
@@ -2519,18 +2783,6 @@
       "source_location": "L356"
     },
     {
-      "id": "generators_bags_on_offer_timed_offers",
-      "label": "_timed_offers()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 122,
-      "community_name": "fetch",
-      "file_type": "code",
-      "norm_label": "_timed_offers()",
-      "source_file": "generators/bags_on_offer.py",
-      "source_location": "L298"
-    },
-    {
       "id": "generators_self_made_combos_bag_classifier_is_on_offer",
       "label": "is_on_offer()",
       "_callable": true,
@@ -2543,124 +2795,40 @@
       "source_location": "L1200"
     },
     {
-      "id": "tests_test_pp_combo_money_lines",
-      "label": "_lines()",
+      "id": "generators_self_made_combos_attr_bag_names",
+      "label": "_attr_bag_names()",
       "_callable": true,
       "_origin": "ast",
       "community": 124,
-      "community_name": "test_pp_combo_money.py",
+      "community_name": "_load_bag_prices",
       "file_type": "code",
-      "norm_label": "_lines()",
-      "source_file": "tests/test_pp_combo_money.py",
-      "source_location": "L20"
+      "norm_label": "_attr_bag_names()",
+      "source_file": "generators/self_made_combos.py",
+      "source_location": "L1453"
     },
     {
-      "id": "tests_test_pp_combo_money_test_refund_lists_bags_before_the_combo",
-      "label": "test_refund_lists_bags_before_the_combo()",
+      "id": "generators_self_made_combos_line_attrs",
+      "label": "_line_attrs()",
       "_callable": true,
       "_origin": "ast",
       "community": 124,
-      "community_name": "test_pp_combo_money.py",
+      "community_name": "_load_bag_prices",
       "file_type": "code",
-      "norm_label": "test_refund_lists_bags_before_the_combo()",
-      "source_file": "tests/test_pp_combo_money.py",
-      "source_location": "L44"
+      "norm_label": "_line_attrs()",
+      "source_file": "generators/self_made_combos.py",
+      "source_location": "L1444"
     },
     {
-      "id": "tests_test_pp_combo_money_test_single_bag_between_combo_and_its_bags",
-      "label": "test_single_bag_between_combo_and_its_bags()",
+      "id": "generators_self_made_combos_load_bag_prices",
+      "label": "_load_bag_prices()",
       "_callable": true,
       "_origin": "ast",
       "community": 124,
-      "community_name": "test_pp_combo_money.py",
+      "community_name": "_load_bag_prices",
       "file_type": "code",
-      "norm_label": "test_single_bag_between_combo_and_its_bags()",
-      "source_file": "tests/test_pp_combo_money.py",
-      "source_location": "L29"
-    },
-    {
-      "id": "tests_test_pp_combo_money_test_two_combos_on_one_receipt_keep_their_own_money",
-      "label": "test_two_combos_on_one_receipt_keep_their_own_money()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 124,
-      "community_name": "test_pp_combo_money.py",
-      "file_type": "code",
-      "norm_label": "test_two_combos_on_one_receipt_keep_their_own_money()",
-      "source_file": "tests/test_pp_combo_money.py",
-      "source_location": "L55"
-    },
-    {
-      "id": "generators_offer_picking_alt_cost",
-      "label": "_alt_cost()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 125,
-      "community_name": "build",
-      "file_type": "code",
-      "norm_label": "_alt_cost()",
-      "source_file": "generators/offer_picking.py",
-      "source_location": "L312"
-    },
-    {
-      "id": "generators_offer_picking_apply_alias",
-      "label": "_apply_alias()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 125,
-      "community_name": "build",
-      "file_type": "code",
-      "norm_label": "_apply_alias()",
-      "source_file": "generators/offer_picking.py",
-      "source_location": "L56"
-    },
-    {
-      "id": "generators_offer_picking_build",
-      "label": "build()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 125,
-      "community_name": "build",
-      "file_type": "code",
-      "norm_label": "build()",
-      "source_file": "generators/offer_picking.py",
-      "source_location": "L730"
-    },
-    {
-      "id": "generators_offer_picking_combo_cost",
-      "label": "_combo_cost()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 125,
-      "community_name": "build",
-      "file_type": "code",
-      "norm_label": "_combo_cost()",
-      "source_file": "generators/offer_picking.py",
-      "source_location": "L337"
-    },
-    {
-      "id": "generators_offer_picking_combo_slots",
-      "label": "_combo_slots()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 125,
-      "community_name": "build",
-      "file_type": "code",
-      "norm_label": "_combo_slots()",
-      "source_file": "generators/offer_picking.py",
-      "source_location": "L327"
-    },
-    {
-      "id": "generators_offer_picking_read_smc_payload",
-      "label": "_read_smc_payload()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 125,
-      "community_name": "build",
-      "file_type": "code",
-      "norm_label": "_read_smc_payload()",
-      "source_file": "generators/offer_picking.py",
-      "source_location": "L284"
+      "norm_label": "_load_bag_prices()",
+      "source_file": "generators/self_made_combos.py",
+      "source_location": "L1084"
     },
     {
       "id": "notes_sticky_test_run_all_main",
@@ -2685,6 +2853,42 @@
       "norm_label": "node_check()",
       "source_file": "notes/sticky_test/run_all.py",
       "source_location": "L27"
+    },
+    {
+      "id": "scripts_month_end_main",
+      "label": "main()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 126,
+      "community_name": "publish.py",
+      "file_type": "code",
+      "norm_label": "main()",
+      "source_file": "scripts/month_end.py",
+      "source_location": "L85"
+    },
+    {
+      "id": "scripts_month_end_run",
+      "label": "run()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 126,
+      "community_name": "publish.py",
+      "file_type": "code",
+      "norm_label": "run()",
+      "source_file": "scripts/month_end.py",
+      "source_location": "L75"
+    },
+    {
+      "id": "scripts_month_end_target_month",
+      "label": "target_month()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 126,
+      "community_name": "publish.py",
+      "file_type": "code",
+      "norm_label": "target_month()",
+      "source_file": "scripts/month_end.py",
+      "source_location": "L65"
     },
     {
       "id": "scripts_negative_fixes_report_main",
@@ -2771,28 +2975,64 @@
       "source_location": "L74"
     },
     {
-      "id": "lib_odoo_deals_deals_on",
-      "label": "deals_on()",
+      "id": "generators_self_made_combos_odoo_dow",
+      "label": "_odoo_dow()",
       "_callable": true,
       "_origin": "ast",
       "community": 127,
       "community_name": "_deal_sales",
       "file_type": "code",
-      "norm_label": "deals_on()",
-      "source_file": "lib/odoo_deals.py",
-      "source_location": "L98"
+      "norm_label": "_odoo_dow()",
+      "source_file": "generators/self_made_combos.py",
+      "source_location": "L815"
     },
     {
-      "id": "lib_odoo_deals_index",
-      "label": "index()",
+      "id": "generators_timed_offers_month_offers",
+      "label": "month_offers()",
       "_callable": true,
       "_origin": "ast",
       "community": 127,
       "community_name": "_deal_sales",
       "file_type": "code",
-      "norm_label": "index()",
+      "norm_label": "month_offers()",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L1524"
+    },
+    {
+      "id": "lib_odoo_deals_campaigns",
+      "label": "campaigns()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 127,
+      "community_name": "_deal_sales",
+      "file_type": "code",
+      "norm_label": "campaigns()",
       "source_file": "lib/odoo_deals.py",
-      "source_location": "L90"
+      "source_location": "L109"
+    },
+    {
+      "id": "lib_odoo_deals_day",
+      "label": "_day()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 127,
+      "community_name": "_deal_sales",
+      "file_type": "code",
+      "norm_label": "_day()",
+      "source_file": "lib/odoo_deals.py",
+      "source_location": "L86"
+    },
+    {
+      "id": "lib_odoo_deals_deals",
+      "label": "deals()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 127,
+      "community_name": "_deal_sales",
+      "file_type": "code",
+      "norm_label": "deals()",
+      "source_file": "lib/odoo_deals.py",
+      "source_location": "L65"
     },
     {
       "id": "lib_odoo_deals_ke_date",
@@ -2841,30 +3081,6 @@
       "norm_label": "test_on_offer_sql_rejects_odd_ids()",
       "source_file": "tests/test_offers_odoo.py",
       "source_location": "L55"
-    },
-    {
-      "id": "tests_test_offers_odoo_test_sale_on_deal_day_at_that_till_is_on_offer",
-      "label": "test_sale_on_deal_day_at_that_till_is_on_offer()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 127,
-      "community_name": "_deal_sales",
-      "file_type": "code",
-      "norm_label": "test_sale_on_deal_day_at_that_till_is_on_offer()",
-      "source_file": "tests/test_offers_odoo.py",
-      "source_location": "L29"
-    },
-    {
-      "id": "tests_test_offers_odoo_test_same_bag_other_till_or_day_is_not_on_offer",
-      "label": "test_same_bag_other_till_or_day_is_not_on_offer()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 127,
-      "community_name": "_deal_sales",
-      "file_type": "code",
-      "norm_label": "test_same_bag_other_till_or_day_is_not_on_offer()",
-      "source_file": "tests/test_offers_odoo.py",
-      "source_location": "L34"
     },
     {
       "id": "generators_weekly_report_tgt",
@@ -3371,88 +3587,100 @@
       "source_location": "L369"
     },
     {
-      "id": "generators_timed_offers_odoo_bag_daily_value",
-      "label": "odoo_bag_daily_value()",
+      "id": "generators_bags_on_offer_has_deals",
+      "label": "_has_deals()",
       "_callable": true,
       "_origin": "ast",
       "community": 14,
-      "community_name": "_q",
+      "community_name": "fetch",
       "file_type": "code",
-      "norm_label": "odoo_bag_daily_value()",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L681"
+      "norm_label": "_has_deals()",
+      "source_file": "generators/bags_on_offer.py",
+      "source_location": "L305"
     },
     {
-      "id": "generators_timed_offers_odoo_bag_prices",
-      "label": "odoo_bag_prices()",
+      "id": "generators_bags_on_offer_load_source",
+      "label": "_load_source()",
       "_callable": true,
       "_origin": "ast",
       "community": 14,
-      "community_name": "_q",
+      "community_name": "fetch",
       "file_type": "code",
-      "norm_label": "odoo_bag_prices()",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L347"
+      "norm_label": "_load_source()",
+      "source_file": "generators/bags_on_offer.py",
+      "source_location": "L312"
     },
     {
-      "id": "generators_timed_offers_odoo_bulk_lines",
-      "label": "odoo_bulk_lines()",
+      "id": "generators_self_made_combos_bags_not_on_offer",
+      "label": "_bags_not_on_offer()",
       "_callable": true,
       "_origin": "ast",
       "community": 14,
-      "community_name": "_q",
+      "community_name": "fetch",
       "file_type": "code",
-      "norm_label": "odoo_bulk_lines()",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L383"
+      "norm_label": "_bags_not_on_offer()",
+      "source_file": "generators/self_made_combos.py",
+      "source_location": "L1207"
     },
     {
-      "id": "generators_timed_offers_odoo_daily_kenya",
-      "label": "odoo_daily_kenya()",
+      "id": "generators_self_made_combos_fetch",
+      "label": "fetch()",
       "_callable": true,
       "_origin": "ast",
       "community": 14,
-      "community_name": "_q",
+      "community_name": "fetch",
       "file_type": "code",
-      "norm_label": "odoo_daily_kenya()",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L307"
+      "norm_label": "fetch()",
+      "source_file": "generators/self_made_combos.py",
+      "source_location": "L2415"
     },
     {
-      "id": "generators_timed_offers_odoo_window_sales",
-      "label": "odoo_window_sales()",
+      "id": "generators_self_made_combos_fmt",
+      "label": "fmt()",
       "_callable": true,
       "_origin": "ast",
       "community": 14,
-      "community_name": "_q",
+      "community_name": "fetch",
       "file_type": "code",
-      "norm_label": "odoo_window_sales()",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L261"
+      "norm_label": "fmt()",
+      "source_file": "generators/self_made_combos.py",
+      "source_location": "L37"
     },
     {
-      "id": "generators_timed_offers_ok",
-      "label": "_ok()",
+      "id": "generators_self_made_combos_main",
+      "label": "main()",
       "_callable": true,
       "_origin": "ast",
       "community": 14,
-      "community_name": "_q",
+      "community_name": "fetch",
       "file_type": "code",
-      "norm_label": "_ok()",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L225"
+      "norm_label": "main()",
+      "source_file": "generators/self_made_combos.py",
+      "source_location": "L2642"
     },
     {
-      "id": "generators_timed_offers_q",
-      "label": "_q()",
+      "id": "generators_self_made_combos_region_on_offer_bags",
+      "label": "_region_on_offer_bags()",
       "_callable": true,
       "_origin": "ast",
       "community": 14,
-      "community_name": "_q",
+      "community_name": "fetch",
       "file_type": "code",
-      "norm_label": "_q()",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L43"
+      "norm_label": "_region_on_offer_bags()",
+      "source_file": "generators/self_made_combos.py",
+      "source_location": "L1274"
+    },
+    {
+      "id": "generators_self_made_combos_write_bags_offer_source",
+      "label": "write_bags_offer_source()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 14,
+      "community_name": "fetch",
+      "file_type": "code",
+      "norm_label": "write_bags_offer_source()",
+      "source_file": "generators/self_made_combos.py",
+      "source_location": "L2608"
     },
     {
       "id": "generators_posting_yields_bt_on_offer",
@@ -3897,66 +4125,6 @@
       "norm_label": "_bom_costs()",
       "source_file": "generators/reject_sales.py",
       "source_location": "L50"
-    },
-    {
-      "id": "generators_timed_offers_bucket",
-      "label": "_bucket()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 157,
-      "community_name": "_bucket",
-      "file_type": "code",
-      "norm_label": "_bucket()",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L245"
-    },
-    {
-      "id": "generators_timed_offers_kenya_net_moves_since",
-      "label": "_kenya_net_moves_since()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 157,
-      "community_name": "_bucket",
-      "file_type": "code",
-      "norm_label": "_kenya_net_moves_since()",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L805"
-    },
-    {
-      "id": "generators_timed_offers_kenya_stock_by_bag",
-      "label": "kenya_stock_by_bag()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 157,
-      "community_name": "_bucket",
-      "file_type": "code",
-      "norm_label": "kenya_stock_by_bag()",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L605"
-    },
-    {
-      "id": "generators_timed_offers_sheet_category_by_bag",
-      "label": "_sheet_category_by_bag()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 157,
-      "community_name": "_bucket",
-      "file_type": "code",
-      "norm_label": "_sheet_category_by_bag()",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L417"
-    },
-    {
-      "id": "generators_timed_offers_stock_from_file",
-      "label": "_stock_from_file()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 157,
-      "community_name": "_bucket",
-      "file_type": "code",
-      "norm_label": "_stock_from_file()",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L434"
     },
     {
       "id": "generators_product_performance_month_end",
@@ -6239,6 +6407,18 @@
       "source_location": "L33"
     },
     {
+      "id": "lib_report_month_live_month_window",
+      "label": "live_month_window()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 189,
+      "community_name": "offer_data.py",
+      "file_type": "code",
+      "norm_label": "live_month_window()",
+      "source_file": "lib/report_month.py",
+      "source_location": "L90"
+    },
+    {
       "id": "tests_test_offers_odoo_test_offer_csv_rows_match_the_year",
       "label": "test_offer_csv_rows_match_the_year()",
       "_callable": true,
@@ -7883,6 +8063,42 @@
       "source_location": "L232"
     },
     {
+      "id": "generators_offer_picking_alt_cost",
+      "label": "_alt_cost()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 203,
+      "community_name": "offer_picking.py",
+      "file_type": "code",
+      "norm_label": "_alt_cost()",
+      "source_file": "generators/offer_picking.py",
+      "source_location": "L312"
+    },
+    {
+      "id": "generators_offer_picking_apply_alias",
+      "label": "_apply_alias()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 203,
+      "community_name": "offer_picking.py",
+      "file_type": "code",
+      "norm_label": "_apply_alias()",
+      "source_file": "generators/offer_picking.py",
+      "source_location": "L56"
+    },
+    {
+      "id": "generators_offer_picking_build",
+      "label": "build()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 203,
+      "community_name": "offer_picking.py",
+      "file_type": "code",
+      "norm_label": "build()",
+      "source_file": "generators/offer_picking.py",
+      "source_location": "L730"
+    },
+    {
       "id": "generators_offer_picking_build_catalog",
       "label": "_build_catalog()",
       "_callable": true,
@@ -7893,6 +8109,30 @@
       "norm_label": "_build_catalog()",
       "source_file": "generators/offer_picking.py",
       "source_location": "L365"
+    },
+    {
+      "id": "generators_offer_picking_combo_cost",
+      "label": "_combo_cost()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 203,
+      "community_name": "offer_picking.py",
+      "file_type": "code",
+      "norm_label": "_combo_cost()",
+      "source_file": "generators/offer_picking.py",
+      "source_location": "L337"
+    },
+    {
+      "id": "generators_offer_picking_combo_slots",
+      "label": "_combo_slots()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 203,
+      "community_name": "offer_picking.py",
+      "file_type": "code",
+      "norm_label": "_combo_slots()",
+      "source_file": "generators/offer_picking.py",
+      "source_location": "L327"
     },
     {
       "id": "generators_offer_picking_is_full_price",
@@ -7931,6 +8171,18 @@
       "source_location": "L409"
     },
     {
+      "id": "generators_offer_picking_read_smc_payload",
+      "label": "_read_smc_payload()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 203,
+      "community_name": "offer_picking.py",
+      "file_type": "code",
+      "norm_label": "_read_smc_payload()",
+      "source_file": "generators/offer_picking.py",
+      "source_location": "L284"
+    },
+    {
       "id": "generators_offer_picking_read_staff_prices",
       "label": "_read_staff_prices()",
       "_callable": true,
@@ -7953,6 +8205,18 @@
       "norm_label": "_resolve_bag()",
       "source_file": "generators/offer_picking.py",
       "source_location": "L353"
+    },
+    {
+      "id": "generators_offer_picking_seasonality_price_of",
+      "label": "price_of()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 203,
+      "community_name": "offer_picking.py",
+      "file_type": "code",
+      "norm_label": "price_of()",
+      "source_file": "generators/offer_picking.py",
+      "source_location": "L515"
     },
     {
       "id": "generators_offer_picking_staff_key",
@@ -8291,18 +8555,6 @@
       "source_location": "L499"
     },
     {
-      "id": "generators_offer_picking_seasonality_price_of",
-      "label": "price_of()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 209,
-      "community_name": "_seasonality",
-      "file_type": "code",
-      "norm_label": "price_of()",
-      "source_file": "generators/offer_picking.py",
-      "source_location": "L515"
-    },
-    {
       "id": "generators_self_made_combos_combo_odoo_slots",
       "label": "_combo_odoo_slots()",
       "_callable": true,
@@ -8421,90 +8673,6 @@
       "norm_label": "typ()",
       "source_file": "lib/runway_bags.py",
       "source_location": "L56"
-    },
-    {
-      "id": "lib_offer_check_dates",
-      "label": "_dates()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 210,
-      "community_name": "run",
-      "file_type": "code",
-      "norm_label": "_dates()",
-      "source_file": "lib/offer_check.py",
-      "source_location": "L422"
-    },
-    {
-      "id": "lib_offer_check_num",
-      "label": "_num()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 210,
-      "community_name": "run",
-      "file_type": "code",
-      "norm_label": "_num()",
-      "source_file": "lib/offer_check.py",
-      "source_location": "L78"
-    },
-    {
-      "id": "lib_offer_check_odoo",
-      "label": "_odoo()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 210,
-      "community_name": "run",
-      "file_type": "code",
-      "norm_label": "_odoo()",
-      "source_file": "lib/offer_check.py",
-      "source_location": "L101"
-    },
-    {
-      "id": "lib_offer_check_run",
-      "label": "run()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 210,
-      "community_name": "run",
-      "file_type": "code",
-      "norm_label": "run()",
-      "source_file": "lib/offer_check.py",
-      "source_location": "L473"
-    },
-    {
-      "id": "lib_offer_check_sales_list",
-      "label": "_sales_list()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 210,
-      "community_name": "run",
-      "file_type": "code",
-      "norm_label": "_sales_list()",
-      "source_file": "lib/offer_check.py",
-      "source_location": "L404"
-    },
-    {
-      "id": "lib_offer_check_sheet",
-      "label": "_sheet()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 210,
-      "community_name": "run",
-      "file_type": "code",
-      "norm_label": "_sheet()",
-      "source_file": "lib/offer_check.py",
-      "source_location": "L85"
-    },
-    {
-      "id": "lib_offer_check_window",
-      "label": "_window()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 210,
-      "community_name": "run",
-      "file_type": "code",
-      "norm_label": "_window()",
-      "source_file": "lib/offer_check.py",
-      "source_location": "L428"
     },
     {
       "id": "generators_product_performance_offer_days",
@@ -8747,120 +8915,12 @@
       "source_location": "L101"
     },
     {
-      "id": "generators_self_made_combos_build_payload_combo_bags",
-      "label": "_combo_bags()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 219,
-      "community_name": "_odoo_stock_for",
-      "file_type": "code",
-      "norm_label": "_combo_bags()",
-      "source_file": "generators/self_made_combos.py",
-      "source_location": "L1871"
-    },
-    {
-      "id": "generators_self_made_combos_build_payload_fill_from_odoo",
-      "label": "_fill_from_odoo()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 219,
-      "community_name": "_odoo_stock_for",
-      "file_type": "code",
-      "norm_label": "_fill_from_odoo()",
-      "source_file": "generators/self_made_combos.py",
-      "source_location": "L1897"
-    },
-    {
-      "id": "generators_self_made_combos_build_payload_match_bag",
-      "label": "_match_bag()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 219,
-      "community_name": "_odoo_stock_for",
-      "file_type": "code",
-      "norm_label": "_match_bag()",
-      "source_file": "generators/self_made_combos.py",
-      "source_location": "L1842"
-    },
-    {
-      "id": "generators_self_made_combos_build_payload_num2",
-      "label": "_num2()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 219,
-      "community_name": "_odoo_stock_for",
-      "file_type": "code",
-      "norm_label": "_num2()",
-      "source_file": "generators/self_made_combos.py",
-      "source_location": "L1991"
-    },
-    {
-      "id": "generators_self_made_combos_build_payload_offer_trend",
-      "label": "_offer_trend()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 219,
-      "community_name": "_odoo_stock_for",
-      "file_type": "code",
-      "norm_label": "_offer_trend()",
-      "source_file": "generators/self_made_combos.py",
-      "source_location": "L1997"
-    },
-    {
-      "id": "generators_self_made_combos_odoo_stock_for",
-      "label": "_odoo_stock_for()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 219,
-      "community_name": "_odoo_stock_for",
-      "file_type": "code",
-      "norm_label": "_odoo_stock_for()",
-      "source_file": "generators/self_made_combos.py",
-      "source_location": "L218"
-    },
-    {
-      "id": "scripts_month_end_main",
-      "label": "main()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 22,
-      "community_name": "sys",
-      "file_type": "code",
-      "norm_label": "main()",
-      "source_file": "scripts/month_end.py",
-      "source_location": "L85"
-    },
-    {
-      "id": "scripts_month_end_run",
-      "label": "run()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 22,
-      "community_name": "sys",
-      "file_type": "code",
-      "norm_label": "run()",
-      "source_file": "scripts/month_end.py",
-      "source_location": "L75"
-    },
-    {
-      "id": "scripts_month_end_target_month",
-      "label": "target_month()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 22,
-      "community_name": "sys",
-      "file_type": "code",
-      "norm_label": "target_month()",
-      "source_file": "scripts/month_end.py",
-      "source_location": "L65"
-    },
-    {
       "id": "tests_test_combos_fixes_test_current_tier_is_latest_running_wave_with_deals",
       "label": "test_current_tier_is_latest_running_wave_with_deals()",
       "_callable": true,
       "_origin": "ast",
       "community": 22,
-      "community_name": "sys",
+      "community_name": "test_combos_fixes.py",
       "file_type": "code",
       "norm_label": "test_current_tier_is_latest_running_wave_with_deals()",
       "source_file": "tests/test_combos_fixes.py",
@@ -8872,7 +8932,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 22,
-      "community_name": "sys",
+      "community_name": "test_combos_fixes.py",
       "file_type": "code",
       "norm_label": "test_month_list_decides_running_vs_self_made()",
       "source_file": "tests/test_combos_fixes.py",
@@ -8884,7 +8944,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 22,
-      "community_name": "sys",
+      "community_name": "test_combos_fixes.py",
       "file_type": "code",
       "norm_label": "test_refund_takes_bag_list_from_original_sale()",
       "source_file": "tests/test_combos_fixes.py",
@@ -8896,7 +8956,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 22,
-      "community_name": "sys",
+      "community_name": "test_combos_fixes.py",
       "file_type": "code",
       "norm_label": "test_unmatched_bag_goes_to_missing_price()",
       "source_file": "tests/test_combos_fixes.py",
@@ -8908,7 +8968,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 22,
-      "community_name": "sys",
+      "community_name": "test_combos_fixes.py",
       "file_type": "code",
       "norm_label": "test_month_not_in_csv_has_no_deals_and_no_sheet_read()",
       "source_file": "tests/test_deals_csv.py",
@@ -8920,7 +8980,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 22,
-      "community_name": "sys",
+      "community_name": "test_combos_fixes.py",
       "file_type": "code",
       "norm_label": "boom()",
       "source_file": "tests/test_deals_csv.py",
@@ -8932,7 +8992,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 22,
-      "community_name": "sys",
+      "community_name": "test_combos_fixes.py",
       "file_type": "code",
       "norm_label": "test_october_comes_from_the_csv()",
       "source_file": "tests/test_deals_csv.py",
@@ -9453,42 +9513,6 @@
       "norm_label": "month_window()",
       "source_file": "generators/monthly_sales.py",
       "source_location": "L28"
-    },
-    {
-      "id": "generators_weekly_sales_main",
-      "label": "main()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 237,
-      "community_name": "check_connection",
-      "file_type": "code",
-      "norm_label": "main()",
-      "source_file": "generators/weekly_sales.py",
-      "source_location": "L46"
-    },
-    {
-      "id": "generators_weekly_sales_month_split",
-      "label": "month_split()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 237,
-      "community_name": "check_connection",
-      "file_type": "code",
-      "norm_label": "month_split()",
-      "source_file": "generators/weekly_sales.py",
-      "source_location": "L35"
-    },
-    {
-      "id": "generators_weekly_sales_week_window",
-      "label": "week_window()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 237,
-      "community_name": "check_connection",
-      "file_type": "code",
-      "norm_label": "week_window()",
-      "source_file": "generators/weekly_sales.py",
-      "source_location": "L27"
     },
     {
       "id": "lib_db_check_connection",
@@ -10223,12 +10247,108 @@
       "source_location": "L7"
     },
     {
+      "id": "generators_current_performance_fmt_int",
+      "label": "fmt_int()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 253,
+      "community_name": "json",
+      "file_type": "code",
+      "norm_label": "fmt_int()",
+      "source_file": "generators/current_performance.py",
+      "source_location": "L334"
+    },
+    {
+      "id": "generators_current_performance_fmt_pct",
+      "label": "fmt_pct()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 253,
+      "community_name": "json",
+      "file_type": "code",
+      "norm_label": "fmt_pct()",
+      "source_file": "generators/current_performance.py",
+      "source_location": "L337"
+    },
+    {
+      "id": "generators_current_performance_load_snapshot",
+      "label": "load_snapshot()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 253,
+      "community_name": "json",
+      "file_type": "code",
+      "norm_label": "load_snapshot()",
+      "source_file": "generators/current_performance.py",
+      "source_location": "L23"
+    },
+    {
+      "id": "generators_current_performance_save_snapshot",
+      "label": "save_snapshot()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 253,
+      "community_name": "json",
+      "file_type": "code",
+      "norm_label": "save_snapshot()",
+      "source_file": "generators/current_performance.py",
+      "source_location": "L37"
+    },
+    {
+      "id": "generators_weekly_sales_main",
+      "label": "main()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 253,
+      "community_name": "json",
+      "file_type": "code",
+      "norm_label": "main()",
+      "source_file": "generators/weekly_sales.py",
+      "source_location": "L46"
+    },
+    {
+      "id": "generators_weekly_sales_month_split",
+      "label": "month_split()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 253,
+      "community_name": "json",
+      "file_type": "code",
+      "norm_label": "month_split()",
+      "source_file": "generators/weekly_sales.py",
+      "source_location": "L35"
+    },
+    {
+      "id": "generators_weekly_sales_week_window",
+      "label": "week_window()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 253,
+      "community_name": "json",
+      "file_type": "code",
+      "norm_label": "week_window()",
+      "source_file": "generators/weekly_sales.py",
+      "source_location": "L27"
+    },
+    {
+      "id": "lib_queries_load_sql",
+      "label": "_load_sql()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 253,
+      "community_name": "json",
+      "file_type": "code",
+      "norm_label": "_load_sql()",
+      "source_file": "lib/queries.py",
+      "source_location": "L27"
+    },
+    {
       "id": "lib_queries_master_products",
       "label": "master_products()",
       "_callable": true,
       "_origin": "ast",
       "community": 253,
-      "community_name": "master_products",
+      "community_name": "json",
       "file_type": "code",
       "norm_label": "master_products()",
       "source_file": "lib/queries.py",
@@ -10240,7 +10360,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 253,
-      "community_name": "master_products",
+      "community_name": "json",
       "file_type": "code",
       "norm_label": "_norm_name()",
       "source_file": "lib/queries.py",
@@ -11903,12 +12023,24 @@
       "source_location": "L337"
     },
     {
+      "id": "generators_bags_on_offer_timed_offers",
+      "label": "_timed_offers()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 31,
+      "community_name": "_norm_offer",
+      "file_type": "code",
+      "norm_label": "_timed_offers()",
+      "source_file": "generators/bags_on_offer.py",
+      "source_location": "L298"
+    },
+    {
       "id": "generators_timed_offers_bags_from_file",
       "label": "_bags_from_file()",
       "_callable": true,
       "_origin": "ast",
       "community": 31,
-      "community_name": "timed_offers.py",
+      "community_name": "_norm_offer",
       "file_type": "code",
       "norm_label": "_bags_from_file()",
       "source_file": "generators/timed_offers.py",
@@ -11920,35 +12052,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 31,
-      "community_name": "timed_offers.py",
+      "community_name": "_norm_offer",
       "file_type": "code",
       "norm_label": "_campaign_offer()",
       "source_file": "generators/timed_offers.py",
       "source_location": "L1503"
-    },
-    {
-      "id": "generators_timed_offers_day",
-      "label": "_day()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 31,
-      "community_name": "timed_offers.py",
-      "file_type": "code",
-      "norm_label": "_day()",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L232"
-    },
-    {
-      "id": "generators_timed_offers_deal_flags",
-      "label": "_deal_flags()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 31,
-      "community_name": "timed_offers.py",
-      "file_type": "code",
-      "norm_label": "_deal_flags()",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L216"
     },
     {
       "id": "generators_timed_offers_derive_month",
@@ -11956,23 +12064,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 31,
-      "community_name": "timed_offers.py",
+      "community_name": "_norm_offer",
       "file_type": "code",
       "norm_label": "_derive_month()",
       "source_file": "generators/timed_offers.py",
       "source_location": "L132"
-    },
-    {
-      "id": "generators_timed_offers_fmt_int",
-      "label": "fmt_int()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 31,
-      "community_name": "timed_offers.py",
-      "file_type": "code",
-      "norm_label": "fmt_int()",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L59"
     },
     {
       "id": "generators_timed_offers_load_config",
@@ -11980,23 +12076,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 31,
-      "community_name": "timed_offers.py",
+      "community_name": "_norm_offer",
       "file_type": "code",
       "norm_label": "load_config()",
       "source_file": "generators/timed_offers.py",
       "source_location": "L139"
-    },
-    {
-      "id": "generators_timed_offers_month_offers",
-      "label": "month_offers()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 31,
-      "community_name": "timed_offers.py",
-      "file_type": "code",
-      "norm_label": "month_offers()",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L1524"
     },
     {
       "id": "generators_timed_offers_norm_offer",
@@ -12004,7 +12088,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 31,
-      "community_name": "timed_offers.py",
+      "community_name": "_norm_offer",
       "file_type": "code",
       "norm_label": "_norm_offer()",
       "source_file": "generators/timed_offers.py",
@@ -12016,7 +12100,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 31,
-      "community_name": "timed_offers.py",
+      "community_name": "_norm_offer",
       "file_type": "code",
       "norm_label": "safe_int()",
       "source_file": "generators/timed_offers.py",
@@ -12263,54 +12347,6 @@
       "source_location": "L43"
     },
     {
-      "id": "generators_current_performance_fmt_int",
-      "label": "fmt_int()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 33,
-      "community_name": "os",
-      "file_type": "code",
-      "norm_label": "fmt_int()",
-      "source_file": "generators/current_performance.py",
-      "source_location": "L334"
-    },
-    {
-      "id": "generators_current_performance_fmt_pct",
-      "label": "fmt_pct()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 33,
-      "community_name": "os",
-      "file_type": "code",
-      "norm_label": "fmt_pct()",
-      "source_file": "generators/current_performance.py",
-      "source_location": "L337"
-    },
-    {
-      "id": "generators_current_performance_load_snapshot",
-      "label": "load_snapshot()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 33,
-      "community_name": "os",
-      "file_type": "code",
-      "norm_label": "load_snapshot()",
-      "source_file": "generators/current_performance.py",
-      "source_location": "L23"
-    },
-    {
-      "id": "generators_current_performance_save_snapshot",
-      "label": "save_snapshot()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 33,
-      "community_name": "os",
-      "file_type": "code",
-      "norm_label": "save_snapshot()",
-      "source_file": "generators/current_performance.py",
-      "source_location": "L37"
-    },
-    {
       "id": "generators_self_made_combos_bag_sales_daily_sql",
       "label": "_bag_sales_daily_sql()",
       "_callable": true,
@@ -12357,18 +12393,6 @@
       "norm_label": "script()",
       "source_file": "lib/paths.py",
       "source_location": "L55"
-    },
-    {
-      "id": "lib_queries_load_sql",
-      "label": "_load_sql()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 33,
-      "community_name": "os",
-      "file_type": "code",
-      "norm_label": "_load_sql()",
-      "source_file": "lib/queries.py",
-      "source_location": "L27"
     },
     {
       "id": "tests_test_np_month_window_test_new_products_never_uses_the_report_month_window",
@@ -12803,18 +12827,6 @@
       "source_location": "L101"
     },
     {
-      "id": "lib_report_month_live_month_window",
-      "label": "live_month_window()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 35,
-      "community_name": "report_month.py",
-      "file_type": "code",
-      "norm_label": "live_month_window()",
-      "source_file": "lib/report_month.py",
-      "source_location": "L90"
-    },
-    {
       "id": "lib_report_month_month_key",
       "label": "month_key()",
       "_callable": true,
@@ -13187,18 +13199,6 @@
       "source_location": "L86"
     },
     {
-      "id": "generators_new_products_np_perfect_week_index",
-      "label": "_np_perfect_week_index()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 37,
-      "community_name": "fetch_new_products_data",
-      "file_type": "code",
-      "norm_label": "_np_perfect_week_index()",
-      "source_file": "generators/new_products.py",
-      "source_location": "L552"
-    },
-    {
       "id": "generators_new_products_np_week_bags",
       "label": "_np_week_bags()",
       "_callable": true,
@@ -13209,30 +13209,6 @@
       "norm_label": "_np_week_bags()",
       "source_file": "generators/new_products.py",
       "source_location": "L574"
-    },
-    {
-      "id": "generators_new_products_np_week_start",
-      "label": "_np_week_start()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 37,
-      "community_name": "fetch_new_products_data",
-      "file_type": "code",
-      "norm_label": "_np_week_start()",
-      "source_file": "generators/new_products.py",
-      "source_location": "L549"
-    },
-    {
-      "id": "generators_new_products_odoo_product_bags",
-      "label": "odoo_product_bags()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 37,
-      "community_name": "fetch_new_products_data",
-      "file_type": "code",
-      "norm_label": "odoo_product_bags()",
-      "source_file": "generators/new_products.py",
-      "source_location": "L59"
     },
     {
       "id": "generators_new_products_odoo_sales_window",
@@ -13271,78 +13247,6 @@
       "source_location": "L37"
     },
     {
-      "id": "generators_new_products_shop_sales",
-      "label": "shop_sales()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 37,
-      "community_name": "fetch_new_products_data",
-      "file_type": "code",
-      "norm_label": "shop_sales()",
-      "source_file": "generators/new_products.py",
-      "source_location": "L693"
-    },
-    {
-      "id": "generators_new_products_update_np_weekly_history",
-      "label": "update_np_weekly_history()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 37,
-      "community_name": "fetch_new_products_data",
-      "file_type": "code",
-      "norm_label": "update_np_weekly_history()",
-      "source_file": "generators/new_products.py",
-      "source_location": "L589"
-    },
-    {
-      "id": "generators_new_products_update_np_weekly_history_row",
-      "label": "_row()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 37,
-      "community_name": "fetch_new_products_data",
-      "file_type": "code",
-      "norm_label": "_row()",
-      "source_file": "generators/new_products.py",
-      "source_location": "L611"
-    },
-    {
-      "id": "generators_new_products_warn",
-      "label": "warn()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 37,
-      "community_name": "fetch_new_products_data",
-      "file_type": "code",
-      "norm_label": "warn()",
-      "source_file": "generators/new_products.py",
-      "source_location": "L54"
-    },
-    {
-      "id": "lib_new_products_list_complete_weeks",
-      "label": "complete_weeks()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 37,
-      "community_name": "fetch_new_products_data",
-      "file_type": "code",
-      "norm_label": "complete_weeks()",
-      "source_file": "lib/new_products_list.py",
-      "source_location": "L36"
-    },
-    {
-      "id": "tests_test_np_month_window_test_perfect_weeks",
-      "label": "test_perfect_weeks()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 37,
-      "community_name": "fetch_new_products_data",
-      "file_type": "code",
-      "norm_label": "test_perfect_weeks()",
-      "source_file": "tests/test_np_month_window.py",
-      "source_location": "L32"
-    },
-    {
       "id": "generators_monthly_report_self_made_combos",
       "label": "_self_made_combos()",
       "_callable": true,
@@ -13353,18 +13257,6 @@
       "norm_label": "_self_made_combos()",
       "source_file": "generators/monthly_report.py",
       "source_location": "L264"
-    },
-    {
-      "id": "generators_self_made_combos_attr_bag_names",
-      "label": "_attr_bag_names()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 38,
-      "community_name": "build_payload",
-      "file_type": "code",
-      "norm_label": "_attr_bag_names()",
-      "source_file": "generators/self_made_combos.py",
-      "source_location": "L1453"
     },
     {
       "id": "generators_self_made_combos_build_payload",
@@ -13415,6 +13307,30 @@
       "source_location": "L2295"
     },
     {
+      "id": "generators_self_made_combos_build_payload_combo_bags",
+      "label": "_combo_bags()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 38,
+      "community_name": "build_payload",
+      "file_type": "code",
+      "norm_label": "_combo_bags()",
+      "source_file": "generators/self_made_combos.py",
+      "source_location": "L1871"
+    },
+    {
+      "id": "generators_self_made_combos_build_payload_fill_from_odoo",
+      "label": "_fill_from_odoo()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 38,
+      "community_name": "build_payload",
+      "file_type": "code",
+      "norm_label": "_fill_from_odoo()",
+      "source_file": "generators/self_made_combos.py",
+      "source_location": "L1897"
+    },
+    {
       "id": "generators_self_made_combos_build_payload_groups",
       "label": "_groups()",
       "_callable": true,
@@ -13425,6 +13341,18 @@
       "norm_label": "_groups()",
       "source_file": "generators/self_made_combos.py",
       "source_location": "L2256"
+    },
+    {
+      "id": "generators_self_made_combos_build_payload_match_bag",
+      "label": "_match_bag()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 38,
+      "community_name": "build_payload",
+      "file_type": "code",
+      "norm_label": "_match_bag()",
+      "source_file": "generators/self_made_combos.py",
+      "source_location": "L1842"
     },
     {
       "id": "generators_self_made_combos_build_payload_mi_row",
@@ -13461,6 +13389,30 @@
       "norm_label": "_month_weekly()",
       "source_file": "generators/self_made_combos.py",
       "source_location": "L1921"
+    },
+    {
+      "id": "generators_self_made_combos_build_payload_num2",
+      "label": "_num2()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 38,
+      "community_name": "build_payload",
+      "file_type": "code",
+      "norm_label": "_num2()",
+      "source_file": "generators/self_made_combos.py",
+      "source_location": "L1991"
+    },
+    {
+      "id": "generators_self_made_combos_build_payload_offer_trend",
+      "label": "_offer_trend()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 38,
+      "community_name": "build_payload",
+      "file_type": "code",
+      "norm_label": "_offer_trend()",
+      "source_file": "generators/self_made_combos.py",
+      "source_location": "L1997"
     },
     {
       "id": "generators_self_made_combos_build_payload_region_cards",
@@ -13523,28 +13475,16 @@
       "source_location": "L341"
     },
     {
-      "id": "generators_self_made_combos_line_attrs",
-      "label": "_line_attrs()",
+      "id": "generators_self_made_combos_odoo_stock_for",
+      "label": "_odoo_stock_for()",
       "_callable": true,
       "_origin": "ast",
       "community": 38,
       "community_name": "build_payload",
       "file_type": "code",
-      "norm_label": "_line_attrs()",
+      "norm_label": "_odoo_stock_for()",
       "source_file": "generators/self_made_combos.py",
-      "source_location": "L1444"
-    },
-    {
-      "id": "generators_self_made_combos_load_bag_prices",
-      "label": "_load_bag_prices()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 38,
-      "community_name": "build_payload",
-      "file_type": "code",
-      "norm_label": "_load_bag_prices()",
-      "source_file": "generators/self_made_combos.py",
-      "source_location": "L1084"
+      "source_location": "L218"
     },
     {
       "id": "assets_chart_switcher_alpha",
@@ -14697,6 +14637,54 @@
       "norm_label": "wk()",
       "source_file": "generators/weekly_report.py",
       "source_location": "L708"
+    },
+    {
+      "id": "tests_test_pp_combo_money_lines",
+      "label": "_lines()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 44,
+      "community_name": "weekly_report.py",
+      "file_type": "code",
+      "norm_label": "_lines()",
+      "source_file": "tests/test_pp_combo_money.py",
+      "source_location": "L20"
+    },
+    {
+      "id": "tests_test_pp_combo_money_test_refund_lists_bags_before_the_combo",
+      "label": "test_refund_lists_bags_before_the_combo()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 44,
+      "community_name": "weekly_report.py",
+      "file_type": "code",
+      "norm_label": "test_refund_lists_bags_before_the_combo()",
+      "source_file": "tests/test_pp_combo_money.py",
+      "source_location": "L44"
+    },
+    {
+      "id": "tests_test_pp_combo_money_test_single_bag_between_combo_and_its_bags",
+      "label": "test_single_bag_between_combo_and_its_bags()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 44,
+      "community_name": "weekly_report.py",
+      "file_type": "code",
+      "norm_label": "test_single_bag_between_combo_and_its_bags()",
+      "source_file": "tests/test_pp_combo_money.py",
+      "source_location": "L29"
+    },
+    {
+      "id": "tests_test_pp_combo_money_test_two_combos_on_one_receipt_keep_their_own_money",
+      "label": "test_two_combos_on_one_receipt_keep_their_own_money()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 44,
+      "community_name": "weekly_report.py",
+      "file_type": "code",
+      "norm_label": "test_two_combos_on_one_receipt_keep_their_own_money()",
+      "source_file": "tests/test_pp_combo_money.py",
+      "source_location": "L55"
     },
     {
       "id": "lib_actions_audit",
@@ -17447,6 +17435,18 @@
       "source_location": "L12"
     },
     {
+      "id": "generators_timed_offers_kenya_stock_by_bag",
+      "label": "kenya_stock_by_bag()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 70,
+      "community_name": "reject_variants",
+      "file_type": "code",
+      "norm_label": "kenya_stock_by_bag()",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L605"
+    },
+    {
       "id": "generators_timed_offers_parse_colour",
       "label": "_parse_colour()",
       "_callable": true,
@@ -17483,6 +17483,18 @@
       "source_location": "L510"
     },
     {
+      "id": "generators_timed_offers_sheet_category_by_bag",
+      "label": "_sheet_category_by_bag()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 70,
+      "community_name": "reject_variants",
+      "file_type": "code",
+      "norm_label": "_sheet_category_by_bag()",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L417"
+    },
+    {
       "id": "generators_timed_offers_singular_tokens",
       "label": "_singular_tokens()",
       "_callable": true,
@@ -17493,6 +17505,18 @@
       "norm_label": "_singular_tokens()",
       "source_file": "generators/timed_offers.py",
       "source_location": "L475"
+    },
+    {
+      "id": "generators_timed_offers_stock_from_file",
+      "label": "_stock_from_file()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 70,
+      "community_name": "reject_variants",
+      "file_type": "code",
+      "norm_label": "_stock_from_file()",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L434"
     },
     {
       "id": "generators_bag_signals_inject",
@@ -17675,112 +17699,100 @@
       "source_location": "L59"
     },
     {
-      "id": "generators_bags_on_offer_build_period",
-      "label": "_build_period()",
+      "id": "generators_new_products_np_perfect_week_index",
+      "label": "_np_perfect_week_index()",
       "_callable": true,
       "_origin": "ast",
       "community": 73,
-      "community_name": "_build_period",
+      "community_name": "update_np_weekly_history",
       "file_type": "code",
-      "norm_label": "_build_period()",
-      "source_file": "generators/bags_on_offer.py",
-      "source_location": "L517"
+      "norm_label": "_np_perfect_week_index()",
+      "source_file": "generators/new_products.py",
+      "source_location": "L552"
     },
     {
-      "id": "generators_bags_on_offer_build_period_add_mid",
-      "label": "add_mid()",
+      "id": "generators_new_products_np_week_start",
+      "label": "_np_week_start()",
       "_callable": true,
       "_origin": "ast",
       "community": 73,
-      "community_name": "_build_period",
+      "community_name": "update_np_weekly_history",
       "file_type": "code",
-      "norm_label": "add_mid()",
-      "source_file": "generators/bags_on_offer.py",
-      "source_location": "L532"
+      "norm_label": "_np_week_start()",
+      "source_file": "generators/new_products.py",
+      "source_location": "L549"
     },
     {
-      "id": "generators_bags_on_offer_build_period_add_mtx",
-      "label": "add_mtx()",
+      "id": "generators_new_products_shop_sales",
+      "label": "shop_sales()",
       "_callable": true,
       "_origin": "ast",
       "community": 73,
-      "community_name": "_build_period",
+      "community_name": "update_np_weekly_history",
       "file_type": "code",
-      "norm_label": "add_mtx()",
-      "source_file": "generators/bags_on_offer.py",
-      "source_location": "L546"
+      "norm_label": "shop_sales()",
+      "source_file": "generators/new_products.py",
+      "source_location": "L693"
     },
     {
-      "id": "generators_bags_on_offer_build_period_blank",
-      "label": "blank()",
+      "id": "generators_new_products_update_np_weekly_history",
+      "label": "update_np_weekly_history()",
       "_callable": true,
       "_origin": "ast",
       "community": 73,
-      "community_name": "_build_period",
+      "community_name": "update_np_weekly_history",
       "file_type": "code",
-      "norm_label": "blank()",
-      "source_file": "generators/bags_on_offer.py",
-      "source_location": "L523"
+      "norm_label": "update_np_weekly_history()",
+      "source_file": "generators/new_products.py",
+      "source_location": "L589"
     },
     {
-      "id": "generators_bags_on_offer_build_period_pace_of",
-      "label": "_pace_of()",
+      "id": "generators_new_products_update_np_weekly_history_row",
+      "label": "_row()",
       "_callable": true,
       "_origin": "ast",
       "community": 73,
-      "community_name": "_build_period",
+      "community_name": "update_np_weekly_history",
       "file_type": "code",
-      "norm_label": "_pace_of()",
-      "source_file": "generators/bags_on_offer.py",
-      "source_location": "L705"
+      "norm_label": "_row()",
+      "source_file": "generators/new_products.py",
+      "source_location": "L611"
     },
     {
-      "id": "generators_bags_on_offer_build_period_tkey",
-      "label": "tkey()",
+      "id": "generators_new_products_warn",
+      "label": "warn()",
       "_callable": true,
       "_origin": "ast",
       "community": 73,
-      "community_name": "_build_period",
+      "community_name": "update_np_weekly_history",
       "file_type": "code",
-      "norm_label": "tkey()",
-      "source_file": "generators/bags_on_offer.py",
-      "source_location": "L557"
+      "norm_label": "warn()",
+      "source_file": "generators/new_products.py",
+      "source_location": "L54"
     },
     {
-      "id": "generators_bags_on_offer_offer_types",
-      "label": "_offer_types()",
+      "id": "lib_new_products_list_complete_weeks",
+      "label": "complete_weeks()",
       "_callable": true,
       "_origin": "ast",
       "community": 73,
-      "community_name": "_build_period",
+      "community_name": "update_np_weekly_history",
       "file_type": "code",
-      "norm_label": "_offer_types()",
-      "source_file": "generators/bags_on_offer.py",
-      "source_location": "L837"
+      "norm_label": "complete_weeks()",
+      "source_file": "lib/new_products_list.py",
+      "source_location": "L36"
     },
     {
-      "id": "generators_bags_on_offer_pick_target",
-      "label": "_pick_target()",
+      "id": "tests_test_np_month_window_test_perfect_weeks",
+      "label": "test_perfect_weeks()",
       "_callable": true,
       "_origin": "ast",
       "community": 73,
-      "community_name": "_build_period",
+      "community_name": "update_np_weekly_history",
       "file_type": "code",
-      "norm_label": "_pick_target()",
-      "source_file": "generators/bags_on_offer.py",
-      "source_location": "L491"
-    },
-    {
-      "id": "generators_bags_on_offer_region_of",
-      "label": "_region_of()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 73,
-      "community_name": "_build_period",
-      "file_type": "code",
-      "norm_label": "_region_of()",
-      "source_file": "generators/bags_on_offer.py",
-      "source_location": "L360"
+      "norm_label": "test_perfect_weeks()",
+      "source_file": "tests/test_np_month_window.py",
+      "source_location": "L32"
     },
     {
       "id": "generators_timed_offers_acc",
@@ -17788,11 +17800,23 @@
       "_callable": true,
       "_origin": "ast",
       "community": 74,
-      "community_name": "_offer_compare",
+      "community_name": "_bucket",
       "file_type": "code",
       "norm_label": "_acc()",
       "source_file": "generators/timed_offers.py",
       "source_location": "L849"
+    },
+    {
+      "id": "generators_timed_offers_bucket",
+      "label": "_bucket()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 74,
+      "community_name": "_bucket",
+      "file_type": "code",
+      "norm_label": "_bucket()",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L245"
     },
     {
       "id": "generators_timed_offers_build_compare",
@@ -17800,7 +17824,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 74,
-      "community_name": "_offer_compare",
+      "community_name": "_bucket",
       "file_type": "code",
       "norm_label": "build_compare()",
       "source_file": "generators/timed_offers.py",
@@ -17812,7 +17836,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 74,
-      "community_name": "_offer_compare",
+      "community_name": "_bucket",
       "file_type": "code",
       "norm_label": "_cmp_lines()",
       "source_file": "generators/timed_offers.py",
@@ -17824,7 +17848,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 74,
-      "community_name": "_offer_compare",
+      "community_name": "_bucket",
       "file_type": "code",
       "norm_label": "_days()",
       "source_file": "generators/timed_offers.py",
@@ -17836,11 +17860,23 @@
       "_callable": true,
       "_origin": "ast",
       "community": 74,
-      "community_name": "_offer_compare",
+      "community_name": "_bucket",
       "file_type": "code",
       "norm_label": "_deal_days()",
       "source_file": "generators/timed_offers.py",
       "source_location": "L836"
+    },
+    {
+      "id": "generators_timed_offers_kenya_net_moves_since",
+      "label": "_kenya_net_moves_since()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 74,
+      "community_name": "_bucket",
+      "file_type": "code",
+      "norm_label": "_kenya_net_moves_since()",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L805"
     },
     {
       "id": "generators_timed_offers_offer_compare",
@@ -17848,7 +17884,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 74,
-      "community_name": "_offer_compare",
+      "community_name": "_bucket",
       "file_type": "code",
       "norm_label": "_offer_compare()",
       "source_file": "generators/timed_offers.py",
@@ -17860,7 +17896,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 74,
-      "community_name": "_offer_compare",
+      "community_name": "_bucket",
       "file_type": "code",
       "norm_label": "lift()",
       "source_file": "generators/timed_offers.py",
@@ -17872,7 +17908,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 74,
-      "community_name": "_offer_compare",
+      "community_name": "_bucket",
       "file_type": "code",
       "norm_label": "pd()",
       "source_file": "generators/timed_offers.py",
@@ -17884,7 +17920,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 74,
-      "community_name": "_offer_compare",
+      "community_name": "_bucket",
       "file_type": "code",
       "norm_label": "per_day()",
       "source_file": "generators/timed_offers.py",
@@ -18371,78 +18407,6 @@
       "source_location": "L877"
     },
     {
-      "id": "generators_current_performance_corporate_clients_from_db",
-      "label": "corporate_clients_from_db()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 78,
-      "community_name": "run_query",
-      "file_type": "code",
-      "norm_label": "corporate_clients_from_db()",
-      "source_file": "generators/current_performance.py",
-      "source_location": "L204"
-    },
-    {
-      "id": "generators_current_performance_corporate_failed",
-      "label": "_corporate_failed()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 78,
-      "community_name": "run_query",
-      "file_type": "code",
-      "norm_label": "_corporate_failed()",
-      "source_file": "generators/current_performance.py",
-      "source_location": "L167"
-    },
-    {
-      "id": "generators_current_performance_corporate_from_db",
-      "label": "corporate_from_db()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 78,
-      "community_name": "run_query",
-      "file_type": "code",
-      "norm_label": "corporate_from_db()",
-      "source_file": "generators/current_performance.py",
-      "source_location": "L176"
-    },
-    {
-      "id": "generators_current_performance_corporate_target_from_db",
-      "label": "corporate_target_from_db()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 78,
-      "community_name": "run_query",
-      "file_type": "code",
-      "norm_label": "corporate_target_from_db()",
-      "source_file": "generators/current_performance.py",
-      "source_location": "L232"
-    },
-    {
-      "id": "generators_current_performance_months",
-      "label": "_months()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 78,
-      "community_name": "run_query",
-      "file_type": "code",
-      "norm_label": "_months()",
-      "source_file": "generators/current_performance.py",
-      "source_location": "L198"
-    },
-    {
-      "id": "generators_current_performance_txt",
-      "label": "_txt()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 78,
-      "community_name": "run_query",
-      "file_type": "code",
-      "norm_label": "_txt()",
-      "source_file": "generators/current_performance.py",
-      "source_location": "L194"
-    },
-    {
       "id": "generators_forward_projections_bag_revenue",
       "label": "_bag_revenue()",
       "_callable": true,
@@ -18525,6 +18489,18 @@
       "norm_label": "_weekday_base()",
       "source_file": "generators/forward_projections.py",
       "source_location": "L257"
+    },
+    {
+      "id": "generators_new_products_odoo_product_bags",
+      "label": "odoo_product_bags()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 78,
+      "community_name": "run_query",
+      "file_type": "code",
+      "norm_label": "odoo_product_bags()",
+      "source_file": "generators/new_products.py",
+      "source_location": "L59"
     },
     {
       "id": "generators_self_made_combos_hub_names",
@@ -18983,6 +18959,18 @@
       "source_location": "L207"
     },
     {
+      "id": "lib_offer_check_dates",
+      "label": "_dates()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 82,
+      "community_name": "offer_check.py",
+      "file_type": "code",
+      "norm_label": "_dates()",
+      "source_file": "lib/offer_check.py",
+      "source_location": "L422"
+    },
+    {
       "id": "lib_offer_check_day",
       "label": "_day()",
       "_callable": true,
@@ -19043,6 +19031,30 @@
       "source_location": "L41"
     },
     {
+      "id": "lib_offer_check_num",
+      "label": "_num()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 82,
+      "community_name": "offer_check.py",
+      "file_type": "code",
+      "norm_label": "_num()",
+      "source_file": "lib/offer_check.py",
+      "source_location": "L78"
+    },
+    {
+      "id": "lib_offer_check_odoo",
+      "label": "_odoo()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 82,
+      "community_name": "offer_check.py",
+      "file_type": "code",
+      "norm_label": "_odoo()",
+      "source_file": "lib/offer_check.py",
+      "source_location": "L101"
+    },
+    {
       "id": "lib_offer_check_parts",
       "label": "_parts()",
       "_callable": true,
@@ -19055,6 +19067,18 @@
       "source_location": "L55"
     },
     {
+      "id": "lib_offer_check_run",
+      "label": "run()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 82,
+      "community_name": "offer_check.py",
+      "file_type": "code",
+      "norm_label": "run()",
+      "source_file": "lib/offer_check.py",
+      "source_location": "L473"
+    },
+    {
       "id": "lib_offer_check_sales",
       "label": "_sales()",
       "_callable": true,
@@ -19065,6 +19089,30 @@
       "norm_label": "_sales()",
       "source_file": "lib/offer_check.py",
       "source_location": "L274"
+    },
+    {
+      "id": "lib_offer_check_sales_list",
+      "label": "_sales_list()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 82,
+      "community_name": "offer_check.py",
+      "file_type": "code",
+      "norm_label": "_sales_list()",
+      "source_file": "lib/offer_check.py",
+      "source_location": "L404"
+    },
+    {
+      "id": "lib_offer_check_sheet",
+      "label": "_sheet()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 82,
+      "community_name": "offer_check.py",
+      "file_type": "code",
+      "norm_label": "_sheet()",
+      "source_file": "lib/offer_check.py",
+      "source_location": "L85"
     },
     {
       "id": "lib_offer_check_shop_made",
@@ -19101,6 +19149,18 @@
       "norm_label": "_starts()",
       "source_file": "lib/offer_check.py",
       "source_location": "L73"
+    },
+    {
+      "id": "lib_offer_check_window",
+      "label": "_window()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 82,
+      "community_name": "offer_check.py",
+      "file_type": "code",
+      "norm_label": "_window()",
+      "source_file": "lib/offer_check.py",
+      "source_location": "L428"
     },
     {
       "id": "lib_offer_check_write",
@@ -19295,30 +19355,6 @@
       "source_location": "L36"
     },
     {
-      "id": "generators_bags_on_offer_has_deals",
-      "label": "_has_deals()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 84,
-      "community_name": "bag_classifier",
-      "file_type": "code",
-      "norm_label": "_has_deals()",
-      "source_file": "generators/bags_on_offer.py",
-      "source_location": "L305"
-    },
-    {
-      "id": "generators_bags_on_offer_load_source",
-      "label": "_load_source()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 84,
-      "community_name": "bag_classifier",
-      "file_type": "code",
-      "norm_label": "_load_source()",
-      "source_file": "generators/bags_on_offer.py",
-      "source_location": "L312"
-    },
-    {
       "id": "generators_self_made_combos_add_noffer_posts",
       "label": "_add_noffer_posts()",
       "_callable": true,
@@ -19391,54 +19427,6 @@
       "source_location": "L1184"
     },
     {
-      "id": "generators_self_made_combos_bags_not_on_offer",
-      "label": "_bags_not_on_offer()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 84,
-      "community_name": "bag_classifier",
-      "file_type": "code",
-      "norm_label": "_bags_not_on_offer()",
-      "source_file": "generators/self_made_combos.py",
-      "source_location": "L1207"
-    },
-    {
-      "id": "generators_self_made_combos_fetch",
-      "label": "fetch()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 84,
-      "community_name": "bag_classifier",
-      "file_type": "code",
-      "norm_label": "fetch()",
-      "source_file": "generators/self_made_combos.py",
-      "source_location": "L2415"
-    },
-    {
-      "id": "generators_self_made_combos_fmt",
-      "label": "fmt()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 84,
-      "community_name": "bag_classifier",
-      "file_type": "code",
-      "norm_label": "fmt()",
-      "source_file": "generators/self_made_combos.py",
-      "source_location": "L37"
-    },
-    {
-      "id": "generators_self_made_combos_main",
-      "label": "main()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 84,
-      "community_name": "bag_classifier",
-      "file_type": "code",
-      "norm_label": "main()",
-      "source_file": "generators/self_made_combos.py",
-      "source_location": "L2642"
-    },
-    {
       "id": "generators_self_made_combos_norm_combo",
       "label": "_norm_combo()",
       "_callable": true,
@@ -19451,18 +19439,6 @@
       "source_location": "L2512"
     },
     {
-      "id": "generators_self_made_combos_region_on_offer_bags",
-      "label": "_region_on_offer_bags()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 84,
-      "community_name": "bag_classifier",
-      "file_type": "code",
-      "norm_label": "_region_on_offer_bags()",
-      "source_file": "generators/self_made_combos.py",
-      "source_location": "L1274"
-    },
-    {
       "id": "generators_self_made_combos_safe_infer",
       "label": "_safe_infer()",
       "_callable": true,
@@ -19473,18 +19449,6 @@
       "norm_label": "_safe_infer()",
       "source_file": "generators/self_made_combos.py",
       "source_location": "L2517"
-    },
-    {
-      "id": "generators_self_made_combos_write_bags_offer_source",
-      "label": "write_bags_offer_source()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 84,
-      "community_name": "bag_classifier",
-      "file_type": "code",
-      "norm_label": "write_bags_offer_source()",
-      "source_file": "generators/self_made_combos.py",
-      "source_location": "L2608"
     },
     {
       "id": "lib_oos_callbacks_combo_key_fn",
@@ -20687,40 +20651,76 @@
       "source_location": "L275"
     },
     {
-      "id": "generators_self_made_combos_odoo_dow",
-      "label": "_odoo_dow()",
+      "id": "generators_current_performance_corporate_clients_from_db",
+      "label": "corporate_clients_from_db()",
       "_callable": true,
       "_origin": "ast",
       "community": 91,
-      "community_name": "deals",
+      "community_name": "corporate_clients_from_db",
       "file_type": "code",
-      "norm_label": "_odoo_dow()",
-      "source_file": "generators/self_made_combos.py",
-      "source_location": "L815"
+      "norm_label": "corporate_clients_from_db()",
+      "source_file": "generators/current_performance.py",
+      "source_location": "L204"
     },
     {
-      "id": "lib_odoo_deals_day",
-      "label": "_day()",
+      "id": "generators_current_performance_corporate_failed",
+      "label": "_corporate_failed()",
       "_callable": true,
       "_origin": "ast",
       "community": 91,
-      "community_name": "deals",
+      "community_name": "corporate_clients_from_db",
       "file_type": "code",
-      "norm_label": "_day()",
-      "source_file": "lib/odoo_deals.py",
-      "source_location": "L86"
+      "norm_label": "_corporate_failed()",
+      "source_file": "generators/current_performance.py",
+      "source_location": "L167"
     },
     {
-      "id": "lib_odoo_deals_deals",
-      "label": "deals()",
+      "id": "generators_current_performance_corporate_from_db",
+      "label": "corporate_from_db()",
       "_callable": true,
       "_origin": "ast",
       "community": 91,
-      "community_name": "deals",
+      "community_name": "corporate_clients_from_db",
       "file_type": "code",
-      "norm_label": "deals()",
-      "source_file": "lib/odoo_deals.py",
-      "source_location": "L65"
+      "norm_label": "corporate_from_db()",
+      "source_file": "generators/current_performance.py",
+      "source_location": "L176"
+    },
+    {
+      "id": "generators_current_performance_corporate_target_from_db",
+      "label": "corporate_target_from_db()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 91,
+      "community_name": "corporate_clients_from_db",
+      "file_type": "code",
+      "norm_label": "corporate_target_from_db()",
+      "source_file": "generators/current_performance.py",
+      "source_location": "L232"
+    },
+    {
+      "id": "generators_current_performance_months",
+      "label": "_months()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 91,
+      "community_name": "corporate_clients_from_db",
+      "file_type": "code",
+      "norm_label": "_months()",
+      "source_file": "generators/current_performance.py",
+      "source_location": "L198"
+    },
+    {
+      "id": "generators_current_performance_txt",
+      "label": "_txt()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 91,
+      "community_name": "corporate_clients_from_db",
+      "file_type": "code",
+      "norm_label": "_txt()",
+      "source_file": "generators/current_performance.py",
+      "source_location": "L194"
     },
     {
       "id": "generators_footfall_marketing_actions",
@@ -22395,11 +22395,33 @@
       "source_location": "L39"
     },
     {
+      "id": "generators_timed_offers",
+      "label": "timed_offers.py",
+      "_origin": "ast",
+      "community": 112,
+      "community_name": "timed_offers.py",
+      "file_type": "code",
+      "norm_label": "timed_offers.py",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L1"
+    },
+    {
+      "id": "generators_timed_offers_rationale_1",
+      "label": "timed_offers.py\u2026",
+      "_origin": "ast",
+      "community": 112,
+      "community_name": "timed_offers.py",
+      "file_type": "rationale",
+      "norm_label": "timed_offers.py...",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L1"
+    },
+    {
       "id": "generators_timed_offers_rationale_1052",
       "label": "Window label: \"6 Nov 2026\", \"17\u201321 Aug 2026\", \"25 Oct \u2013 07 Nov 2026\".",
       "_origin": "ast",
       "community": 112,
-      "community_name": "build_offer",
+      "community_name": "timed_offers.py",
       "file_type": "rationale",
       "norm_label": "window label: \"6 nov 2026\", \"17\u201321 aug 2026\", \"25 oct \u2013 07 nov 2026\".",
       "source_file": "generators/timed_offers.py",
@@ -22410,18 +22432,84 @@
       "label": "Compute the full TO payload for a single offer dict. Rebinds the per-offer\u2026",
       "_origin": "ast",
       "community": 112,
-      "community_name": "build_offer",
+      "community_name": "timed_offers.py",
       "file_type": "rationale",
       "norm_label": "compute the full to payload for a single offer dict. rebinds the per-offer...",
       "source_file": "generators/timed_offers.py",
       "source_location": "L1065"
     },
     {
+      "id": "generators_timed_offers_rationale_226",
+      "label": "Does this row count for the current offer? An Odoo campaign: its own till \u00d7\u2026",
+      "_origin": "ast",
+      "community": 112,
+      "community_name": "timed_offers.py",
+      "file_type": "rationale",
+      "norm_label": "does this row count for the current offer? an odoo campaign: its own till \u00d7...",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L226"
+    },
+    {
+      "id": "generators_timed_offers_rationale_262",
+      "label": "({BAG_UPPER: bags_sold}, True) for the window, Kenya market (excludes\u2026",
+      "_origin": "ast",
+      "community": 112,
+      "community_name": "timed_offers.py",
+      "file_type": "rationale",
+      "norm_label": "({bag_upper: bags_sold}, true) for the window, kenya market (excludes...",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L262"
+    },
+    {
+      "id": "generators_timed_offers_rationale_308",
+      "label": "{date_iso: bags} \u2014 daily Kenya bags for the offer bags across [start,end], used\u2026",
+      "_origin": "ast",
+      "community": 112,
+      "community_name": "timed_offers.py",
+      "file_type": "rationale",
+      "norm_label": "{date_iso: bags} \u2014 daily kenya bags for the offer bags across [start,end], used...",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L308"
+    },
+    {
+      "id": "generators_timed_offers_rationale_348",
+      "label": "{BAG_UP: {qty, val}} \u2014 per-bag units and incl-tax KES (Kenya, window), for the\u2026",
+      "_origin": "ast",
+      "community": 112,
+      "community_name": "timed_offers.py",
+      "file_type": "rationale",
+      "norm_label": "{bag_up: {qty, val}} \u2014 per-bag units and incl-tax kes (kenya, window), for the...",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L348"
+    },
+    {
+      "id": "generators_timed_offers_rationale_384",
+      "label": "Bulk / corporate POS lines (qty >= BULK_LINE_QTY) for the offer bags in\u2026",
+      "_origin": "ast",
+      "community": 112,
+      "community_name": "timed_offers.py",
+      "file_type": "rationale",
+      "norm_label": "bulk / corporate pos lines (qty >= bulk_line_qty) for the offer bags in...",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L384"
+    },
+    {
+      "id": "generators_timed_offers_rationale_44",
+      "label": "A required Odoo read: stop the build (page left as it was) rather than publish\u2026",
+      "_origin": "ast",
+      "community": 112,
+      "community_name": "timed_offers.py",
+      "file_type": "rationale",
+      "norm_label": "a required odoo read: stop the build (page left as it was) rather than publish...",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L44"
+    },
+    {
       "id": "generators_timed_offers_rationale_645",
       "label": "{BAG_UP: incl-tax Sales Price} \u2014 the product's normal price (\"was\"), the\u2026",
       "_origin": "ast",
       "community": 112,
-      "community_name": "build_offer",
+      "community_name": "timed_offers.py",
       "file_type": "rationale",
       "norm_label": "{bag_up: incl-tax sales price} \u2014 the product's normal price (\"was\"), the...",
       "source_file": "generators/timed_offers.py",
@@ -22432,18 +22520,29 @@
       "label": "{BAG_UP: incl-tax offer price} \u2014 the offer's \"now\" price, the dominant fixed\u2026",
       "_origin": "ast",
       "community": 112,
-      "community_name": "build_offer",
+      "community_name": "timed_offers.py",
       "file_type": "rationale",
       "norm_label": "{bag_up: incl-tax offer price} \u2014 the offer's \"now\" price, the dominant fixed...",
       "source_file": "generators/timed_offers.py",
       "source_location": "L662"
     },
     {
+      "id": "generators_timed_offers_rationale_682",
+      "label": "{(BAG_UP, 'YYYY-MM-DD'): {'qty', 'val'}} \u2014 per-bag daily units and incl-tax\u2026",
+      "_origin": "ast",
+      "community": 112,
+      "community_name": "timed_offers.py",
+      "file_type": "rationale",
+      "norm_label": "{(bag_up, 'yyyy-mm-dd'): {'qty', 'val'}} \u2014 per-bag daily units and incl-tax...",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L682"
+    },
+    {
       "id": "generators_timed_offers_rationale_723",
       "label": "(first, last) date of an offer's posting window: POST_LEAD_DAYS before\u2026",
       "_origin": "ast",
       "community": 112,
-      "community_name": "build_offer",
+      "community_name": "timed_offers.py",
       "file_type": "rationale",
       "norm_label": "(first, last) date of an offer's posting window: post_lead_days before...",
       "source_file": "generators/timed_offers.py",
@@ -22454,7 +22553,7 @@
       "label": "{BAG_UPPER: kenya_posts} over the offer's posting window, from marketing's\u2026",
       "_origin": "ast",
       "community": 112,
-      "community_name": "build_offer",
+      "community_name": "timed_offers.py",
       "file_type": "rationale",
       "norm_label": "{bag_upper: kenya_posts} over the offer's posting window, from marketing's...",
       "source_file": "generators/timed_offers.py",
@@ -22608,15 +22707,37 @@
       "source_location": "L1"
     },
     {
-      "id": "lib_odoo_deals_rationale_110",
-      "label": "Deal rows \u2192 the campaigns the Timed Offers page lists, in date order: [{name,\u2026",
+      "id": "generators_timed_offers_rationale_217",
+      "label": "(deal, pair, anydeal) for a query row with cfg / pid / d: on one of `srcs` that\u2026",
       "_origin": "ast",
       "community": 12,
       "community_name": "test_offers_odoo.py",
       "file_type": "rationale",
-      "norm_label": "deal rows \u2192 the campaigns the timed offers page lists, in date order: [{name,...",
+      "norm_label": "(deal, pair, anydeal) for a query row with cfg / pid / d: on one of `srcs` that...",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L217"
+    },
+    {
+      "id": "lib_odoo_deals_rationale_91",
+      "label": "{(config_id, product_id): [(date_start, date_end, src)]} \u2014 deal rows from\u2026",
+      "_origin": "ast",
+      "community": 12,
+      "community_name": "test_offers_odoo.py",
+      "file_type": "rationale",
+      "norm_label": "{(config_id, product_id): [(date_start, date_end, src)]} \u2014 deal rows from...",
       "source_file": "lib/odoo_deals.py",
-      "source_location": "L110"
+      "source_location": "L91"
+    },
+    {
+      "id": "lib_odoo_deals_rationale_99",
+      "label": "The rule in Python: the ids of the deals that till had that product on that day\u2026",
+      "_origin": "ast",
+      "community": 12,
+      "community_name": "test_offers_odoo.py",
+      "file_type": "rationale",
+      "norm_label": "the rule in python: the ids of the deals that till had that product on that day...",
+      "source_file": "lib/odoo_deals.py",
+      "source_location": "L99"
     },
     {
       "id": "tests_test_offers_odoo_rationale_1",
@@ -22806,17 +22927,6 @@
       "source_location": "L96"
     },
     {
-      "id": "generators_bags_on_offer_rationale_299",
-      "label": "Kenya timed-offer campaigns from timed_offers_config.json (normalised by\u2026",
-      "_origin": "ast",
-      "community": 122,
-      "community_name": "fetch",
-      "file_type": "rationale",
-      "norm_label": "kenya timed-offer campaigns from timed_offers_config.json (normalised by...",
-      "source_file": "generators/bags_on_offer.py",
-      "source_location": "L299"
-    },
-    {
       "id": "generators_bags_on_offer_rationale_337",
       "label": "bags_offer_source_<YYYY-MM>.json \u2014 that month's archived on-offer list, or None.",
       "_origin": "ast",
@@ -22837,6 +22947,28 @@
       "norm_label": "this month's new products: data/new_products.txt (lib/new_products_list) \u2014 the...",
       "source_file": "generators/bags_on_offer.py",
       "source_location": "L348"
+    },
+    {
+      "id": "generators_bags_on_offer_rationale_492",
+      "label": "Latest target row for `shop` with this period that overlaps [start, end]. A\u2026",
+      "_origin": "ast",
+      "community": 122,
+      "community_name": "fetch",
+      "file_type": "rationale",
+      "norm_label": "latest target row for `shop` with this period that overlaps [start, end]. a...",
+      "source_file": "generators/bags_on_offer.py",
+      "source_location": "L492"
+    },
+    {
+      "id": "generators_bags_on_offer_rationale_838",
+      "label": "Matrix payload: rows, per-row category / tier cells, and the period's Top-5\u2026",
+      "_origin": "ast",
+      "community": 122,
+      "community_name": "fetch",
+      "file_type": "rationale",
+      "norm_label": "matrix payload: rows, per-row category / tier cells, and the period's top-5...",
+      "source_file": "generators/bags_on_offer.py",
+      "source_location": "L838"
     },
     {
       "id": "docs_product_performance_1_bag_of_the_week_month",
@@ -22923,81 +23055,37 @@
       "source_location": "L8"
     },
     {
-      "id": "tests_test_pp_combo_money",
-      "label": "test_pp_combo_money.py",
+      "id": "generators_self_made_combos_rationale_1085",
+      "label": "{BAG_UPPER: original full price} for the catalogue bags\u2026",
       "_origin": "ast",
       "community": 124,
-      "community_name": "test_pp_combo_money.py",
-      "file_type": "code",
-      "norm_label": "test_pp_combo_money.py",
-      "source_file": "tests/test_pp_combo_money.py",
-      "source_location": "L1"
+      "community_name": "_load_bag_prices",
+      "file_type": "rationale",
+      "norm_label": "{bag_upper: original full price} for the catalogue bags...",
+      "source_file": "generators/self_made_combos.py",
+      "source_location": "L1085"
     },
     {
-      "id": "tests_test_pp_combo_money_rationale_1",
-      "label": "Product Performance: a combo's till money goes to its own bags, matched by\u2026",
+      "id": "generators_self_made_combos_rationale_1445",
+      "label": "A combo line's bag list (combo_product_attribute_values). A refund line's own\u2026",
       "_origin": "ast",
       "community": 124,
-      "community_name": "test_pp_combo_money.py",
+      "community_name": "_load_bag_prices",
       "file_type": "rationale",
-      "norm_label": "product performance: a combo's till money goes to its own bags, matched by...",
-      "source_file": "tests/test_pp_combo_money.py",
-      "source_location": "L1"
+      "norm_label": "a combo line's bag list (combo_product_attribute_values). a refund line's own...",
+      "source_file": "generators/self_made_combos.py",
+      "source_location": "L1445"
     },
     {
-      "id": "generators_offer_picking_rationale_285",
-      "label": "Parse `const SMC = {\u2026}` out of self_made_combos.html (no DB round-trip).",
+      "id": "generators_self_made_combos_rationale_1454",
+      "label": "Bag names printed in a combo_product_attribute_values string ([{\u2026:\u2026",
       "_origin": "ast",
-      "community": 125,
-      "community_name": "build",
+      "community": 124,
+      "community_name": "_load_bag_prices",
       "file_type": "rationale",
-      "norm_label": "parse `const smc = {...}` out of self_made_combos.html (no db round-trip).",
-      "source_file": "generators/offer_picking.py",
-      "source_location": "L285"
-    },
-    {
-      "id": "generators_offer_picking_rationale_313",
-      "label": "One combo alternative (e.g. 'Amaya Handbag') \u2192 its BOM production cost.",
-      "_origin": "ast",
-      "community": 125,
-      "community_name": "build",
-      "file_type": "rationale",
-      "norm_label": "one combo alternative (e.g. 'amaya handbag') \u2192 its bom production cost.",
-      "source_file": "generators/offer_picking.py",
-      "source_location": "L313"
-    },
-    {
-      "id": "generators_offer_picking_rationale_328",
-      "label": "Combo name \u2192 list of slots, each a list of alternative strings.",
-      "_origin": "ast",
-      "community": 125,
-      "community_name": "build",
-      "file_type": "rationale",
-      "norm_label": "combo name \u2192 list of slots, each a list of alternative strings.",
-      "source_file": "generators/offer_picking.py",
-      "source_location": "L328"
-    },
-    {
-      "id": "generators_offer_picking_rationale_338",
-      "label": "Production cost = \u03a3 over slots of the average matched-alternative cost. Same-\u2026",
-      "_origin": "ast",
-      "community": 125,
-      "community_name": "build",
-      "file_type": "rationale",
-      "norm_label": "production cost = \u03c3 over slots of the average matched-alternative cost. same-...",
-      "source_file": "generators/offer_picking.py",
-      "source_location": "L338"
-    },
-    {
-      "id": "generators_offer_picking_rationale_57",
-      "label": "Apply bag aliases, longest key first (so 'STANDARD TRAVEL' wins over\u2026",
-      "_origin": "ast",
-      "community": 125,
-      "community_name": "build",
-      "file_type": "rationale",
-      "norm_label": "apply bag aliases, longest key first (so 'standard travel' wins over...",
-      "source_file": "generators/offer_picking.py",
-      "source_location": "L57"
+      "norm_label": "bag names printed in a combo_product_attribute_values string ([{...:...",
+      "source_file": "generators/self_made_combos.py",
+      "source_location": "L1454"
     },
     {
       "id": "notes_sticky_test_run_all",
@@ -23008,6 +23096,17 @@
       "file_type": "code",
       "norm_label": "run_all.py",
       "source_file": "notes/sticky_test/run_all.py",
+      "source_location": "L1"
+    },
+    {
+      "id": "scripts_month_end",
+      "label": "month_end.py",
+      "_origin": "ast",
+      "community": 126,
+      "community_name": "publish.py",
+      "file_type": "code",
+      "norm_label": "month_end.py",
+      "source_file": "scripts/month_end.py",
       "source_location": "L1"
     },
     {
@@ -23044,6 +23143,28 @@
       "source_location": "L1"
     },
     {
+      "id": "scripts_month_end_rationale_1",
+      "label": "month_end.py \u2014 the end-of-month archival routine.\u2026",
+      "_origin": "ast",
+      "community": 126,
+      "community_name": "publish.py",
+      "file_type": "rationale",
+      "norm_label": "month_end.py \u2014 the end-of-month archival routine....",
+      "source_file": "scripts/month_end.py",
+      "source_location": "L1"
+    },
+    {
+      "id": "scripts_month_end_rationale_66",
+      "label": "YYYY-MM to archive. Explicit DENRI_REPORT_MONTH wins; otherwise the month that\u2026",
+      "_origin": "ast",
+      "community": 126,
+      "community_name": "publish.py",
+      "file_type": "rationale",
+      "norm_label": "yyyy-mm to archive. explicit denri_report_month wins; otherwise the month that...",
+      "source_file": "scripts/month_end.py",
+      "source_location": "L66"
+    },
+    {
       "id": "scripts_negative_fixes_report_rationale_1",
       "label": "negative_fixes_report.py \u2014 rank the shops on stock-record accuracy from the\u2026",
       "_origin": "ast",
@@ -23077,6 +23198,39 @@
       "source_location": "L40"
     },
     {
+      "id": "generators_self_made_combos_rationale_816",
+      "label": "The month's Deals of the Week from Odoo (lib/odoo_deals; label 'Deals of the\u2026",
+      "_origin": "ast",
+      "community": 127,
+      "community_name": "_deal_sales",
+      "file_type": "rationale",
+      "norm_label": "the month's deals of the week from odoo (lib/odoo_deals; label 'deals of the...",
+      "source_file": "generators/self_made_combos.py",
+      "source_location": "L816"
+    },
+    {
+      "id": "generators_timed_offers_rationale_1525",
+      "label": "The month's offers: Odoo's deals from odoo_deals.FROM (Nov 2026), else the\u2026",
+      "_origin": "ast",
+      "community": 127,
+      "community_name": "_deal_sales",
+      "file_type": "rationale",
+      "norm_label": "the month's offers: odoo's deals from odoo_deals.from (nov 2026), else the...",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L1525"
+    },
+    {
+      "id": "lib_odoo_deals_rationale_110",
+      "label": "Deal rows \u2192 the campaigns the Timed Offers page lists, in date order: [{name,\u2026",
+      "_origin": "ast",
+      "community": 127,
+      "community_name": "_deal_sales",
+      "file_type": "rationale",
+      "norm_label": "deal rows \u2192 the campaigns the timed offers page lists, in date order: [{name,...",
+      "source_file": "lib/odoo_deals.py",
+      "source_location": "L110"
+    },
+    {
       "id": "lib_odoo_deals_rationale_52",
       "label": "SQL condition (use it ANDed into a WHERE \u2014 Postgres makes it a hash semi-join;\u2026",
       "_origin": "ast",
@@ -23088,26 +23242,15 @@
       "source_location": "L52"
     },
     {
-      "id": "lib_odoo_deals_rationale_91",
-      "label": "{(config_id, product_id): [(date_start, date_end, src)]} \u2014 deal rows from\u2026",
+      "id": "lib_odoo_deals_rationale_66",
+      "label": "Every deal row overlapping [start, end] \u2014 [{src, config_id, shop, product_id,\u2026",
       "_origin": "ast",
       "community": 127,
       "community_name": "_deal_sales",
       "file_type": "rationale",
-      "norm_label": "{(config_id, product_id): [(date_start, date_end, src)]} \u2014 deal rows from...",
+      "norm_label": "every deal row overlapping [start, end] \u2014 [{src, config_id, shop, product_id,...",
       "source_file": "lib/odoo_deals.py",
-      "source_location": "L91"
-    },
-    {
-      "id": "lib_odoo_deals_rationale_99",
-      "label": "The rule in Python: the ids of the deals that till had that product on that day\u2026",
-      "_origin": "ast",
-      "community": 127,
-      "community_name": "_deal_sales",
-      "file_type": "rationale",
-      "norm_label": "the rule in python: the ids of the deals that till had that product on that day...",
-      "source_file": "lib/odoo_deals.py",
-      "source_location": "L99"
+      "source_location": "L66"
     },
     {
       "id": "lib_offer_check_rationale_349",
@@ -23503,81 +23646,83 @@
       "source_location": "L352"
     },
     {
-      "id": "generators_timed_offers_rationale_226",
-      "label": "Does this row count for the current offer? An Odoo campaign: its own till \u00d7\u2026",
+      "id": "docs_bags_on_offer_counted_by_how_it_was_sold",
+      "label": "Counted by how it was sold",
       "_origin": "ast",
       "community": 14,
-      "community_name": "_q",
-      "file_type": "rationale",
-      "norm_label": "does this row count for the current offer? an odoo campaign: its own till \u00d7...",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L226"
+      "community_name": "fetch",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "counted by how it was sold",
+      "source_file": "docs/bags-on-offer.md",
+      "source_location": "L158"
     },
     {
-      "id": "generators_timed_offers_rationale_262",
-      "label": "({BAG_UPPER: bags_sold}, True) for the window, Kenya market (excludes\u2026",
+      "id": "docs_bags_on_offer_regenerate",
+      "label": "Regenerate",
       "_origin": "ast",
       "community": 14,
-      "community_name": "_q",
-      "file_type": "rationale",
-      "norm_label": "({bag_upper: bags_sold}, true) for the window, kenya market (excludes...",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L262"
+      "community_name": "fetch",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "regenerate",
+      "source_file": "docs/bags-on-offer.md",
+      "source_location": "L490"
     },
     {
-      "id": "generators_timed_offers_rationale_308",
-      "label": "{date_iso: bags} \u2014 daily Kenya bags for the offer bags across [start,end], used\u2026",
+      "id": "generators_bags_on_offer_rationale_306",
+      "label": "True when the on-offer source carries any Power Deal / Deal of the Week \u2014 a\u2026",
       "_origin": "ast",
       "community": 14,
-      "community_name": "_q",
+      "community_name": "fetch",
       "file_type": "rationale",
-      "norm_label": "{date_iso: bags} \u2014 daily kenya bags for the offer bags across [start,end], used...",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L308"
+      "norm_label": "true when the on-offer source carries any power deal / deal of the week \u2014 a...",
+      "source_file": "generators/bags_on_offer.py",
+      "source_location": "L306"
     },
     {
-      "id": "generators_timed_offers_rationale_348",
-      "label": "{BAG_UP: {qty, val}} \u2014 per-bag units and incl-tax KES (Kenya, window), for the\u2026",
+      "id": "generators_bags_on_offer_rationale_313",
+      "label": "bags_offer_source.json if written in the last 15 min for this month (and it has\u2026",
       "_origin": "ast",
       "community": 14,
-      "community_name": "_q",
+      "community_name": "fetch",
       "file_type": "rationale",
-      "norm_label": "{bag_up: {qty, val}} \u2014 per-bag units and incl-tax kes (kenya, window), for the...",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L348"
+      "norm_label": "bags_offer_source.json if written in the last 15 min for this month (and it has...",
+      "source_file": "generators/bags_on_offer.py",
+      "source_location": "L313"
     },
     {
-      "id": "generators_timed_offers_rationale_384",
-      "label": "Bulk / corporate POS lines (qty >= BULK_LINE_QTY) for the offer bags in\u2026",
+      "id": "generators_self_made_combos_rationale_1209",
+      "label": "Bags with sales this month (in the market `sql` scopes to) that are on NO\u2026",
       "_origin": "ast",
       "community": 14,
-      "community_name": "_q",
+      "community_name": "fetch",
       "file_type": "rationale",
-      "norm_label": "bulk / corporate pos lines (qty >= bulk_line_qty) for the offer bags in...",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L384"
+      "norm_label": "bags with sales this month (in the market `sql` scopes to) that are on no...",
+      "source_file": "generators/self_made_combos.py",
+      "source_location": "L1209"
     },
     {
-      "id": "generators_timed_offers_rationale_44",
-      "label": "A required Odoo read: stop the build (page left as it was) rather than publish\u2026",
+      "id": "generators_self_made_combos_rationale_1275",
+      "label": "The component bag names across a region's sheet combos/singles cards (already\u2026",
       "_origin": "ast",
       "community": 14,
-      "community_name": "_q",
+      "community_name": "fetch",
       "file_type": "rationale",
-      "norm_label": "a required odoo read: stop the build (page left as it was) rather than publish...",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L44"
+      "norm_label": "the component bag names across a region's sheet combos/singles cards (already...",
+      "source_file": "generators/self_made_combos.py",
+      "source_location": "L1275"
     },
     {
-      "id": "generators_timed_offers_rationale_682",
-      "label": "{(BAG_UP, 'YYYY-MM-DD'): {'qty', 'val'}} \u2014 per-bag daily units and incl-tax\u2026",
+      "id": "generators_self_made_combos_rationale_2609",
+      "label": "Kenya on-offer bag set (tagged by offer) + the not-on-offer list, for\u2026",
       "_origin": "ast",
       "community": 14,
-      "community_name": "_q",
+      "community_name": "fetch",
       "file_type": "rationale",
-      "norm_label": "{(bag_up, 'yyyy-mm-dd'): {'qty', 'val'}} \u2014 per-bag daily units and incl-tax...",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L682"
+      "norm_label": "kenya on-offer bag set (tagged by offer) + the not-on-offer list, for...",
+      "source_file": "generators/self_made_combos.py",
+      "source_location": "L2609"
     },
     {
       "id": "sql_corporate_bags",
@@ -23919,61 +24064,6 @@
       "norm_label": "{bag (upper): cost} from bom_costs.json (via offer_picking._read_bom_costs)....",
       "source_file": "generators/reject_sales.py",
       "source_location": "L51"
-    },
-    {
-      "id": "generators_timed_offers_rationale_246",
-      "label": "Which configured bag (if any) an Odoo/\u200bsheet product name belongs to, by\u2026",
-      "_origin": "ast",
-      "community": 157,
-      "community_name": "_bucket",
-      "file_type": "rationale",
-      "norm_label": "which configured bag (if any) an odoo/\u200bsheet product name belongs to, by...",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L246"
-    },
-    {
-      "id": "generators_timed_offers_rationale_418",
-      "label": "{BAG_UPPER: category} \u2014 the bag's category label only, from the product\u2026",
-      "_origin": "ast",
-      "community": 157,
-      "community_name": "_bucket",
-      "file_type": "rationale",
-      "norm_label": "{bag_upper: category} \u2014 the bag's category label only, from the product...",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L418"
-    },
-    {
-      "id": "generators_timed_offers_rationale_435",
-      "label": "{BAG_UPPER: units} \u2014 physical stock summed per BAG TYPE from a repo CSV's UNITS\u2026",
-      "_origin": "ast",
-      "community": 157,
-      "community_name": "_bucket",
-      "file_type": "rationale",
-      "norm_label": "{bag_upper: units} \u2014 physical stock summed per bag type from a repo csv's units...",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L435"
-    },
-    {
-      "id": "generators_timed_offers_rationale_606",
-      "label": "{BAG_UPPER: {stock, category}} for the configured bags. STOCK is LIVE Kenya\u2026",
-      "_origin": "ast",
-      "community": 157,
-      "community_name": "_bucket",
-      "file_type": "rationale",
-      "norm_label": "{bag_upper: {stock, category}} for the configured bags. stock is live kenya...",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L606"
-    },
-    {
-      "id": "generators_timed_offers_rationale_806",
-      "label": "{BAG_UPPER: net units moved INTO the Kenya shops on/after `since`} (done stock\u2026",
-      "_origin": "ast",
-      "community": 157,
-      "community_name": "_bucket",
-      "file_type": "rationale",
-      "norm_label": "{bag_upper: net units moved into the kenya shops on/after `since`} (done stock...",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L806"
     },
     {
       "id": "generators_product_performance_rationale_137",
@@ -26331,6 +26421,17 @@
       "source_location": "L85"
     },
     {
+      "id": "lib_report_month_rationale_91",
+      "label": "(first day, last day) of the LIVE month (today's month, unless pinned).",
+      "_origin": "ast",
+      "community": 189,
+      "community_name": "offer_data.py",
+      "file_type": "rationale",
+      "norm_label": "(first day, last day) of the live month (today's month, unless pinned).",
+      "source_file": "lib/report_month.py",
+      "source_location": "L91"
+    },
+    {
       "id": "generators_history",
       "label": "history.py",
       "_origin": "ast",
@@ -27413,6 +27514,50 @@
       "source_location": "L199"
     },
     {
+      "id": "generators_offer_picking_rationale_285",
+      "label": "Parse `const SMC = {\u2026}` out of self_made_combos.html (no DB round-trip).",
+      "_origin": "ast",
+      "community": 203,
+      "community_name": "offer_picking.py",
+      "file_type": "rationale",
+      "norm_label": "parse `const smc = {...}` out of self_made_combos.html (no db round-trip).",
+      "source_file": "generators/offer_picking.py",
+      "source_location": "L285"
+    },
+    {
+      "id": "generators_offer_picking_rationale_313",
+      "label": "One combo alternative (e.g. 'Amaya Handbag') \u2192 its BOM production cost.",
+      "_origin": "ast",
+      "community": 203,
+      "community_name": "offer_picking.py",
+      "file_type": "rationale",
+      "norm_label": "one combo alternative (e.g. 'amaya handbag') \u2192 its bom production cost.",
+      "source_file": "generators/offer_picking.py",
+      "source_location": "L313"
+    },
+    {
+      "id": "generators_offer_picking_rationale_328",
+      "label": "Combo name \u2192 list of slots, each a list of alternative strings.",
+      "_origin": "ast",
+      "community": 203,
+      "community_name": "offer_picking.py",
+      "file_type": "rationale",
+      "norm_label": "combo name \u2192 list of slots, each a list of alternative strings.",
+      "source_file": "generators/offer_picking.py",
+      "source_location": "L328"
+    },
+    {
+      "id": "generators_offer_picking_rationale_338",
+      "label": "Production cost = \u03a3 over slots of the average matched-alternative cost. Same-\u2026",
+      "_origin": "ast",
+      "community": 203,
+      "community_name": "offer_picking.py",
+      "file_type": "rationale",
+      "norm_label": "production cost = \u03c3 over slots of the average matched-alternative cost. same-...",
+      "source_file": "generators/offer_picking.py",
+      "source_location": "L338"
+    },
+    {
       "id": "generators_offer_picking_rationale_354",
       "label": "Resolve any bag wording \u2192 (canonical BOM bag type, cost or None, in_bom).\u2026",
       "_origin": "ast",
@@ -27444,6 +27589,17 @@
       "norm_label": "reference-month combos matched to current odoo stock, laid out like the offers...",
       "source_file": "generators/offer_picking.py",
       "source_location": "L410"
+    },
+    {
+      "id": "generators_offer_picking_rationale_57",
+      "label": "Apply bag aliases, longest key first (so 'STANDARD TRAVEL' wins over\u2026",
+      "_origin": "ast",
+      "community": 203,
+      "community_name": "offer_picking.py",
+      "file_type": "rationale",
+      "norm_label": "apply bag aliases, longest key first (so 'standard travel' wins over...",
+      "source_file": "generators/offer_picking.py",
+      "source_location": "L57"
     },
     {
       "id": "generators_offer_picking_rationale_589",
@@ -27780,28 +27936,6 @@
       "norm_label": "{type: bags sold} for the given runway types over [start, end] \u2014 pos bags,...",
       "source_file": "lib/runway_bags.py",
       "source_location": "L90"
-    },
-    {
-      "id": "lib_offer_check_rationale_405",
-      "label": "Every offer this month, sold or not, by offer type (user, 6 Dec 2026: \"which\u2026",
-      "_origin": "ast",
-      "community": 210,
-      "community_name": "run",
-      "file_type": "rationale",
-      "norm_label": "every offer this month, sold or not, by offer type (user, 6 dec 2026: \"which...",
-      "source_file": "lib/offer_check.py",
-      "source_location": "L405"
-    },
-    {
-      "id": "lib_offer_check_rationale_429",
-      "label": "The shared lists run the whole month, 1st to last day (user, 6 Dec 2026): the\u2026",
-      "_origin": "ast",
-      "community": 210,
-      "community_name": "run",
-      "file_type": "rationale",
-      "norm_label": "the shared lists run the whole month, 1st to last day (user, 6 dec 2026): the...",
-      "source_file": "lib/offer_check.py",
-      "source_location": "L429"
     },
     {
       "id": "docs_product_performance_bulk_orders",
@@ -28249,44 +28383,11 @@
       "source_location": "L235"
     },
     {
-      "id": "generators_self_made_combos_rationale_219",
-      "label": "{UPPER(product name): on-hand units} for standalone bags in the given Odoo\u2026",
-      "_origin": "ast",
-      "community": 219,
-      "community_name": "_odoo_stock_for",
-      "file_type": "rationale",
-      "norm_label": "{upper(product name): on-hand units} for standalone bags in the given odoo...",
-      "source_file": "generators/self_made_combos.py",
-      "source_location": "L219"
-    },
-    {
-      "id": "scripts_build_all",
-      "label": "build_all.py",
-      "_origin": "ast",
-      "community": 22,
-      "community_name": "sys",
-      "file_type": "code",
-      "norm_label": "build_all.py",
-      "source_file": "scripts/build_all.py",
-      "source_location": "L1"
-    },
-    {
-      "id": "scripts_month_end",
-      "label": "month_end.py",
-      "_origin": "ast",
-      "community": 22,
-      "community_name": "sys",
-      "file_type": "code",
-      "norm_label": "month_end.py",
-      "source_file": "scripts/month_end.py",
-      "source_location": "L1"
-    },
-    {
       "id": "tests_test_combos_fixes",
       "label": "test_combos_fixes.py",
       "_origin": "ast",
       "community": 22,
-      "community_name": "sys",
+      "community_name": "test_combos_fixes.py",
       "file_type": "code",
       "norm_label": "test_combos_fixes.py",
       "source_file": "tests/test_combos_fixes.py",
@@ -28297,51 +28398,18 @@
       "label": "test_deals_csv.py",
       "_origin": "ast",
       "community": 22,
-      "community_name": "sys",
+      "community_name": "test_combos_fixes.py",
       "file_type": "code",
       "norm_label": "test_deals_csv.py",
       "source_file": "tests/test_deals_csv.py",
       "source_location": "L1"
     },
     {
-      "id": "scripts_build_all_rationale_2",
-      "label": "build_all.py \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2026",
-      "_origin": "ast",
-      "community": 22,
-      "community_name": "sys",
-      "file_type": "rationale",
-      "norm_label": "build_all.py \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500...",
-      "source_file": "scripts/build_all.py",
-      "source_location": "L2"
-    },
-    {
-      "id": "scripts_month_end_rationale_1",
-      "label": "month_end.py \u2014 the end-of-month archival routine.\u2026",
-      "_origin": "ast",
-      "community": 22,
-      "community_name": "sys",
-      "file_type": "rationale",
-      "norm_label": "month_end.py \u2014 the end-of-month archival routine....",
-      "source_file": "scripts/month_end.py",
-      "source_location": "L1"
-    },
-    {
-      "id": "scripts_month_end_rationale_66",
-      "label": "YYYY-MM to archive. Explicit DENRI_REPORT_MONTH wins; otherwise the month that\u2026",
-      "_origin": "ast",
-      "community": 22,
-      "community_name": "sys",
-      "file_type": "rationale",
-      "norm_label": "yyyy-mm to archive. explicit denri_report_month wins; otherwise the month that...",
-      "source_file": "scripts/month_end.py",
-      "source_location": "L66"
-    },
-    {
       "id": "tests_test_combos_fixes_rationale_1",
       "label": "Self-made combos page fixes (docs/self-made-combos.md). Run: python -m pytest\u2026",
       "_origin": "ast",
       "community": 22,
-      "community_name": "sys",
+      "community_name": "test_combos_fixes.py",
       "file_type": "rationale",
       "norm_label": "self-made combos page fixes (docs/self-made-combos.md). run: python -m pytest...",
       "source_file": "tests/test_combos_fixes.py",
@@ -28352,7 +28420,7 @@
       "label": "Tests for the poster-sourced deals (deals_kenya.csv \u2192\u2026",
       "_origin": "ast",
       "community": 22,
-      "community_name": "sys",
+      "community_name": "test_combos_fixes.py",
       "file_type": "rationale",
       "norm_label": "tests for the poster-sourced deals (deals_kenya.csv \u2192...",
       "source_file": "tests/test_deals_csv.py",
@@ -28818,17 +28886,6 @@
       "source_location": ""
     },
     {
-      "id": "generators_weekly_sales_py_date",
-      "label": "date",
-      "_origin": "ast",
-      "community": 237,
-      "community_name": "check_connection",
-      "file_type": "code",
-      "norm_label": "date",
-      "source_file": "",
-      "source_location": ""
-    },
-    {
       "id": "generators_forward_projections_rationale_571",
       "label": "Current month's Weekly Performance, live from Odoo. Cuts the month into Sun\u2013Sat\u2026",
       "_origin": "ast",
@@ -28860,28 +28917,6 @@
       "norm_label": "first \u2192 last calendar day of the live month (today's month; see...",
       "source_file": "generators/monthly_sales.py",
       "source_location": "L29"
-    },
-    {
-      "id": "generators_weekly_sales_rationale_28",
-      "label": "The Sun\u2013Sat week containing `ref` (defaults to today) \u2014 matches the dashboard's\u2026",
-      "_origin": "ast",
-      "community": 237,
-      "community_name": "check_connection",
-      "file_type": "rationale",
-      "norm_label": "the sun\u2013sat week containing `ref` (defaults to today) \u2014 matches the dashboard's...",
-      "source_file": "generators/weekly_sales.py",
-      "source_location": "L28"
-    },
-    {
-      "id": "generators_weekly_sales_rationale_36",
-      "label": "This Sun\u2013Sat week cut at the month change, through `today`: ((this month's\u2026",
-      "_origin": "ast",
-      "community": 237,
-      "community_name": "check_connection",
-      "file_type": "rationale",
-      "norm_label": "this sun\u2013sat week cut at the month change, through `today`: ((this month's...",
-      "source_file": "generators/weekly_sales.py",
-      "source_location": "L36"
     },
     {
       "id": "lib_db_rationale_100",
@@ -29075,11 +29110,132 @@
       "source_location": "L271"
     },
     {
+      "id": "archive_aug_offer_restore",
+      "label": "aug_offer_restore.py",
+      "_origin": "ast",
+      "community": 253,
+      "community_name": "json",
+      "file_type": "code",
+      "norm_label": "aug_offer_restore.py",
+      "source_file": "archive/aug_offer_restore.py",
+      "source_location": "L1"
+    },
+    {
+      "id": "generators_current_performance",
+      "label": "current_performance.py",
+      "_origin": "ast",
+      "community": 253,
+      "community_name": "json",
+      "file_type": "code",
+      "norm_label": "current_performance.py",
+      "source_file": "generators/current_performance.py",
+      "source_location": "L1"
+    },
+    {
+      "id": "generators_weekly_sales",
+      "label": "generators/weekly_sales.py",
+      "_origin": "ast",
+      "community": 253,
+      "community_name": "json",
+      "file_type": "code",
+      "norm_label": "generators/weekly_sales.py",
+      "source_file": "generators/weekly_sales.py",
+      "source_location": "L1"
+    },
+    {
+      "id": "generators_weekly_sales_py_date",
+      "label": "date",
+      "_origin": "ast",
+      "community": 253,
+      "community_name": "json",
+      "file_type": "code",
+      "norm_label": "date",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "lib_queries",
+      "label": "queries.py",
+      "_origin": "ast",
+      "community": 253,
+      "community_name": "json",
+      "file_type": "code",
+      "norm_label": "queries.py",
+      "source_file": "lib/queries.py",
+      "source_location": "L1"
+    },
+    {
+      "id": "archive_aug_offer_restore_rationale_1",
+      "label": "One-off: restore August's Offer Type figures into monthly_report_history.json\u2026",
+      "_origin": "ast",
+      "community": 253,
+      "community_name": "json",
+      "file_type": "rationale",
+      "norm_label": "one-off: restore august's offer type figures into monthly_report_history.json...",
+      "source_file": "archive/aug_offer_restore.py",
+      "source_location": "L1"
+    },
+    {
+      "id": "generators_current_performance_rationale_1",
+      "label": "current_performance.py\u2026",
+      "_origin": "ast",
+      "community": 253,
+      "community_name": "json",
+      "file_type": "rationale",
+      "norm_label": "current_performance.py...",
+      "source_file": "generators/current_performance.py",
+      "source_location": "L1"
+    },
+    {
+      "id": "generators_weekly_sales_rationale_1",
+      "label": "weekly_sales.py \u2014 the weekly-sales fix. Computes the CURRENT Sun\u2013Sat week's\u2026",
+      "_origin": "ast",
+      "community": 253,
+      "community_name": "json",
+      "file_type": "rationale",
+      "norm_label": "weekly_sales.py \u2014 the weekly-sales fix. computes the current sun\u2013sat week's...",
+      "source_file": "generators/weekly_sales.py",
+      "source_location": "L1"
+    },
+    {
+      "id": "generators_weekly_sales_rationale_28",
+      "label": "The Sun\u2013Sat week containing `ref` (defaults to today) \u2014 matches the dashboard's\u2026",
+      "_origin": "ast",
+      "community": 253,
+      "community_name": "json",
+      "file_type": "rationale",
+      "norm_label": "the sun\u2013sat week containing `ref` (defaults to today) \u2014 matches the dashboard's...",
+      "source_file": "generators/weekly_sales.py",
+      "source_location": "L28"
+    },
+    {
+      "id": "generators_weekly_sales_rationale_36",
+      "label": "This Sun\u2013Sat week cut at the month change, through `today`: ((this month's\u2026",
+      "_origin": "ast",
+      "community": 253,
+      "community_name": "json",
+      "file_type": "rationale",
+      "norm_label": "this sun\u2013sat week cut at the month change, through `today`: ((this month's...",
+      "source_file": "generators/weekly_sales.py",
+      "source_location": "L36"
+    },
+    {
+      "id": "lib_queries_rationale_1",
+      "label": "lib/queries.py \u2014 SQL for the Litmus Postgres source of truth (Odoo POS). Bags\u2026",
+      "_origin": "ast",
+      "community": 253,
+      "community_name": "json",
+      "file_type": "rationale",
+      "norm_label": "lib/queries.py \u2014 sql for the litmus postgres source of truth (odoo pos). bags...",
+      "source_file": "lib/queries.py",
+      "source_location": "L1"
+    },
+    {
       "id": "lib_queries_rationale_59",
       "label": "Match the SQL normalisation: lower-case, '.'\u2192space, collapse whitespace.",
       "_origin": "ast",
       "community": 253,
-      "community_name": "master_products",
+      "community_name": "json",
       "file_type": "rationale",
       "norm_label": "match the sql normalisation: lower-case, '.'\u2192space, collapse whitespace.",
       "source_file": "lib/queries.py",
@@ -29090,7 +29246,7 @@
       "label": "Normalised, de-duplicated master catalogue names (master_products.txt), for the\u2026",
       "_origin": "ast",
       "community": 253,
-      "community_name": "master_products",
+      "community_name": "json",
       "file_type": "rationale",
       "norm_label": "normalised, de-duplicated master catalogue names (master_products.txt), for the...",
       "source_file": "lib/queries.py",
@@ -29108,17 +29264,6 @@
       "source_location": ""
     },
     {
-      "id": "lib_bag_gender",
-      "label": "bag_gender.py",
-      "_origin": "ast",
-      "community": 255,
-      "community_name": "db.py",
-      "file_type": "code",
-      "norm_label": "bag_gender.py",
-      "source_file": "lib/bag_gender.py",
-      "source_location": "L1"
-    },
-    {
       "id": "lib_db",
       "label": "db.py",
       "_origin": "ast",
@@ -29130,17 +29275,6 @@
       "source_location": "L1"
     },
     {
-      "id": "lib_fx",
-      "label": "fx.py",
-      "_origin": "ast",
-      "community": 255,
-      "community_name": "db.py",
-      "file_type": "code",
-      "norm_label": "fx.py",
-      "source_file": "lib/fx.py",
-      "source_location": "L1"
-    },
-    {
       "id": "lib_laya",
       "label": "laya.py",
       "_origin": "ast",
@@ -29149,28 +29283,6 @@
       "file_type": "code",
       "norm_label": "laya.py",
       "source_file": "lib/laya.py",
-      "source_location": "L1"
-    },
-    {
-      "id": "scripts_product_targets_workbook",
-      "label": "product_targets_workbook.py",
-      "_origin": "ast",
-      "community": 255,
-      "community_name": "db.py",
-      "file_type": "code",
-      "norm_label": "product_targets_workbook.py",
-      "source_file": "scripts/product_targets_workbook.py",
-      "source_location": "L1"
-    },
-    {
-      "id": "lib_bag_gender_rationale_1",
-      "label": "lib/bag_gender.py \u2014 who a bag is for (Male / Female / Unisex), from\u2026",
-      "_origin": "ast",
-      "community": 255,
-      "community_name": "db.py",
-      "file_type": "rationale",
-      "norm_label": "lib/bag_gender.py \u2014 who a bag is for (male / female / unisex), from...",
-      "source_file": "lib/bag_gender.py",
       "source_location": "L1"
     },
     {
@@ -29207,17 +29319,6 @@
       "source_location": "L54"
     },
     {
-      "id": "lib_fx_rationale_1",
-      "label": "lib/fx.py: Tanzania and Uganda shillings per KES, from Odoo (user's call, 26\u2026",
-      "_origin": "ast",
-      "community": 255,
-      "community_name": "db.py",
-      "file_type": "rationale",
-      "norm_label": "lib/fx.py: tanzania and uganda shillings per kes, from odoo (user's call, 26...",
-      "source_file": "lib/fx.py",
-      "source_location": "L1"
-    },
-    {
       "id": "lib_laya_rationale_1",
       "label": "lib/laya.py \u2014 Laya, the on-device decision model, for the dashboard (spec:\u2026",
       "_origin": "ast",
@@ -29226,17 +29327,6 @@
       "file_type": "rationale",
       "norm_label": "lib/laya.py \u2014 laya, the on-device decision model, for the dashboard (spec:...",
       "source_file": "lib/laya.py",
-      "source_location": "L1"
-    },
-    {
-      "id": "scripts_product_targets_workbook_rationale_1",
-      "label": "product_targets_workbook.py \u2014 the month's bag targets as an Excel workbook with\u2026",
-      "_origin": "ast",
-      "community": 255,
-      "community_name": "db.py",
-      "file_type": "rationale",
-      "norm_label": "product_targets_workbook.py \u2014 the month's bag targets as an excel workbook with...",
-      "source_file": "scripts/product_targets_workbook.py",
       "source_location": "L1"
     },
     {
@@ -29670,33 +29760,22 @@
       "source_location": "L74"
     },
     {
-      "id": "generators_timed_offers",
-      "label": "timed_offers.py",
+      "id": "generators_bags_on_offer_rationale_299",
+      "label": "Kenya timed-offer campaigns from timed_offers_config.json (normalised by\u2026",
       "_origin": "ast",
       "community": 31,
-      "community_name": "timed_offers.py",
-      "file_type": "code",
-      "norm_label": "timed_offers.py",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L1"
-    },
-    {
-      "id": "generators_timed_offers_rationale_1",
-      "label": "timed_offers.py\u2026",
-      "_origin": "ast",
-      "community": 31,
-      "community_name": "timed_offers.py",
+      "community_name": "_norm_offer",
       "file_type": "rationale",
-      "norm_label": "timed_offers.py...",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L1"
+      "norm_label": "kenya timed-offer campaigns from timed_offers_config.json (normalised by...",
+      "source_file": "generators/bags_on_offer.py",
+      "source_location": "L299"
     },
     {
       "id": "generators_timed_offers_rationale_140",
       "label": "Multi-offer config: {\"month\": \"YYYY-MM\", \"offers\": [offer, ...]}. Back-compat:\u2026",
       "_origin": "ast",
       "community": 31,
-      "community_name": "timed_offers.py",
+      "community_name": "_norm_offer",
       "file_type": "rationale",
       "norm_label": "multi-offer config: {\"month\": \"yyyy-mm\", \"offers\": [offer, ...]}. back-compat:...",
       "source_file": "generators/timed_offers.py",
@@ -29707,40 +29786,18 @@
       "label": "An Odoo campaign (odoo_deals.campaigns) as a page offer: its families are the\u2026",
       "_origin": "ast",
       "community": 31,
-      "community_name": "timed_offers.py",
+      "community_name": "_norm_offer",
       "file_type": "rationale",
       "norm_label": "an odoo campaign (odoo_deals.campaigns) as a page offer: its families are the...",
       "source_file": "generators/timed_offers.py",
       "source_location": "L1504"
     },
     {
-      "id": "generators_timed_offers_rationale_1525",
-      "label": "The month's offers: Odoo's deals from odoo_deals.FROM (Nov 2026), else the\u2026",
-      "_origin": "ast",
-      "community": 31,
-      "community_name": "timed_offers.py",
-      "file_type": "rationale",
-      "norm_label": "the month's offers: odoo's deals from odoo_deals.from (nov 2026), else the...",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L1525"
-    },
-    {
-      "id": "generators_timed_offers_rationale_217",
-      "label": "(deal, pair, anydeal) for a query row with cfg / pid / d: on one of `srcs` that\u2026",
-      "_origin": "ast",
-      "community": 31,
-      "community_name": "timed_offers.py",
-      "file_type": "rationale",
-      "norm_label": "(deal, pair, anydeal) for a query row with cfg / pid / d: on one of `srcs` that...",
-      "source_file": "generators/timed_offers.py",
-      "source_location": "L217"
-    },
-    {
       "id": "generators_timed_offers_rationale_68",
       "label": "Bag list from a repo CSV's 'BAG TYPE' column \u2014 unique, order-preserving. Lets\u2026",
       "_origin": "ast",
       "community": 31,
-      "community_name": "timed_offers.py",
+      "community_name": "_norm_offer",
       "file_type": "rationale",
       "norm_label": "bag list from a repo csv's 'bag type' column \u2014 unique, order-preserving. lets...",
       "source_file": "generators/timed_offers.py",
@@ -29751,7 +29808,7 @@
       "label": "Normalise one offer dict into the canonical shape.",
       "_origin": "ast",
       "community": 31,
-      "community_name": "timed_offers.py",
+      "community_name": "_norm_offer",
       "file_type": "rationale",
       "norm_label": "normalise one offer dict into the canonical shape.",
       "source_file": "generators/timed_offers.py",
@@ -29868,17 +29925,6 @@
       "source_location": "L836"
     },
     {
-      "id": "archive_aug_offer_restore",
-      "label": "aug_offer_restore.py",
-      "_origin": "ast",
-      "community": 33,
-      "community_name": "os",
-      "file_type": "code",
-      "norm_label": "aug_offer_restore.py",
-      "source_file": "archive/aug_offer_restore.py",
-      "source_location": "L1"
-    },
-    {
       "id": "generators_bag_signals",
       "label": "generators/bag_signals.py",
       "_origin": "ast",
@@ -29898,17 +29944,6 @@
       "file_type": "code",
       "norm_label": "bag_tracking.py",
       "source_file": "generators/bag_tracking.py",
-      "source_location": "L1"
-    },
-    {
-      "id": "generators_current_performance",
-      "label": "current_performance.py",
-      "_origin": "ast",
-      "community": 33,
-      "community_name": "os",
-      "file_type": "code",
-      "norm_label": "current_performance.py",
-      "source_file": "generators/current_performance.py",
       "source_location": "L1"
     },
     {
@@ -29956,14 +29991,14 @@
       "source_location": "L1"
     },
     {
-      "id": "generators_weekly_sales",
-      "label": "generators/weekly_sales.py",
+      "id": "lib_bag_gender",
+      "label": "bag_gender.py",
       "_origin": "ast",
       "community": 33,
       "community_name": "os",
       "file_type": "code",
-      "norm_label": "generators/weekly_sales.py",
-      "source_file": "generators/weekly_sales.py",
+      "norm_label": "bag_gender.py",
+      "source_file": "lib/bag_gender.py",
       "source_location": "L1"
     },
     {
@@ -29986,6 +30021,17 @@
       "file_type": "code",
       "norm_label": "colours.py",
       "source_file": "lib/colours.py",
+      "source_location": "L1"
+    },
+    {
+      "id": "lib_fx",
+      "label": "fx.py",
+      "_origin": "ast",
+      "community": 33,
+      "community_name": "os",
+      "file_type": "code",
+      "norm_label": "fx.py",
+      "source_file": "lib/fx.py",
       "source_location": "L1"
     },
     {
@@ -30033,17 +30079,6 @@
       "source_location": "L1"
     },
     {
-      "id": "lib_queries",
-      "label": "queries.py",
-      "_origin": "ast",
-      "community": 33,
-      "community_name": "os",
-      "file_type": "code",
-      "norm_label": "queries.py",
-      "source_file": "lib/queries.py",
-      "source_location": "L1"
-    },
-    {
       "id": "lib_sales_date_fix",
       "label": "sales_date_fix.py",
       "_origin": "ast",
@@ -30066,6 +30101,17 @@
       "source_location": "L1"
     },
     {
+      "id": "scripts_build_all",
+      "label": "build_all.py",
+      "_origin": "ast",
+      "community": 33,
+      "community_name": "os",
+      "file_type": "code",
+      "norm_label": "build_all.py",
+      "source_file": "scripts/build_all.py",
+      "source_location": "L1"
+    },
+    {
       "id": "scripts_estimated_targets",
       "label": "estimated_targets.py",
       "_origin": "ast",
@@ -30074,6 +30120,17 @@
       "file_type": "code",
       "norm_label": "estimated_targets.py",
       "source_file": "scripts/estimated_targets.py",
+      "source_location": "L1"
+    },
+    {
+      "id": "scripts_product_targets_workbook",
+      "label": "product_targets_workbook.py",
+      "_origin": "ast",
+      "community": 33,
+      "community_name": "os",
+      "file_type": "code",
+      "norm_label": "product_targets_workbook.py",
+      "source_file": "scripts/product_targets_workbook.py",
       "source_location": "L1"
     },
     {
@@ -30099,17 +30156,6 @@
       "source_location": "L1"
     },
     {
-      "id": "archive_aug_offer_restore_rationale_1",
-      "label": "One-off: restore August's Offer Type figures into monthly_report_history.json\u2026",
-      "_origin": "ast",
-      "community": 33,
-      "community_name": "os",
-      "file_type": "rationale",
-      "norm_label": "one-off: restore august's offer type figures into monthly_report_history.json...",
-      "source_file": "archive/aug_offer_restore.py",
-      "source_location": "L1"
-    },
-    {
       "id": "generators_bag_signals_rationale_1",
       "label": "bag_signals.py \u2014 the Bag Signals page: drift, volatility, reliability, trend,\u2026",
       "_origin": "ast",
@@ -30129,17 +30175,6 @@
       "file_type": "rationale",
       "norm_label": "generators/bag_tracking.py \u2014 bag tracking: the chosen bags' kenya shop stock at...",
       "source_file": "generators/bag_tracking.py",
-      "source_location": "L1"
-    },
-    {
-      "id": "generators_current_performance_rationale_1",
-      "label": "current_performance.py\u2026",
-      "_origin": "ast",
-      "community": 33,
-      "community_name": "os",
-      "file_type": "rationale",
-      "norm_label": "current_performance.py...",
-      "source_file": "generators/current_performance.py",
       "source_location": "L1"
     },
     {
@@ -30209,14 +30244,14 @@
       "source_location": "L1146"
     },
     {
-      "id": "generators_weekly_sales_rationale_1",
-      "label": "weekly_sales.py \u2014 the weekly-sales fix. Computes the CURRENT Sun\u2013Sat week's\u2026",
+      "id": "lib_bag_gender_rationale_1",
+      "label": "lib/bag_gender.py \u2014 who a bag is for (Male / Female / Unisex), from\u2026",
       "_origin": "ast",
       "community": 33,
       "community_name": "os",
       "file_type": "rationale",
-      "norm_label": "weekly_sales.py \u2014 the weekly-sales fix. computes the current sun\u2013sat week's...",
-      "source_file": "generators/weekly_sales.py",
+      "norm_label": "lib/bag_gender.py \u2014 who a bag is for (male / female / unisex), from...",
+      "source_file": "lib/bag_gender.py",
       "source_location": "L1"
     },
     {
@@ -30239,6 +30274,17 @@
       "file_type": "rationale",
       "norm_label": "lib/colours.py \u2014 colour family of a product (brown, black, red, beige, grey,...",
       "source_file": "lib/colours.py",
+      "source_location": "L1"
+    },
+    {
+      "id": "lib_fx_rationale_1",
+      "label": "lib/fx.py: Tanzania and Uganda shillings per KES, from Odoo (user's call, 26\u2026",
+      "_origin": "ast",
+      "community": 33,
+      "community_name": "os",
+      "file_type": "rationale",
+      "norm_label": "lib/fx.py: tanzania and uganda shillings per kes, from odoo (user's call, 26...",
+      "source_file": "lib/fx.py",
       "source_location": "L1"
     },
     {
@@ -30286,17 +30332,6 @@
       "source_location": "L1"
     },
     {
-      "id": "lib_queries_rationale_1",
-      "label": "lib/queries.py \u2014 SQL for the Litmus Postgres source of truth (Odoo POS). Bags\u2026",
-      "_origin": "ast",
-      "community": 33,
-      "community_name": "os",
-      "file_type": "rationale",
-      "norm_label": "lib/queries.py \u2014 sql for the litmus postgres source of truth (odoo pos). bags...",
-      "source_file": "lib/queries.py",
-      "source_location": "L1"
-    },
-    {
       "id": "lib_sales_date_fix_rationale_1",
       "label": "lib/sales_date_fix.py \u2014 sales keyed in late, moved back to the day they\u2026",
       "_origin": "ast",
@@ -30319,6 +30354,17 @@
       "source_location": "L1"
     },
     {
+      "id": "scripts_build_all_rationale_2",
+      "label": "build_all.py \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2026",
+      "_origin": "ast",
+      "community": 33,
+      "community_name": "os",
+      "file_type": "rationale",
+      "norm_label": "build_all.py \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500...",
+      "source_file": "scripts/build_all.py",
+      "source_location": "L2"
+    },
+    {
       "id": "scripts_estimated_targets_rationale_1",
       "label": "scripts/estimated_targets.py \u2014 what the monthly bag target WOULD have been, by\u2026",
       "_origin": "ast",
@@ -30327,6 +30373,17 @@
       "file_type": "rationale",
       "norm_label": "scripts/estimated_targets.py \u2014 what the monthly bag target would have been, by...",
       "source_file": "scripts/estimated_targets.py",
+      "source_location": "L1"
+    },
+    {
+      "id": "scripts_product_targets_workbook_rationale_1",
+      "label": "product_targets_workbook.py \u2014 the month's bag targets as an Excel workbook with\u2026",
+      "_origin": "ast",
+      "community": 33,
+      "community_name": "os",
+      "file_type": "rationale",
+      "norm_label": "product_targets_workbook.py \u2014 the month's bag targets as an excel workbook with...",
+      "source_file": "scripts/product_targets_workbook.py",
       "source_location": "L1"
     },
     {
@@ -30671,17 +30728,6 @@
       "source_location": "L76"
     },
     {
-      "id": "lib_report_month_rationale_91",
-      "label": "(first day, last day) of the LIVE month (today's month, unless pinned).",
-      "_origin": "ast",
-      "community": 35,
-      "community_name": "report_month.py",
-      "file_type": "rationale",
-      "norm_label": "(first day, last day) of the live month (today's month, unless pinned).",
-      "source_file": "lib/report_month.py",
-      "source_location": "L91"
-    },
-    {
       "id": "lib_report_month_rationale_97",
       "label": "The reporting month as YYYY-MM \u2014 the key stored in history and Supabase.",
       "_origin": "ast",
@@ -30836,17 +30882,6 @@
       "source_location": "L164"
     },
     {
-      "id": "generators_new_products_rationale_553",
-      "label": "Ordinal among the month's perfect weeks (>=5 days in month), so the first FULL\u2026",
-      "_origin": "ast",
-      "community": 37,
-      "community_name": "fetch_new_products_data",
-      "file_type": "rationale",
-      "norm_label": "ordinal among the month's perfect weeks (>=5 days in month), so the first full...",
-      "source_file": "generators/new_products.py",
-      "source_location": "L553"
-    },
-    {
       "id": "generators_new_products_rationale_575",
       "label": "New-product bags sold (Kenya + outside) in [ws, we] \u2014 the same counting as the\u2026",
       "_origin": "ast",
@@ -30856,39 +30891,6 @@
       "norm_label": "new-product bags sold (kenya + outside) in [ws, we] \u2014 the same counting as the...",
       "source_file": "generators/new_products.py",
       "source_location": "L575"
-    },
-    {
-      "id": "generators_new_products_rationale_590",
-      "label": "Snapshot each Sun\u2013Sat week (sales, Kenya/Outside posts) into\u2026",
-      "_origin": "ast",
-      "community": 37,
-      "community_name": "fetch_new_products_data",
-      "file_type": "rationale",
-      "norm_label": "snapshot each sun\u2013sat week (sales, kenya/outside posts) into...",
-      "source_file": "generators/new_products.py",
-      "source_location": "L590"
-    },
-    {
-      "id": "generators_new_products_rationale_60",
-      "label": "[(product name, bags)] sold in [start, end]: single bags\u2026",
-      "_origin": "ast",
-      "community": 37,
-      "community_name": "fetch_new_products_data",
-      "file_type": "rationale",
-      "norm_label": "[(product name, bags)] sold in [start, end]: single bags...",
-      "source_file": "generators/new_products.py",
-      "source_location": "L60"
-    },
-    {
-      "id": "generators_new_products_rationale_694",
-      "label": "({PRODUCT: {SHOP CODE: units}}, {PRODUCT: {SHOP CODE: [[colour, units], \u2026]}})\u2026",
-      "_origin": "ast",
-      "community": 37,
-      "community_name": "fetch_new_products_data",
-      "file_type": "rationale",
-      "norm_label": "({product: {shop code: units}}, {product: {shop code: [[colour, units], ...]}})...",
-      "source_file": "generators/new_products.py",
-      "source_location": "L694"
     },
     {
       "id": "generators_new_products_rationale_87",
@@ -30902,28 +30904,6 @@
       "source_location": "L87"
     },
     {
-      "id": "lib_new_products_list_rationale_37",
-      "label": "Perfect weeks in ref's month: Sun\u2013Sat weeks with 5+ days in it (the weekly\u2026",
-      "_origin": "ast",
-      "community": 37,
-      "community_name": "fetch_new_products_data",
-      "file_type": "rationale",
-      "norm_label": "perfect weeks in ref's month: sun\u2013sat weeks with 5+ days in it (the weekly...",
-      "source_file": "lib/new_products_list.py",
-      "source_location": "L37"
-    },
-    {
-      "id": "generators_self_made_combos_rationale_1085",
-      "label": "{BAG_UPPER: original full price} for the catalogue bags\u2026",
-      "_origin": "ast",
-      "community": 38,
-      "community_name": "build_payload",
-      "file_type": "rationale",
-      "norm_label": "{bag_upper: original full price} for the catalogue bags...",
-      "source_file": "generators/self_made_combos.py",
-      "source_location": "L1085"
-    },
-    {
       "id": "generators_self_made_combos_rationale_1428",
       "label": "(full price of one combo, [parts with no price]) \u2014 each '+' group is one bag:\u2026",
       "_origin": "ast",
@@ -30935,28 +30915,6 @@
       "source_location": "L1428"
     },
     {
-      "id": "generators_self_made_combos_rationale_1445",
-      "label": "A combo line's bag list (combo_product_attribute_values). A refund line's own\u2026",
-      "_origin": "ast",
-      "community": 38,
-      "community_name": "build_payload",
-      "file_type": "rationale",
-      "norm_label": "a combo line's bag list (combo_product_attribute_values). a refund line's own...",
-      "source_file": "generators/self_made_combos.py",
-      "source_location": "L1445"
-    },
-    {
-      "id": "generators_self_made_combos_rationale_1454",
-      "label": "Bag names printed in a combo_product_attribute_values string ([{\u2026:\u2026",
-      "_origin": "ast",
-      "community": 38,
-      "community_name": "build_payload",
-      "file_type": "rationale",
-      "norm_label": "bag names printed in a combo_product_attribute_values string ([{...:...",
-      "source_file": "generators/self_made_combos.py",
-      "source_location": "L1454"
-    },
-    {
       "id": "generators_self_made_combos_rationale_1722",
       "label": "Query + shape the self-made/running split and the combo-request log for the\u2026",
       "_origin": "ast",
@@ -30966,6 +30924,17 @@
       "norm_label": "query + shape the self-made/running split and the combo-request log for the...",
       "source_file": "generators/self_made_combos.py",
       "source_location": "L1722"
+    },
+    {
+      "id": "generators_self_made_combos_rationale_219",
+      "label": "{UPPER(product name): on-hand units} for standalone bags in the given Odoo\u2026",
+      "_origin": "ast",
+      "community": 38,
+      "community_name": "build_payload",
+      "file_type": "rationale",
+      "norm_label": "{upper(product name): on-hand units} for standalone bags in the given odoo...",
+      "source_file": "generators/self_made_combos.py",
+      "source_location": "L219"
     },
     {
       "id": "assets_chart_switcher",
@@ -31134,6 +31103,17 @@
       "source_location": "L1"
     },
     {
+      "id": "tests_test_pp_combo_money",
+      "label": "test_pp_combo_money.py",
+      "_origin": "ast",
+      "community": 44,
+      "community_name": "weekly_report.py",
+      "file_type": "code",
+      "norm_label": "test_pp_combo_money.py",
+      "source_file": "tests/test_pp_combo_money.py",
+      "source_location": "L1"
+    },
+    {
       "id": "docs_weekly_report_7_dec_2026_changes_user_s_calls",
       "label": "7 Dec 2026 changes (user's calls)",
       "_origin": "ast",
@@ -31254,6 +31234,17 @@
       "norm_label": "one market's three rows, labelled as on the denri dashboard's foot traffic page.",
       "source_file": "generators/weekly_report.py",
       "source_location": "L820"
+    },
+    {
+      "id": "tests_test_pp_combo_money_rationale_1",
+      "label": "Product Performance: a combo's till money goes to its own bags, matched by\u2026",
+      "_origin": "ast",
+      "community": 44,
+      "community_name": "weekly_report.py",
+      "file_type": "rationale",
+      "norm_label": "product performance: a combo's till money goes to its own bags, matched by...",
+      "source_file": "tests/test_pp_combo_money.py",
+      "source_location": "L1"
     },
     {
       "id": "lib_actions",
@@ -32718,6 +32709,28 @@
       "source_location": "L1"
     },
     {
+      "id": "generators_timed_offers_rationale_418",
+      "label": "{BAG_UPPER: category} \u2014 the bag's category label only, from the product\u2026",
+      "_origin": "ast",
+      "community": 70,
+      "community_name": "reject_variants",
+      "file_type": "rationale",
+      "norm_label": "{bag_upper: category} \u2014 the bag's category label only, from the product...",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L418"
+    },
+    {
+      "id": "generators_timed_offers_rationale_435",
+      "label": "{BAG_UPPER: units} \u2014 physical stock summed per BAG TYPE from a repo CSV's UNITS\u2026",
+      "_origin": "ast",
+      "community": 70,
+      "community_name": "reject_variants",
+      "file_type": "rationale",
+      "norm_label": "{bag_upper: units} \u2014 physical stock summed per bag type from a repo csv's units...",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L435"
+    },
+    {
       "id": "generators_timed_offers_rationale_466",
       "label": "First primary colour token found in a name (longest-first), Title-cased; '' if\u2026",
       "_origin": "ast",
@@ -32749,6 +32762,17 @@
       "norm_label": "per-[reject]-product variant rows for a name-filtered offer, for the filterable...",
       "source_file": "generators/timed_offers.py",
       "source_location": "L481"
+    },
+    {
+      "id": "generators_timed_offers_rationale_606",
+      "label": "{BAG_UPPER: {stock, category}} for the configured bags. STOCK is LIVE Kenya\u2026",
+      "_origin": "ast",
+      "community": 70,
+      "community_name": "reject_variants",
+      "file_type": "rationale",
+      "norm_label": "{bag_upper: {stock, category}} for the configured bags. stock is live kenya...",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L606"
     },
     {
       "id": "generators_forward_projections",
@@ -32927,44 +32951,88 @@
       "source_location": "L59"
     },
     {
-      "id": "generators_bags_on_offer_rationale_492",
-      "label": "Latest target row for `shop` with this period that overlaps [start, end]. A\u2026",
+      "id": "generators_new_products_rationale_553",
+      "label": "Ordinal among the month's perfect weeks (>=5 days in month), so the first FULL\u2026",
       "_origin": "ast",
       "community": 73,
-      "community_name": "_build_period",
+      "community_name": "update_np_weekly_history",
       "file_type": "rationale",
-      "norm_label": "latest target row for `shop` with this period that overlaps [start, end]. a...",
-      "source_file": "generators/bags_on_offer.py",
-      "source_location": "L492"
+      "norm_label": "ordinal among the month's perfect weeks (>=5 days in month), so the first full...",
+      "source_file": "generators/new_products.py",
+      "source_location": "L553"
     },
     {
-      "id": "generators_bags_on_offer_rationale_838",
-      "label": "Matrix payload: rows, per-row category / tier cells, and the period's Top-5\u2026",
+      "id": "generators_new_products_rationale_590",
+      "label": "Snapshot each Sun\u2013Sat week (sales, Kenya/Outside posts) into\u2026",
       "_origin": "ast",
       "community": 73,
-      "community_name": "_build_period",
+      "community_name": "update_np_weekly_history",
       "file_type": "rationale",
-      "norm_label": "matrix payload: rows, per-row category / tier cells, and the period's top-5...",
-      "source_file": "generators/bags_on_offer.py",
-      "source_location": "L838"
+      "norm_label": "snapshot each sun\u2013sat week (sales, kenya/outside posts) into...",
+      "source_file": "generators/new_products.py",
+      "source_location": "L590"
+    },
+    {
+      "id": "generators_new_products_rationale_694",
+      "label": "({PRODUCT: {SHOP CODE: units}}, {PRODUCT: {SHOP CODE: [[colour, units], \u2026]}})\u2026",
+      "_origin": "ast",
+      "community": 73,
+      "community_name": "update_np_weekly_history",
+      "file_type": "rationale",
+      "norm_label": "({product: {shop code: units}}, {product: {shop code: [[colour, units], ...]}})...",
+      "source_file": "generators/new_products.py",
+      "source_location": "L694"
+    },
+    {
+      "id": "lib_new_products_list_rationale_37",
+      "label": "Perfect weeks in ref's month: Sun\u2013Sat weeks with 5+ days in it (the weekly\u2026",
+      "_origin": "ast",
+      "community": 73,
+      "community_name": "update_np_weekly_history",
+      "file_type": "rationale",
+      "norm_label": "perfect weeks in ref's month: sun\u2013sat weeks with 5+ days in it (the weekly...",
+      "source_file": "lib/new_products_list.py",
+      "source_location": "L37"
+    },
+    {
+      "id": "generators_timed_offers_rationale_246",
+      "label": "Which configured bag (if any) an Odoo/\u200bsheet product name belongs to, by\u2026",
+      "_origin": "ast",
+      "community": 74,
+      "community_name": "_bucket",
+      "file_type": "rationale",
+      "norm_label": "which configured bag (if any) an odoo/\u200bsheet product name belongs to, by...",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L246"
     },
     {
       "id": "generators_timed_offers_rationale_770",
       "label": "[(iso day, product, in combo, bulk line, units, KES, deal, pair, anydeal)] for\u2026",
       "_origin": "ast",
       "community": 74,
-      "community_name": "_offer_compare",
+      "community_name": "_bucket",
       "file_type": "rationale",
       "norm_label": "[(iso day, product, in combo, bulk line, units, kes, deal, pair, anydeal)] for...",
       "source_file": "generators/timed_offers.py",
       "source_location": "L770"
     },
     {
+      "id": "generators_timed_offers_rationale_806",
+      "label": "{BAG_UPPER: net units moved INTO the Kenya shops on/after `since`} (done stock\u2026",
+      "_origin": "ast",
+      "community": 74,
+      "community_name": "_bucket",
+      "file_type": "rationale",
+      "norm_label": "{bag_upper: net units moved into the kenya shops on/after `since`} (done stock...",
+      "source_file": "generators/timed_offers.py",
+      "source_location": "L806"
+    },
+    {
       "id": "generators_timed_offers_rationale_837",
       "label": "{BAG_UP: {iso day}} \u2014 the days each current bag was on an Odoo deal over [lo,\u2026",
       "_origin": "ast",
       "community": 74,
-      "community_name": "_offer_compare",
+      "community_name": "_bucket",
       "file_type": "rationale",
       "norm_label": "{bag_up: {iso day}} \u2014 the days each current bag was on an odoo deal over [lo,...",
       "source_file": "generators/timed_offers.py",
@@ -32975,7 +33043,7 @@
       "label": "This offer's row of the Offers compared table and its per-bag figures (clean\u2026",
       "_origin": "ast",
       "community": 74,
-      "community_name": "_offer_compare",
+      "community_name": "_bucket",
       "file_type": "rationale",
       "norm_label": "this offer's row of the offers compared table and its per-bag figures (clean...",
       "source_file": "generators/timed_offers.py",
@@ -32986,7 +33054,7 @@
       "label": "TO_DATA.compare: the offers side by side, every offer bag across them, the\u2026",
       "_origin": "ast",
       "community": 74,
-      "community_name": "_offer_compare",
+      "community_name": "_bucket",
       "file_type": "rationale",
       "norm_label": "to_data.compare: the offers side by side, every offer bag across them, the...",
       "source_file": "generators/timed_offers.py",
@@ -33335,61 +33403,6 @@
       "source_location": "L866"
     },
     {
-      "id": "generators_current_performance_rationale_177",
-      "label": "Current month's corporate bags, live from Odoo invoices. 0 when the DB isn't\u2026",
-      "_origin": "ast",
-      "community": 78,
-      "community_name": "run_query",
-      "file_type": "rationale",
-      "norm_label": "current month's corporate bags, live from odoo invoices. 0 when the db isn't...",
-      "source_file": "generators/current_performance.py",
-      "source_location": "L177"
-    },
-    {
-      "id": "generators_current_performance_rationale_195",
-      "label": "A text cell from a query row: '' for NULL / NaN.",
-      "_origin": "ast",
-      "community": 78,
-      "community_name": "run_query",
-      "file_type": "rationale",
-      "norm_label": "a text cell from a query row: '' for null / nan.",
-      "source_file": "generators/current_performance.py",
-      "source_location": "L195"
-    },
-    {
-      "id": "generators_current_performance_rationale_199",
-      "label": "2026-09,2026-10' \u2192 [{\"m\": \"Sep\", \"cur\": False}, {\"m\": \"Oct\", \"cur\": True}],\u2026",
-      "_origin": "ast",
-      "community": 78,
-      "community_name": "run_query",
-      "file_type": "rationale",
-      "norm_label": "2026-09,2026-10' \u2192 [{\"m\": \"sep\", \"cur\": false}, {\"m\": \"oct\", \"cur\": true}],...",
-      "source_file": "generators/current_performance.py",
-      "source_location": "L199"
-    },
-    {
-      "id": "generators_current_performance_rationale_205",
-      "label": "Current month's corporate activity per client (quoted \u00b7 invoiced \u00b7 paid \u00b7 sold)\u2026",
-      "_origin": "ast",
-      "community": 78,
-      "community_name": "run_query",
-      "file_type": "rationale",
-      "norm_label": "current month's corporate activity per client (quoted \u00b7 invoiced \u00b7 paid \u00b7 sold)...",
-      "source_file": "generators/current_performance.py",
-      "source_location": "L205"
-    },
-    {
-      "id": "generators_current_performance_rationale_233",
-      "label": "This month's Odoo corporate target {bags, kes} (sales_pos_target, scope\u2026",
-      "_origin": "ast",
-      "community": 78,
-      "community_name": "run_query",
-      "file_type": "rationale",
-      "norm_label": "this month's odoo corporate target {bags, kes} (sales_pos_target, scope...",
-      "source_file": "generators/current_performance.py",
-      "source_location": "L233"
-    },
-    {
       "id": "generators_forward_projections_rationale_238",
       "label": "{bags, kes, corpBags, corpKes} for s..e \u2014 POS bags (bags_sold_total), POS bag\u2026",
       "_origin": "ast",
@@ -33443,6 +33456,17 @@
       "norm_label": "pos bag revenue for the month, split by how the bags were sold...",
       "source_file": "generators/forward_projections.py",
       "source_location": "L77"
+    },
+    {
+      "id": "generators_new_products_rationale_60",
+      "label": "[(product name, bags)] sold in [start, end]: single bags\u2026",
+      "_origin": "ast",
+      "community": 78,
+      "community_name": "run_query",
+      "file_type": "rationale",
+      "norm_label": "[(product name, bags)] sold in [start, end]: single bags...",
+      "source_file": "generators/new_products.py",
+      "source_location": "L60"
     },
     {
       "id": "generators_self_made_combos_rationale_977",
@@ -33698,6 +33722,28 @@
       "source_location": "L275"
     },
     {
+      "id": "lib_offer_check_rationale_405",
+      "label": "Every offer this month, sold or not, by offer type (user, 6 Dec 2026: \"which\u2026",
+      "_origin": "ast",
+      "community": 82,
+      "community_name": "offer_check.py",
+      "file_type": "rationale",
+      "norm_label": "every offer this month, sold or not, by offer type (user, 6 dec 2026: \"which...",
+      "source_file": "lib/offer_check.py",
+      "source_location": "L405"
+    },
+    {
+      "id": "lib_offer_check_rationale_429",
+      "label": "The shared lists run the whole month, 1st to last day (user, 6 Dec 2026): the\u2026",
+      "_origin": "ast",
+      "community": 82,
+      "community_name": "offer_check.py",
+      "file_type": "rationale",
+      "norm_label": "the shared lists run the whole month, 1st to last day (user, 6 dec 2026): the...",
+      "source_file": "lib/offer_check.py",
+      "source_location": "L429"
+    },
+    {
       "id": "lib_offer_check_rationale_69",
       "label": "A combo named with colours (\"Safiri Travel Black + Man Bag Grey Combo\") is one\u2026",
       "_origin": "ast",
@@ -33800,52 +33846,6 @@
       "source_location": "L128"
     },
     {
-      "id": "docs_bags_on_offer_counted_by_how_it_was_sold",
-      "label": "Counted by how it was sold",
-      "_origin": "ast",
-      "community": 84,
-      "community_name": "bag_classifier",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "counted by how it was sold",
-      "source_file": "docs/bags-on-offer.md",
-      "source_location": "L158"
-    },
-    {
-      "id": "docs_bags_on_offer_regenerate",
-      "label": "Regenerate",
-      "_origin": "ast",
-      "community": 84,
-      "community_name": "bag_classifier",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "regenerate",
-      "source_file": "docs/bags-on-offer.md",
-      "source_location": "L490"
-    },
-    {
-      "id": "generators_bags_on_offer_rationale_306",
-      "label": "True when the on-offer source carries any Power Deal / Deal of the Week \u2014 a\u2026",
-      "_origin": "ast",
-      "community": 84,
-      "community_name": "bag_classifier",
-      "file_type": "rationale",
-      "norm_label": "true when the on-offer source carries any power deal / deal of the week \u2014 a...",
-      "source_file": "generators/bags_on_offer.py",
-      "source_location": "L306"
-    },
-    {
-      "id": "generators_bags_on_offer_rationale_313",
-      "label": "bags_offer_source.json if written in the last 15 min for this month (and it has\u2026",
-      "_origin": "ast",
-      "community": 84,
-      "community_name": "bag_classifier",
-      "file_type": "rationale",
-      "norm_label": "bags_offer_source.json if written in the last 15 min for this month (and it has...",
-      "source_file": "generators/bags_on_offer.py",
-      "source_location": "L313"
-    },
-    {
       "id": "generators_self_made_combos_rationale_1170",
       "label": "(infer, is_on_offer) for a market's on-offer bag names \u2014 shared by the \"Bags\u2026",
       "_origin": "ast",
@@ -33855,28 +33855,6 @@
       "norm_label": "(infer, is_on_offer) for a market's on-offer bag names \u2014 shared by the \"bags...",
       "source_file": "generators/self_made_combos.py",
       "source_location": "L1170"
-    },
-    {
-      "id": "generators_self_made_combos_rationale_1209",
-      "label": "Bags with sales this month (in the market `sql` scopes to) that are on NO\u2026",
-      "_origin": "ast",
-      "community": 84,
-      "community_name": "bag_classifier",
-      "file_type": "rationale",
-      "norm_label": "bags with sales this month (in the market `sql` scopes to) that are on no...",
-      "source_file": "generators/self_made_combos.py",
-      "source_location": "L1209"
-    },
-    {
-      "id": "generators_self_made_combos_rationale_1275",
-      "label": "The component bag names across a region's sheet combos/singles cards (already\u2026",
-      "_origin": "ast",
-      "community": 84,
-      "community_name": "bag_classifier",
-      "file_type": "rationale",
-      "norm_label": "the component bag names across a region's sheet combos/singles cards (already...",
-      "source_file": "generators/self_made_combos.py",
-      "source_location": "L1275"
     },
     {
       "id": "generators_self_made_combos_rationale_2465",
@@ -33910,17 +33888,6 @@
       "norm_label": "out of stock \u2014 call back (whatsapp monitoring): distinct people who asked for...",
       "source_file": "generators/self_made_combos.py",
       "source_location": "L2525"
-    },
-    {
-      "id": "generators_self_made_combos_rationale_2609",
-      "label": "Kenya on-offer bag set (tagged by offer) + the not-on-offer list, for\u2026",
-      "_origin": "ast",
-      "community": 84,
-      "community_name": "bag_classifier",
-      "file_type": "rationale",
-      "norm_label": "kenya on-offer bag set (tagged by offer) + the not-on-offer list, for...",
-      "source_file": "generators/self_made_combos.py",
-      "source_location": "L2609"
     },
     {
       "id": "lib_oos_callbacks_rationale_143",
@@ -34523,26 +34490,59 @@
       "source_location": "L45"
     },
     {
-      "id": "generators_self_made_combos_rationale_816",
-      "label": "The month's Deals of the Week from Odoo (lib/odoo_deals; label 'Deals of the\u2026",
+      "id": "generators_current_performance_rationale_177",
+      "label": "Current month's corporate bags, live from Odoo invoices. 0 when the DB isn't\u2026",
       "_origin": "ast",
       "community": 91,
-      "community_name": "deals",
+      "community_name": "corporate_clients_from_db",
       "file_type": "rationale",
-      "norm_label": "the month's deals of the week from odoo (lib/odoo_deals; label 'deals of the...",
-      "source_file": "generators/self_made_combos.py",
-      "source_location": "L816"
+      "norm_label": "current month's corporate bags, live from odoo invoices. 0 when the db isn't...",
+      "source_file": "generators/current_performance.py",
+      "source_location": "L177"
     },
     {
-      "id": "lib_odoo_deals_rationale_66",
-      "label": "Every deal row overlapping [start, end] \u2014 [{src, config_id, shop, product_id,\u2026",
+      "id": "generators_current_performance_rationale_195",
+      "label": "A text cell from a query row: '' for NULL / NaN.",
       "_origin": "ast",
       "community": 91,
-      "community_name": "deals",
+      "community_name": "corporate_clients_from_db",
       "file_type": "rationale",
-      "norm_label": "every deal row overlapping [start, end] \u2014 [{src, config_id, shop, product_id,...",
-      "source_file": "lib/odoo_deals.py",
-      "source_location": "L66"
+      "norm_label": "a text cell from a query row: '' for null / nan.",
+      "source_file": "generators/current_performance.py",
+      "source_location": "L195"
+    },
+    {
+      "id": "generators_current_performance_rationale_199",
+      "label": "2026-09,2026-10' \u2192 [{\"m\": \"Sep\", \"cur\": False}, {\"m\": \"Oct\", \"cur\": True}],\u2026",
+      "_origin": "ast",
+      "community": 91,
+      "community_name": "corporate_clients_from_db",
+      "file_type": "rationale",
+      "norm_label": "2026-09,2026-10' \u2192 [{\"m\": \"sep\", \"cur\": false}, {\"m\": \"oct\", \"cur\": true}],...",
+      "source_file": "generators/current_performance.py",
+      "source_location": "L199"
+    },
+    {
+      "id": "generators_current_performance_rationale_205",
+      "label": "Current month's corporate activity per client (quoted \u00b7 invoiced \u00b7 paid \u00b7 sold)\u2026",
+      "_origin": "ast",
+      "community": 91,
+      "community_name": "corporate_clients_from_db",
+      "file_type": "rationale",
+      "norm_label": "current month's corporate activity per client (quoted \u00b7 invoiced \u00b7 paid \u00b7 sold)...",
+      "source_file": "generators/current_performance.py",
+      "source_location": "L205"
+    },
+    {
+      "id": "generators_current_performance_rationale_233",
+      "label": "This month's Odoo corporate target {bags, kes} (sales_pos_target, scope\u2026",
+      "_origin": "ast",
+      "community": 91,
+      "community_name": "corporate_clients_from_db",
+      "file_type": "rationale",
+      "norm_label": "this month's odoo corporate target {bags, kes} (sales_pos_target, scope...",
+      "source_file": "generators/current_performance.py",
+      "source_location": "L233"
     },
     {
       "id": "generators_footfall_marketing_rationale_258",
@@ -38549,22 +38549,10 @@
       "label": "self_made_combos",
       "_origin": "semantic",
       "community": 22,
-      "community_name": "sys",
+      "community_name": "test_combos_fixes.py",
       "external": true,
       "file_type": "concept",
       "norm_label": "self_made_combos",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "sys",
-      "label": "sys",
-      "_origin": "semantic",
-      "community": 22,
-      "community_name": "sys",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "sys",
       "source_file": "",
       "type": "external"
     },
@@ -38605,14 +38593,14 @@
       "type": "external"
     },
     {
-      "id": "functools",
-      "label": "functools",
+      "id": "json",
+      "label": "json",
       "_origin": "semantic",
-      "community": 255,
-      "community_name": "db.py",
+      "community": 253,
+      "community_name": "json",
       "external": true,
       "file_type": "concept",
-      "norm_label": "functools",
+      "norm_label": "json",
       "source_file": "",
       "type": "external"
     },
@@ -38625,54 +38613,6 @@
       "external": true,
       "file_type": "concept",
       "norm_label": "hashlib",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "openpyxl",
-      "label": "openpyxl",
-      "_origin": "semantic",
-      "community": 255,
-      "community_name": "db.py",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "openpyxl",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "openpyxl_comments",
-      "label": "openpyxl_comments",
-      "_origin": "semantic",
-      "community": 255,
-      "community_name": "db.py",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "openpyxl_comments",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "openpyxl_styles",
-      "label": "openpyxl_styles",
-      "_origin": "semantic",
-      "community": 255,
-      "community_name": "db.py",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "openpyxl_styles",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "openpyxl_utils",
-      "label": "openpyxl_utils",
-      "_origin": "semantic",
-      "community": 255,
-      "community_name": "db.py",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "openpyxl_utils",
       "source_file": "",
       "type": "external"
     },
@@ -38821,14 +38761,14 @@
       "type": "external"
     },
     {
-      "id": "json",
-      "label": "json",
+      "id": "functools",
+      "label": "functools",
       "_origin": "semantic",
       "community": 33,
       "community_name": "os",
       "external": true,
       "file_type": "concept",
-      "norm_label": "json",
+      "norm_label": "functools",
       "source_file": "",
       "type": "external"
     },
@@ -38857,6 +38797,54 @@
       "type": "external"
     },
     {
+      "id": "openpyxl",
+      "label": "openpyxl",
+      "_origin": "semantic",
+      "community": 33,
+      "community_name": "os",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "openpyxl",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "openpyxl_comments",
+      "label": "openpyxl_comments",
+      "_origin": "semantic",
+      "community": 33,
+      "community_name": "os",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "openpyxl_comments",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "openpyxl_styles",
+      "label": "openpyxl_styles",
+      "_origin": "semantic",
+      "community": 33,
+      "community_name": "os",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "openpyxl_styles",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "openpyxl_utils",
+      "label": "openpyxl_utils",
+      "_origin": "semantic",
+      "community": 33,
+      "community_name": "os",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "openpyxl_utils",
+      "source_file": "",
+      "type": "external"
+    },
+    {
       "id": "os",
       "label": "os",
       "_origin": "semantic",
@@ -38877,6 +38865,18 @@
       "external": true,
       "file_type": "concept",
       "norm_label": "re",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "sys",
+      "label": "sys",
+      "_origin": "semantic",
+      "community": 33,
+      "community_name": "os",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "sys",
       "source_file": "",
       "type": "external"
     },
@@ -74604,18 +74604,6 @@
       "context": "import",
       "source_file": "lib/weekly_products.py",
       "source_location": "L15",
-      "weight": 1.0
-    },
-    {
-      "source": "lib_weekly_products",
-      "target": "lib_pos_lines_is_bulk",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "lib/weekly_products.py",
-      "source_location": "L18",
       "weight": 1.0
     },
     {
@@ -115673,5 +115661,5 @@
       "source_file": "docs/product-matching.md"
     }
   ],
-  "built_at_commit": "7fbff94408f29a48df35fe9cb84db54a05138d3b"
+  "built_at_commit": "4b21512d12137c40def768bb5bee4a0ef634919d"
 }
