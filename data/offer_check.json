@@ -1,7 +1,7 @@
 {
  "month": "December 2026",
  "asOf": "2026-12-07",
- "built": "07 Dec 2026 05:49",
+ "built": "07 Dec 2026 11:20",
  "checked": 52,
  "ok": 50,
  "rows": [
@@ -693,8 +693,8 @@
    "odooDates": "no end date",
    "status": "OK",
    "note": "2 more Odoo prices for this name (other colours or sizes)",
-   "sold": 65,
-   "sold7": 65,
+   "sold": 66,
+   "sold7": 66,
    "soldFrom": "Kenya single sales"
   },
   {
@@ -723,8 +723,8 @@
    "odooDates": "no end date",
    "status": "OK",
    "note": "2 more Odoo prices for this name (other colours or sizes)",
-   "sold": 41,
-   "sold7": 41,
+   "sold": 42,
+   "sold7": 42,
    "soldFrom": "Kenya single sales"
   },
   {
@@ -738,8 +738,8 @@
    "odooDates": "no end date",
    "status": "OK",
    "note": "2 more Odoo prices for this name (other colours or sizes)",
-   "sold": 218,
-   "sold7": 218,
+   "sold": 220,
+   "sold7": 220,
    "soldFrom": "Kenya single sales"
   },
   {
@@ -753,8 +753,8 @@
    "odooDates": "no end date",
    "status": "OK",
    "note": "2 more Odoo prices for this name (other colours or sizes)",
-   "sold": 82,
-   "sold7": 82,
+   "sold": 83,
+   "sold7": 83,
    "soldFrom": "Kenya single sales"
   },
   {
@@ -1279,8 +1279,8 @@
    "market": "Kenya",
    "offer": "Aria Sling",
    "price": 1200.0,
-   "sold": 65,
-   "sold7": 65,
+   "sold": 66,
+   "sold7": 66,
    "info": "In Odoo",
    "ok": true
   },
@@ -1299,8 +1299,8 @@
    "market": "Kenya",
    "offer": "Monah BP",
    "price": 1600.0,
-   "sold": 41,
-   "sold7": 41,
+   "sold": 42,
+   "sold7": 42,
    "info": "In Odoo",
    "ok": true
   },
@@ -1309,8 +1309,8 @@
    "market": "Kenya",
    "offer": "Jumbo",
    "price": 2800.0,
-   "sold": 218,
-   "sold7": 218,
+   "sold": 220,
+   "sold7": 220,
    "info": "In Odoo",
    "ok": true
   },
@@ -1319,8 +1319,8 @@
    "market": "Kenya",
    "offer": "Kai",
    "price": 2400.0,
-   "sold": 82,
-   "sold7": 82,
+   "sold": 83,
+   "sold7": 83,
    "info": "In Odoo",
    "ok": true
   },
@@ -1718,8 +1718,8 @@
    "offer": "Fabela",
    "price": 2000,
    "priceText": "",
-   "sold": 0,
-   "sold7": 0,
+   "sold": 1,
+   "sold7": 1,
    "info": "06 Dec to 19 Dec, 10 tills",
    "ok": true,
    "upcoming": false

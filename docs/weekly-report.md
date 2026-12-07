@@ -755,3 +755,16 @@ The bar above the slides has a **Period** dropdown: Today, Yesterday, This Week,
   "Runway Bags — sold this month" rule. It was "created in last calendar month", which showed only Small Sling in December.
 - **Ranking tables, grouped and coloured:** table options `group` (column index: a spaced header row when the type changes)
   and `act` (Action column: green = Best, red = Weak / Not sold / Restock, grey = Steady), in `html/weekly_report.html`.
+- **Weeks across the month start (Sales deck slides 2 and 3, `lib/weekly_sales.py`):** with Last Week = 29 Nov–5 Dec,
+  Weekly Performance dropped December's Wk 1 (it starts on the 1st) and showed "needs Odoo"; it now takes the month's
+  weeks up to the report's last day. Why Did We Move? compared only the page's 2-day "Wk 5 Nov" (2,438) with 22–28 Nov
+  (6,150, "-60%"); it now joins the page's pieces inside the period (29 Nov–5 Dec = 6,237, +1%).
+- **Not walk-ins explained on the slide:** the Followers vs sales slides print what each Not walk-ins tile counts in a
+  full-width note inside the band (`.bandnote`; group flag `explain` in `_ft_band`). The tile tooltips carry the same text.
+- **Stock to act on** (`stock-KE`, `stock-UG`, `stock-TZ`, `lib/weekly_products._stock_slide`; both decks, after each
+  market's product slides): one table in two sections. PUSH = the least sold bags of the period with stock (Kenya 30+,
+  Sinza / Uganda 10+) and 6+ weeks of stock, with an action (offer or combo with the category's best seller; on offer
+  already → price or clear; posts left out, Odoo's post bag tags are empty since 28 Oct 2026). RESTOCK = bags selling
+  5+ a week in Kenya (1+ outside) with under 1 week of stock, restocked to 2.5 weeks (the Shop Stock Levels rule). A week's
+  average = the last 4 weeks, bulk orders left out. Bags with 0 or negative stock are never listed. Gift, sample,
+  reject, packaging and paper bags are left out. Table option `hideGroup` hides the section column.

@@ -1,6 +1,6 @@
 {
  "month": "December 2026",
- "generated": "07 Dec 2026 05:49",
+ "generated": "07 Dec 2026 11:20",
  "range": "01 Dec – 31 Dec 2026",
  "rows": [
   {
@@ -8,8 +8,8 @@
    "label": "Not on offer",
    "on": false,
    "where": "Kenya, Tanzania, Uganda",
-   "units": 1919.0,
-   "revenue": 4157488,
+   "units": 1924.0,
+   "revenue": 4168088,
    "bags": [
     {
      "bag": "CODE 3",
@@ -22,8 +22,8 @@
      "bag": "REMI",
      "category": "BACKPACK",
      "tier": "Core",
-     "units": 99.0,
-     "revenue": 266500
+     "units": 100.0,
+     "revenue": 269200
     },
     {
      "bag": "FABELA",
@@ -36,8 +36,8 @@
      "bag": "MEGA",
      "category": "BACKPACK",
      "tier": "Core",
-     "units": 74.0,
-     "revenue": 213191
+     "units": 75.0,
+     "revenue": 216191
     },
     {
      "bag": "SAFIRI TRAVEL",
@@ -71,8 +71,8 @@
      "bag": "SCHOOL BAG",
      "category": "SCHOOL BAG",
      "tier": "Core",
-     "units": 57.0,
-     "revenue": 116800
+     "units": 58.0,
+     "revenue": 118900
     },
     {
      "bag": "LOLA",
@@ -82,18 +82,18 @@
      "revenue": 110909
     },
     {
+     "bag": "NIZANA",
+     "category": "SLING",
+     "tier": "Entry",
+     "units": 68.0,
+     "revenue": 98767
+    },
+    {
      "bag": "BIG MAN BAG",
      "category": "MAN BAG",
      "tier": "Core",
      "units": 53.0,
      "revenue": 96300
-    },
-    {
-     "bag": "NIZANA",
-     "category": "SLING",
-     "tier": "Entry",
-     "units": 66.0,
-     "revenue": 95967
     },
     {
      "bag": "AURORA",
@@ -620,15 +620,15 @@
    "label": "Power deals",
    "on": true,
    "where": "Kenya only",
-   "units": 1335.0,
-   "revenue": 2735027,
+   "units": 1340.0,
+   "revenue": 2746227,
    "bags": [
     {
      "bag": "JUMBO",
      "category": "TRAVEL",
      "tier": "Premium",
-     "units": 221.0,
-     "revenue": 602534
+     "units": 223.0,
+     "revenue": 608134
     },
     {
      "bag": "ANTITHEFT",
@@ -669,22 +669,22 @@
      "bag": "KAI",
      "category": "BACKPACK",
      "tier": "Core",
-     "units": 83.0,
-     "revenue": 199867
+     "units": 84.0,
+     "revenue": 202267
     },
     {
      "bag": "ARIA SLING",
      "category": "SLING",
      "tier": "Entry",
-     "units": 65.0,
-     "revenue": 77250
+     "units": 66.0,
+     "revenue": 78450
     },
     {
      "bag": "MONAH BP",
      "category": "BACKPACK",
      "tier": "Entry",
-     "units": 41.0,
-     "revenue": 65300
+     "units": 42.0,
+     "revenue": 67300
     },
     {
      "bag": "CAIRO BP",
@@ -857,8 +857,8 @@
    "label": "Deal of wk",
    "on": true,
    "where": "Kenya only",
-   "units": 172.0,
-   "revenue": 312700,
+   "units": 173.0,
+   "revenue": 314700,
    "bags": [
     {
      "bag": "BIG MAN BAG",
@@ -868,18 +868,18 @@
      "revenue": 45400
     },
     {
+     "bag": "FABELA",
+     "category": "TRAVEL",
+     "tier": "Core",
+     "units": 17.0,
+     "revenue": 35200
+    },
+    {
      "bag": "LIAM",
      "category": "TRAVEL",
      "tier": "Core",
      "units": 20.0,
      "revenue": 34600
-    },
-    {
-     "bag": "FABELA",
-     "category": "TRAVEL",
-     "tier": "Core",
-     "units": 16.0,
-     "revenue": 33200
     },
     {
      "bag": "OVAL HANDBAG",
@@ -1024,15 +1024,15 @@
    "label": "Corporate",
    "on": false,
    "where": "Kenya only",
-   "units": 28.0,
-   "revenue": 74916,
+   "units": 32.0,
+   "revenue": 80016,
    "bags": [
     {
      "bag": "Unassigned",
      "category": "UNASSIGNED",
      "tier": "Unassigned",
-     "units": 28.0,
-     "revenue": 74916
+     "units": 32.0,
+     "revenue": 80016
     }
    ]
   },
@@ -1158,15 +1158,15 @@
    "label": "Gift bags",
    "on": false,
    "where": "Kenya only",
-   "units": 87.0,
-   "revenue": 17150,
+   "units": 88.0,
+   "revenue": 17300,
    "bags": [
     {
      "bag": "GIFT BAG",
      "category": "GIFT BAG",
      "tier": "Entry",
-     "units": 87.0,
-     "revenue": 17150
+     "units": 88.0,
+     "revenue": 17300
     }
    ]
   }

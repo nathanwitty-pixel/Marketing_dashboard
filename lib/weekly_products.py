@@ -587,6 +587,82 @@ def _gender_split(slide, mkt, name, blines, info, week_start, week_end):
     slide["rec"] = (keep + recs)[:3] or slide["rec"]
 
 
+STOCK_MIN_WK, STOCK_MAX_WK = 1, 2.5   # the Shop Stock Levels rule: Min 1 / Max 2.5 weeks of sales (memory: shop-stock-levels)
+RESTOCK_PACE = {"KE": 5, "TZ": 1, "UG": 1}   # a bag must sell at least this many a week to be worth a restock line
+SKIP_BAG = re.compile(r"gift|sample|reject|packaging|paper bag", re.I)
+
+
+def _stock_slide(mkt, name, lines, info, week_start, week_end):
+    """The bags to act on by stock (user, 7 Dec 2026: "the least bags with actionable stock levels"), one table in two
+    sections: PUSH = the least sold bags of the period that still hold shop stock (most stock first among the slowest),
+    with the bottom-bag rule's action; RESTOCK = bags that sell but hold under 1 week of stock, with the units that take
+    them to 2.5 weeks (Shop Stock Levels' Min / Max). Pace = the last 4 weeks to the report's last day, a week's average."""
+    kname = KICKER_NAME.get(mkt, name)
+    si = STOCK_I[mkt]
+    stock = lambda b: ((info.get(b) or {}).get("stock") or [0, 0, 0])[si] or 0       # noqa: E731
+    cat = lambda b: ((info.get(b) or {}).get("cat") or "OTHER").upper()                # noqa: E731
+    lw, _ = _units(lines, mkt, week_start, week_end)
+    u4, _ = _units(lines, mkt, week_end - dt.timedelta(days=27), week_end, nobulk=True)
+    pace = {b: u4[b] / 4 for b in u4}
+    bags = [b for b in info if not SKIP_BAG.search(str(b))]
+    # the category's best seller of the period, for the combo advice
+    best_of = {}
+    for b in bags:
+        c = cat(b)
+        if lw.get(b, 0) > lw.get(best_of.get(c), -1):
+            best_of[c] = b
+    # 0 or negative stock is never listed (user, 7 Dec 2026); a push bag is truly slow: 6+ weeks of stock at its pace
+    slow = sorted((b for b in bags if stock(b) >= max(STUCK_MIN[mkt], 1)
+                   and (not pace.get(b) or stock(b) / pace[b] >= WEAK_COVER)),
+                  key=lambda b: (lw.get(b, 0), -stock(b)))[:10]
+    low = sorted((b for b in bags if stock(b) > 0 and pace.get(b, 0) >= RESTOCK_PACE[mkt] and stock(b) < STOCK_MIN_WK * pace[b]),
+                 key=lambda b: -pace[b])[:10]
+    cov = lambda b: (f"{stock(b) / pace[b]:.1f}" if pace.get(b) else "no sale")     # noqa: E731 — weeks of stock
+
+    def push_act(b):
+        # posts are left out: Odoo's post bag tags are empty since 28 Oct 2026, so "not posted" would be every bag
+        partner = best_of.get(cat(b))
+        if mkt == "KE" and (info.get(b) or {}).get("tags"):
+            return "Push: on offer, still slow: check price or clear"
+        return f"Push: offer, or combo with {_title(partner)}" if partner and partner != b else "Push: put it on an offer"
+    rows, sec_p, sec_r = [], f"Push: least sold, {WEAK_COVER}+ weeks of stock", "Restock: selling, under 1 week of stock"
+    for i, b in enumerate(slow):
+        rows.append([str(i + 1), _title(b), sec_p, _fmt(lw.get(b, 0)), f"{pace.get(b, 0):.1f}", _fmt(stock(b)), cov(b), push_act(b)])
+    for i, b in enumerate(low):
+        need = max(round(STOCK_MAX_WK * pace[b] - stock(b)), 1)
+        rows.append([str(i + 1), _title(b), sec_r, _fmt(lw.get(b, 0)), f"{pace[b]:.1f}", _fmt(stock(b)), cov(b),
+                     f"Restock +{_fmt(need)} (to {STOCK_MAX_WK:g} weeks)"])
+    slide = {"id": f"stock-{mkt}", "kicker": f"Stock to act on, {kname}: the least sold bags to push and the sellers to restock",
+             "tone": "bad" if low else "neutral", "insight": [], "rec": [],
+             "source": (f"Odoo tills ({_d(week_start)} to {_d(week_end)}; a week's average = the last 4 weeks to {_d(week_end)}, bulk "
+                        f"orders left out); shop stock from the Product Performance page. Restock = under {STOCK_MIN_WK} week of "
+                        f"stock, filled to {STOCK_MAX_WK:g} weeks (the Shop Stock Levels rule). Push lists bags with {STUCK_MIN[mkt]}+ "
+                        f"in the shops and {WEAK_COVER}+ weeks of stock; bags with 0 or negative stock are left out."),
+             "graph": {"ok": bool(rows), "kind": "ranklist",
+                       "table": {"title": f"Bags to act on by stock (sold {WHEN}; a week's average over the last 4 weeks)",
+                                 "only": True, "left": [1, 2, 7], "group": 2, "act": 7, "hideGroup": True,
+                                 "cols": ["#", "Bag", "Section", "Sold", "A week (4 wk)", "Shop stock", "Weeks of stock", "Action"],
+                                 "rows": rows}}}
+    stuck_units = sum(stock(b) for b in slow)
+    slide["headline"] = (f"{name}: {len(slow)} slow bags hold {_fmt(stuck_units)} bags in the shops"
+                         + (f", and {len(low)} selling {'bag has' if len(low) == 1 else 'bags have'} under a week of stock." if low else "; no selling bag is short of stock."))
+    if slow:
+        slide["insight"].append(f"Least sold {WHEN} with stock in the shops: " + ", ".join(
+            f"{_title(b)} ({_fmt(lw.get(b, 0))} sold, {_fmt(stock(b))} in stock)" for b in slow[:5]) + ".")
+        zero = [b for b in slow if not lw.get(b)]
+        if zero:
+            slide["insight"].append(f"{len(zero)} of them sold nothing {WHEN}: " + ", ".join(_title(b) for b in zero[:6]) + ".")
+        slide["rec"].append(f"Marketing: push {', '.join(_title(b) for b in slow[:3])} this week (posts, offers or combos); "
+                            f"together they hold {_fmt(sum(stock(b) for b in slow[:3]))} bags.")
+    if low:
+        slide["insight"].append("Selling but nearly out (weeks of stock left): " + ", ".join(
+            f"{_title(b)} ({cov(b)})" for b in low[:5]) + ".")
+        slide["rec"].append("Sales / stores: restock " + ", ".join(
+            f"{_title(b)} +{_fmt(max(round(STOCK_MAX_WK * pace[b] - stock(b)), 1))}" for b in low[:4]) + " before they run out.")
+    slide["rec"] = slide["rec"][:3] or [f"Keep the stock as it is: no slow bag holds {STUCK_MIN[mkt]}+ and no seller is short."]
+    return slide
+
+
 def _page_month_why(page, m1):
     """The Product Performance page's why-it-moved for the slide's month: its "This month" or "Last month" period,
     whichever is that month ({} with a warning when the page was built for neither)."""
@@ -624,6 +700,10 @@ def slides(week_start: dt.date, week_end: dt.date) -> list:
                 for sl in ms:
                     if sl["id"] == f"gender-{mkt}":
                         _gender_split(sl, mkt, name, blines, info, week_start, week_end)
+            try:
+                ms.append(_stock_slide(mkt, name, lines, info, week_start, week_end))
+            except Exception as e:                            # noqa: BLE001
+                print(f"  WARNING: {name} stock slide skipped: {e}")
             out += ms
             if blines:
                 out.append(_buyer_slide(mkt, name, KICKER_NAME.get(mkt, name), blines, info, week_start, week_end))

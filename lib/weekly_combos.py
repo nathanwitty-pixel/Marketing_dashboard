@@ -266,7 +266,7 @@ def _rank_build(sid, kicker, source, title, last_col, head, rows_):
                         "Weak: push" if r["month"] < median else "Steady")
     slide = {"id": sid, "kicker": kicker, "tone": "neutral", "insight": [], "rec": [], "source": source,
              "graph": {"ok": True, "kind": "ranklist",
-                       "table": {"title": title, "only": True, "left": [1, 2, 7], "group": 2, "act": 7,
+                       "table": {"title": title, "only": True, "left": [1, 2, 7], "group": 2, "act": 7, "hideGroup": True,
                                  "cols": ["#", "Offer", "Type", "Month", last_col, "KES month", "Stock now", "Action"],
                                  "rows": [[str(r["rank"]), r["name"], r["type"], _fmt(r["month"]), _fmt(r["last"]),
                                            f"KES {_fmt(r['kes'])}", "—" if r["stock"] is None else _fmt(r["stock"]), r["act"]]

@@ -81,7 +81,9 @@ def _same_days_last_month(s, e):
 def _weekly(pg, week_start, week_end):
     hist = pg.get("weeklyHistory", True) or []
     month = f"{week_end:%b}"
-    weeks = [w for w in hist if w.get("month") == month and w.get("weekStart", "") <= week_start.isoformat()]
+    # this month's weeks up to the report's last day (7 Dec 2026: a report week that starts in the month before,
+    # 29 Nov–5 Dec, dropped December's Wk 1, which starts on the 1st, and left the slide blank)
+    weeks = [w for w in hist if w.get("month") == month and w.get("weekStart", "") <= week_end.isoformat()]
     floor = _n(pg.get("bareMinimum", True))
     prev = pg.get("cpPrevWeekly") or []
     beat = (pg.get("beats", True) or {}).get("weekly") or {}
@@ -172,15 +174,27 @@ def _weekly(pg, week_start, week_end):
 def _why_moved(pg, week_start, week_end):
     wm = pg.get("whyMoved", True) or {}
     weeks = wm.get("weeks") or []
-    cur = next((w for w in weeks if w.get("start") == week_start.isoformat()), None)
-    i = weeks.index(cur) if cur in weeks else -1
-    prev = weeks[i - 1] if i > 0 else None
+    # The page splits a week at the month start (Wk 5 Nov = 29–30 Nov, Wk 1 Dec = 1–5 Dec): join the pieces inside
+    # the report period, and inside the period before it, so "last week" is the whole Period filter week (7 Dec 2026)
+    from lib import report_period
+    P = report_period.active()
+
+    def join(a, b):
+        part = [w for w in weeks if a.isoformat() <= (w.get("start") or "") <= b.isoformat()]
+        if not part:
+            return None
+        if len(part) == 1:
+            return part[0]
+        lbl = f"{a.day} {a:%b}–{b.day} {b:%b}" if a.month != b.month else f"{a.day}–{b.day} {b:%b}"
+        return {"label": lbl, "start": part[0]["start"], "days": sum(w.get("days") or 0 for w in part),
+                "rows": [r for w in part for r in (w.get("rows") or [])]}
+    cur, prev = join(week_start, week_end), join(P.cs, P.ce)
 
     def regions(w):
         r, shops = collections.Counter(), {}
         for row in w.get("rows") or []:
             r[row[0]] += row[2]
-            shops[row[1]] = (row[0], row[2])
+            shops[row[1]] = (row[0], (shops.get(row[1]) or (None, 0))[1] + row[2])
         return r, shops
     wow, mom_rows, shop_moves, shop_region = [], [], [], {}
     head_w = head_m = None

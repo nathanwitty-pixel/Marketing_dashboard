@@ -827,12 +827,14 @@ def _ft_band(name: str, f: dict) -> dict:
             ["Didn't buy", fmt(w["didntBuy"]), "counted, no purchase"],
             ["Walk-in conversion", p(w["conversion"]), "purchased ÷ counted"],
             ["Revenue per walk-in", "—" if w["revPerWalkin"] is None else f"KES {w['revPerWalkin']:,}", "walk-in revenue ÷ counted"]]},
-        {"label": "Not walk-ins", "note": "orders that are not part of the conversion", "items": [
-            ["Online orders", fmt(n["online"]), "ordered online"],
-            ["Activation & employee", fmt(n["other"]), "other order types"],
-            ["Refunds", fmt(n["refunds"]), "refund orders"],
-            ["Days not counted", fmt(n["daysNotCounted"]), "walk-ins bought, no count"],
-            ["Undercounted days", fmt(n["undercounted"]), "more purchases than counted"]]},
+        # 7 Dec 2026 (user): the full meaning of each tile is printed under the band (html: .bandnote), not only on hover
+        {"label": "Not walk-ins", "note": "orders left out of walk-in conversion (Odoo POS orders, the Foot Traffic page's rules)",
+         "explain": True, "items": [
+            ["Online orders", fmt(n["online"]), "paid orders whose customer type is “online”; these buyers did not walk in"],
+            ["Activation & employee", fmt(n["other"]), "orders with customer type “activation” or “employee”: activations and staff purchases"],
+            ["Refunds", fmt(n["refunds"]), "orders with a negative total (returns)"],
+            ["Days not counted", fmt(n["daysNotCounted"]), "shop-days with no footfall count entered, so that day's walk-in sales have nothing to divide by"],
+            ["Undercounted days", fmt(n["undercounted"]), "shop-days where walk-in purchases were more than the people counted, so the count was too low"]]},
         {"label": "WhatsApp", "note": f"chats handled by every {name} shop, from the WhatsApp Monitor", "items": [
             # the 4th field is printed on the tile: the people behind each figure (user's call, 23 Nov 2026)
             ["Performance", p(a["performance"]), "chats that bought ÷ all chats",
