@@ -641,8 +641,7 @@ def update_weekly_history():
     weekly_history.json. Postgres down → the last saved file, untouched."""
     live = odoo_weekly_breakdown()
     if live is not None:
-        with open(WEEKLY_HISTORY_FILE, "w") as f:
-            json.dump({"weeks": live}, f, indent=2)
+        paths.write_json(WEEKLY_HISTORY_FILE, {"weeks": live}, indent=2)
         return live
     print("  WARNING: Odoo unreachable — weekly performance is the last saved weekly_history.json")
     try:

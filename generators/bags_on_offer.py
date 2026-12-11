@@ -386,8 +386,7 @@ def save_custom_range(a, b):
         except OSError:
             pass
         return
-    with open(CUSTOM_JSON, "w", encoding="utf-8") as f:
-        json.dump({"from": a.isoformat(), "to": b.isoformat()}, f)
+    paths.write_json(CUSTOM_JSON, {"from": a.isoformat(), "to": b.isoformat()})
 
 
 def _windows(today, m_start, m_end):
@@ -1377,11 +1376,10 @@ def save_offer_mix(payload):
         rows.append({"key": r["key"], "label": r["label"], "on": r["key"] in _ON_KEYS, "where": where,
                      "units": round(sum(b["units"] for b in bags), 2),
                      "revenue": round(sum(b["revenue"] for b in bags)), "bags": bags})
-    with open(OFFER_MIX_JSON, "w", encoding="utf-8") as f:
-        json.dump({"month": payload["month"], "generated": payload["generated"], "range": p["range"],
-                   "rows": rows, "unclassified": p["totals"]["unc"],
-                   "unclassifiedBags": p.get("unclassifiedBags", []),
-                   "midParts": p.get("midParts", [])}, f, ensure_ascii=False, indent=1)
+    paths.write_json(OFFER_MIX_JSON, {"month": payload["month"], "generated": payload["generated"], "range": p["range"],
+                                      "rows": rows, "unclassified": p["totals"]["unc"],
+                                      "unclassifiedBags": p.get("unclassifiedBags", []),
+                                      "midParts": p.get("midParts", [])}, ensure_ascii=False, indent=1)
 
 
 def fmt(n):

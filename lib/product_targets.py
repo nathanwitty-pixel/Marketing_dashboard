@@ -98,20 +98,23 @@ def _num(v):
     return 0.0 if v is None or v != v else float(v)
 
 
-def _total_row(month_start):
-    """(target units, target KES, last write_date or None) — the month's Odoo targets, pos + corporate."""
-    t = db.run_query(TOTAL_SQL, {"m": month_start.isoformat()})
+def _total_row(month_start, tills_only=False):
+    """(target units, target KES, last write_date or None) — the month's Odoo targets, pos + corporate
+    (tills_only: the 'pos' scope alone, for a line of till bags; the Weekly Report's Slide 1)."""
+    sql = TOTAL_SQL.replace("IN ('pos', 'corporate')", "= 'pos'") if tills_only else TOTAL_SQL
+    t = db.run_query(sql, {"m": month_start.isoformat()})
     if t is None or not len(t):
         return 0.0, 0.0, None
     w = t.written[0]
     return _num(t.qty[0]), _num(t.amt[0]), (None if w is None or w != w else w)
 
 
-def total_for(month_start):
+def total_for(month_start, tills_only=False):
     """(total units, info) — the month's Odoo target units. When Odoo has only the KES target (Nov 2026: every row
     entered with target_qty 0), units = that KES ÷ the KES per bag of the latest earlier month that had both.
-    info = {source: odoo|revenue|none, revenue, kesPerBag, from}; none = no Odoo target for the month yet."""
-    qty, amt, _ = _total_row(month_start)
+    info = {source: odoo|revenue|none, revenue, kesPerBag, from}; none = no Odoo target for the month yet.
+    tills_only: the shop tills' ('pos') target alone, without Corporate."""
+    qty, amt, _ = _total_row(month_start, tills_only)
     if qty > 0:
         return int(round(qty)), {"source": "odoo"}
     if amt <= 0:
@@ -119,7 +122,7 @@ def total_for(month_start):
     prev = month_start
     for _ in range(12):
         prev = (prev - datetime.timedelta(days=1)).replace(day=1)
-        pq, pa, _ = _total_row(prev)
+        pq, pa, _ = _total_row(prev, tills_only)
         if pq > 0 and pa > 0:
             kpb = pa / pq
             return int(round(amt / kpb)), {"source": "revenue", "revenue": round(amt), "kesPerBag": round(kpb, 2),

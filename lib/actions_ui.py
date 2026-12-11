@@ -143,7 +143,7 @@ def render(html: str, rebuild):
             return
 
         who = st.text_input("Your name (saved with every change)", key="actions_who",
-                            placeholder="e.g. Jonathan").strip()
+                            placeholder="e.g. a name or a team").strip()
         if not who:
             st.caption("Type your name first. Each change records who made it.")
 

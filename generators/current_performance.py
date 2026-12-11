@@ -36,12 +36,11 @@ def load_snapshot():
 
 def save_snapshot(current_bags, previous_bags):
     current_iso_week = datetime.date.today().isocalendar()[1]
-    with open(SNAPSHOT_FILE, "w") as f:
-        json.dump({
-            "current_week_bags":  current_bags,
-            "previous_week_bags": previous_bags,
-            "saved_week":         current_iso_week
-        }, f)
+    paths.write_json(SNAPSHOT_FILE, {
+        "current_week_bags":  current_bags,
+        "previous_week_bags": previous_bags,
+        "saved_week":         current_iso_week
+    })
 
 _, previous_sales_bags = load_snapshot()
 

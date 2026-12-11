@@ -784,3 +784,17 @@ The bar above the slides has a **Period** dropdown: Today, Yesterday, This Week,
 ### Weakest bags: actionable only; Stock to act on removed (7 Dec 2026)
 - Top 5 categories cards: the lowest sellers that fill the weakest list to 3 need ACT_MIN in the shops (KE 10, UG/TZ 5) and 2+ weeks of stock at their own pace. Gift, sample, reject, packaging and paper bags never show. A card may list fewer than 3, or "none".
 - The "Stock to act on" slides (stock-KE/UG/TZ) are removed (user's call). The generator's RETIRED set stops "keep the last good slide" from carrying them back.
+
+## 8–9 Dec 2026: audit fixes (Weekly Dashboard handed to IT)
+- **Refresh rebuilds what the report reads:** the Weekly Report's scripts in `dashboard_pages.json` run weekly_sales,
+  monthly_sales, current_performance, forward_projections, new_products and product_performance first (about 8 min in
+  all). Slide 1 uses PERF / PROJ only when the Current Performance page is for the slide's own month.
+- **Till target:** Slide 1's till line, month chips, quarter and past-month headline use the tills' own ('pos') target,
+  `product_targets.total_for(m, tills_only=True)`; the Odoo total adds Corporate's target. Labelled "till target".
+- **WhatsApp counted once:** the source table, the follower-path line and the daily chats use the Foot Traffic band's
+  rules (`lib/foot_traffic.WA_SQL`): transferred chats left out, bought = activity 'purchased' or is_purchased.
+- **Markets:** `lib/markets.py` is the one list of tills outside Kenya; `tests/test_markets.py` checks every copy.
+- **Late-keyed sales:** `daily_bags` applies `lib/sales_date_fix` (Nyeri 7–9 Nov), as Why Did We Move? does.
+- **New Products stock slide:** its "last week" column is the New Products page's last full week; the source line says
+  so when the Period is not Last Week (colour names don't map 1:1 to Odoo's).
+- Built-page values are read through `lib/page_data.py`. Period rules are tested in `tests/test_report_period.py`.

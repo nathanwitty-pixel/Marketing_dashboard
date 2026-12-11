@@ -17,12 +17,12 @@ POSTS_SHEETS = {"1Os81LhnsbTLrLScv4_M1tq_xb6Das2SDABR7Tlg0eYU", "1DGrRYrvAKRD5t1
 NEGFIX_MODULE = os.path.join("lib", "negative_fixes.py")
 NEGFIX_SHEET = "1xWmk1CJldzs8H7G8QcNk7Q7xDbQMQpN454jy-bm-teY"
 NEGFIX_TAB = "NEGATIVE FIX LOG"
-SKIP = ("export", "archive", "tests", "graphify-out", ".git", "__pycache__", ".claude", ".venv")
+SKIP = ("export", "archive", "tests", "__pycache__")   # plus every dot-folder and tool output folder (*-out)
 
 
 def _sources():
     for root, dirs, files in os.walk(BASE):
-        dirs[:] = [d for d in dirs if d not in SKIP]
+        dirs[:] = [d for d in dirs if d not in SKIP and not d.startswith(".") and not d.endswith("-out")]
         for f in files:
             if f.endswith(".py"):
                 p = os.path.join(root, f)

@@ -153,7 +153,7 @@ def shop_corporate_month(month_name: str, year: int, warn=print):
     except (OSError, ValueError):
         hist = {}
     hist[f"{year}-{m:02d}"] = dict(data, savedOn=datetime.date.today().isoformat())
-    json.dump(hist, open(path, "w", encoding="utf-8"), indent=1, ensure_ascii=False, default=str)
+    paths.write_json(path, hist, indent=1, ensure_ascii=False, default=str)
     return data
 
 

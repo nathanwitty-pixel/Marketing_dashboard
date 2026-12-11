@@ -67,3 +67,20 @@ def test_monthly_target_rows_swaps_column_c():
     assert out[4][2] == 40 and out[4][4] == 28
     assert out[5][:5] == ["LAFEMME", "", 69, 0, 69]                          # target bag without a sheet row
     assert sum(r[2] for r in out[1:]) == 2035 + 40 + 69
+
+
+def test_tills_only_target_leaves_corporate_out(monkeypatch):
+    """The Weekly Report's till line is measured against the 'pos' target alone (8 Dec 2026 audit). tills_only
+    rewrites TOTAL_SQL's scope filter: if that SQL changes shape, the rewrite would silently keep Corporate in."""
+    seen = []
+
+    def fake(sql, params):
+        import pandas as pd
+        seen.append(sql)
+        corp = "'corporate'" in sql
+        return pd.DataFrame({"qty": [37857.0 if corp else 36309.0], "amt": [1.0], "written": [None]})
+
+    monkeypatch.setattr(pt.db, "run_query", fake)
+    assert pt.total_for(D(2026, 12, 1))[0] == 37857
+    assert pt.total_for(D(2026, 12, 1), tills_only=True)[0] == 36309
+    assert "= 'pos'" in seen[-1] and "corporate" not in seen[-1]

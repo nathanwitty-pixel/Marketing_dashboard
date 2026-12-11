@@ -159,8 +159,7 @@ def save(key: str | None, a: dt.date | None = None, b: dt.date | None = None) ->
         except OSError:
             pass
         return
-    with open(p, "w", encoding="utf-8") as f:
-        json.dump({"key": key, "from": a.isoformat() if a else None, "to": b.isoformat() if b else None}, f)
+    paths.write_json(p, {"key": key, "from": a.isoformat() if a else None, "to": b.isoformat() if b else None})
 
 
 def from_argv(argv=None) -> None:

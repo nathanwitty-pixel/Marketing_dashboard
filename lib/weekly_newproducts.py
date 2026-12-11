@@ -123,7 +123,7 @@ def slides(week_start: dt.date, week_end: dt.date) -> list:
     wk_tot = [round(sum(w.values())) for w in wk_units]
     rows = []
     tgt_of = lambda n: (targets.get(n) or {}).get("target", 0)                       # noqa: E731
-    for n in sorted(names, key=lambda n: (-(mtd[n] / tgt_of(n) if tgt_of(n) else -1), -mtd[n])):   # highest % of target first
+    for n in sorted(names, key=lambda n: (-(mtd[n] / tgt_of(n) if tgt_of(n) else -1), -mtd[n], n)):   # highest % of target first
         tg = (targets.get(n) or {}).get("target", 0)
         rows.append([_t(n)] + [_fmt(w[n]) for w in wk_units] + [_fmt(mtd[n]), _fmt(tg), f"{mtd[n] / tg * 100:.0f}%" if tg else "—"])
     rows.append(["Total"] + [_fmt(v) for v in wk_tot] + [_fmt(tot_m), _fmt(tot_t), f"{tot_m / tot_t * 100:.0f}%" if tot_t else "—"])
@@ -163,7 +163,7 @@ def slides(week_start: dt.date, week_end: dt.date) -> list:
         s1["rec"].append(f"Sell {_fmt(need / left)} new-product bags a day for the rest of the month to reach "
                          f"{_fmt(tot_t)} ({P.noun}: {_fmt(tot_lw / P.days)} a day).")
     gap = sorted((n for n in names if (targets.get(n) or {}).get("target")),
-                 key=lambda n: -(targets[n]["target"] - mtd[n]))
+                 key=lambda n: (-(targets[n]["target"] - mtd[n]), n))
     with_stock = [n for n in gap if stock[n] > 0]
     if with_stock:
         n = with_stock[0]
@@ -226,14 +226,14 @@ def slides(week_start: dt.date, week_end: dt.date) -> list:
                           + (f", led by {_t(top)} ({_fmt(styles[top]['month'])})" if styles[top]["month"] else "")
                           + f"; {WHEN} {_fmt(tl)} ({_signed(_pct(tl, tp))} on {PREV}).")
         s2["insight"].append("Since they were created, the best sellers have been " + ", ".join(
-            f"{_t(s)} ({_fmt(styles[s]['life'])})" for s in sorted(styles, key=lambda s: -styles[s]["life"])[:6]) + ".")
+            f"{_t(s)} ({_fmt(styles[s]['life'])})" for s in sorted(styles, key=lambda s: (-styles[s]["life"], s))[:6]) + ".")
         moved = [s for s in order if styles[s]["last"] != styles[s]["prev"]]
         if moved:
             s2["insight"].append(f"On {PREV}, these styles moved: " + ", ".join(
                 f"{_t(s)} from {_fmt(styles[s]['prev'])} to {_fmt(styles[s]['last'])}" for s in moved[:5]) + ".")
         # stock check: cleared (sold, none left) vs still in the shops (selling / not selling)
         cleared = [s for s in order if styles[s]["stock"] <= 0]
-        idle = sorted((s for s in order if styles[s]["stock"] > 0 and styles[s]["month"] == 0), key=lambda s: -styles[s]["stock"])
+        idle = sorted((s for s in order if styles[s]["stock"] > 0 and styles[s]["month"] == 0), key=lambda s: (-styles[s]["stock"], s))
         selling = [s for s in order if styles[s]["stock"] > 0 and styles[s]["month"] > 0]
         in_stock = idle + selling
         listed = lambda ss: ", ".join(_t(s) for s in ss[:6]) + (f" and {len(ss) - 6} more" if len(ss) > 6 else "")   # noqa: E731
@@ -252,7 +252,7 @@ def slides(week_start: dt.date, week_end: dt.date) -> list:
         if unproven:
             s2["insight"].append(f"The chart leaves out {len(unproven)} other runway styles that were created in Odoo but never "
                                  f"stocked or sold ({', '.join(_t(s) for s in unproven[:5])}{' and more' if len(unproven) > 5 else ''}).")
-        s2["rec"] = s2["rec"][:3] or [f"Keep posting the runway styles: they are in the shops and selling."]
+        s2["rec"] = s2["rec"][:3] or ["Keep posting the runway styles: they are in the shops and selling."]
     else:
         s2["headline"] = f"No new bag styles were created in Odoo in the 30 days to {_d(p_end)}."
     out.append(s2)
@@ -264,7 +264,7 @@ def slides(week_start: dt.date, week_end: dt.date) -> list:
     if same_month:                       # the page's Corporate figures are its own month's
         sh_m["CORP"] += corp("monthly")
         sh_l["CORP"] += corp("lastweek")
-    shops = [s for s in sorted(set(sh_m) | set(sh_l) | set(sh_p), key=lambda s: -sh_m[s]) if sh_m[s] or sh_l[s] or sh_p[s]]
+    shops = [s for s in sorted(set(sh_m) | set(sh_l) | set(sh_p), key=lambda s: (-sh_m[s], s)) if sh_m[s] or sh_l[s] or sh_p[s]]
     s3 = {"id": "np-shops", "kicker": "New products: sales by shop, week to week and month to date", "tone": "neutral",
           "insight": [], "rec": [], "source": src + " CORP = Corporate app (the period before is not split by product, left blank).",
           "graph": {"ok": bool(shops), "kind": "npshops", "rows": [
@@ -280,9 +280,9 @@ def slides(week_start: dt.date, week_end: dt.date) -> list:
         # every shop: dropped, improved or held steady (moved no more than max(1 bag, 10% of the week before))
         d = {s: sh_l[s] - sh_p[s] for s in shops if s != "CORP"}
         steady = lambda s: abs(d[s]) <= max(1, 0.1 * sh_p[s])                         # noqa: E731
-        dropped = sorted((s for s in d if not steady(s) and d[s] < 0), key=lambda s: d[s])
-        improved = sorted((s for s in d if not steady(s) and d[s] > 0), key=lambda s: -d[s])
-        held = sorted((s for s in d if steady(s)), key=lambda s: -sh_l[s])
+        dropped = sorted((s for s in d if not steady(s) and d[s] < 0), key=lambda s: (d[s], s))
+        improved = sorted((s for s in d if not steady(s) and d[s] > 0), key=lambda s: (-d[s], s))
+        held = sorted((s for s in d if steady(s)), key=lambda s: (-sh_l[s], s))
         row = lambda s: {"shop": s, "from": round(sh_p[s]), "to": round(sh_l[s]), "chg": round(d[s])}  # noqa: E731
         s3["graph"]["groups"] = {"dropped": [row(s) for s in dropped], "improved": [row(s) for s in improved],
                                  "held": [row(s) for s in held]}
@@ -303,7 +303,7 @@ def slides(week_start: dt.date, week_end: dt.date) -> list:
         for x in lines:
             if week_start <= x["d"] <= week_end and x["till"] not in SKIP_TILLS:
                 best_shop.setdefault(x["bag"], collections.Counter())[SHOP_CODE.get(x["till"], "OTH")] += x["units"]
-        tops = sorted(names, key=lambda n: -lw[n])[:4]
+        tops = sorted(names, key=lambda n: (-lw[n], n))[:4]
         s3["insight"].append(f"{P.When} each top new product sold best at one shop: " + ", ".join(
             f"{_t(n)} at {best_shop[n].most_common(1)[0][0]}" for n in tops if n in best_shop) + ".")
         zero = [c for c in SHOP_CODE.values() if not sh_l[c]]
@@ -326,7 +326,7 @@ def slides(week_start: dt.date, week_end: dt.date) -> list:
             by_bag.setdefault(str(r.get("bagType") or "").upper(), []).append((str(r.get("productName") or ""), st))
     def top_colours(bag):
         out_, pre = [], bag.upper()
-        for nm, st in sorted(by_bag.get(pre, []), key=lambda t: -t[1])[:2]:
+        for nm, st in sorted(by_bag.get(pre, []), key=lambda t: (-t[1], t[0]))[:2]:
             c = nm[len(pre):].strip(" -") if nm.upper().startswith(pre) else nm
             out_.append([_t(c) or _t(nm), round(st)])
         return out_
@@ -376,7 +376,10 @@ def slides(week_start: dt.date, week_end: dt.date) -> list:
     movers = sorted((c for c in col if c["sold"] > 0 and c["stock"] >= COVER_OK * max(c["last"], 1)), key=lambda c: -c["sold"])[:5]
     least = sorted((c for c in col if c not in movers), key=lambda c: (-(c["stock"] / max(c["sold"], 1)), -c["stock"]))[:LEAST_N]
     s5 = {"id": "np-stock", "kicker": "New products in stock: could move well vs least performers", "tone": "neutral",
-          "insight": [], "rec": [], "source": "The New Products page: colour sales this month, last week, stock (Kenya shops + Sinza and Uganda) and posts." + page_note,
+          "insight": [], "rec": [], "source": "The New Products page: colour sales this month, last week, stock (Kenya shops + Sinza and Uganda) and posts."
+          # "last week" here is that page's last full Sun-Sat week: its colour names don't map 1:1 to Odoo's, so the
+          # period's own colour sales can't replace it (8 Dec 2026 audit); say so when the Period is something else
+          + ("" if WK else f" Last week = the New Products page's last full week, not {P.noun}.") + page_note,
           "graph": {"ok": bool(movers or least), "kind": "npstock", "movers": movers, "least": least}}
     if movers or least:
         s5["headline"] = ((f"{movers[0]['name']} leads the new colours with stock to keep selling ({_fmt(movers[0]['sold'])} sold, "

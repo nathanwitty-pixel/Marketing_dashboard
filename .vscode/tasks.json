@@ -5,43 +5,175 @@
       "label": "Run Current Performance",
       "type": "shell",
       "command": "python",
-      "args": ["${workspaceFolder}/generators/current_performance.py"],
-      "options": { "cwd": "${workspaceFolder}" },
-      "presentation": { "reveal": "always", "panel": "shared", "clear": true }
+      "args": [
+        "${workspaceFolder}/generators/current_performance.py"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      }
     },
     {
       "label": "Run Forward Projections",
       "type": "shell",
       "command": "python",
-      "args": ["${workspaceFolder}/generators/forward_projections.py"],
-      "options": { "cwd": "${workspaceFolder}" },
-      "presentation": { "reveal": "always", "panel": "shared", "clear": false }
+      "args": [
+        "${workspaceFolder}/generators/forward_projections.py"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": false
+      }
     },
     {
       "label": "Run New Products",
       "type": "shell",
       "command": "python",
-      "args": ["${workspaceFolder}/generators/new_products.py"],
-      "options": { "cwd": "${workspaceFolder}" },
-      "presentation": { "reveal": "always", "panel": "shared", "clear": false }
+      "args": [
+        "${workspaceFolder}/generators/new_products.py"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": false
+      }
     },
     {
       "label": "Run Posting Analysis",
       "type": "shell",
       "command": "python",
-      "args": ["${workspaceFolder}/generators/posting_yields.py"],
-      "options": { "cwd": "${workspaceFolder}" },
-      "presentation": { "reveal": "always", "panel": "shared", "clear": false }
+      "args": [
+        "${workspaceFolder}/generators/posting_yields.py"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": false
+      }
     },
     {
       "label": "Run All Dashboard Scripts",
       "dependsOrder": "sequence",
-      "dependsOn": ["Run Current Performance", "Run Forward Projections", "Run New Products", "Run Posting Analysis"],
+      "dependsOn": [
+        "Run Current Performance",
+        "Run Forward Projections",
+        "Run New Products",
+        "Run Posting Analysis"
+      ],
       "group": {
         "kind": "build",
         "isDefault": true
       },
-      "presentation": { "reveal": "always", "panel": "shared" }
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Start Marketing Dashboard (all pages, :8501)",
+      "type": "shell",
+      "command": "python",
+      "args": [
+        "-m",
+        "streamlit",
+        "run",
+        "streamlit_app.py",
+        "--server.port",
+        "8501",
+        "--server.headless",
+        "true"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "Start Weekly Dashboard (your weekly view, :8502)",
+      "type": "shell",
+      "command": "python",
+      "args": [
+        "-m",
+        "streamlit",
+        "run",
+        "weekly_dashboard.py",
+        "--server.port",
+        "8502",
+        "--server.headless",
+        "true"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "DASH_VIEW": "weekly"
+        }
+      },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "Build IT copy (export_it.py)",
+      "type": "shell",
+      "command": "python",
+      "args": [
+        "scripts/export_it.py"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Start IT copy (exactly what IT gets, :8503)",
+      "type": "shell",
+      "command": "python",
+      "args": [
+        "-m",
+        "streamlit",
+        "run",
+        "weekly_dashboard.py",
+        "--server.port",
+        "8503",
+        "--server.headless",
+        "true"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/../WeeklyDashboard_IT"
+      },
+      "dependsOn": "Build IT copy (export_it.py)",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
     }
   ]
 }

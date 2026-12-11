@@ -2633,8 +2633,7 @@ def write_bags_offer_source(payload):
         except ValueError:
             pass
         for nm in names:
-            with open(paths.data(nm), "w", encoding="utf-8") as f:
-                json.dump(doc, f, ensure_ascii=False)
+            paths.write_json(paths.data(nm), doc, ensure_ascii=False)
     except OSError:
         pass
 
@@ -2646,10 +2645,9 @@ def main():
     inject(payload)
     # Shared per-shop combo / power-deal file for Shops Efficiency to read & inject.
     try:
-        with open(paths.data("combos_by_shop.json"),
-                  "w", encoding="utf-8") as f:
-            json.dump({"month": payload.get("month", ""),
-                       "byShop": payload.get("combosByShop", {})}, f, ensure_ascii=False)
+        paths.write_json(paths.data("combos_by_shop.json"),
+                         {"month": payload.get("month", ""),
+                          "byShop": payload.get("combosByShop", {})}, ensure_ascii=False)
     except OSError:
         pass
     write_bags_offer_source(payload)

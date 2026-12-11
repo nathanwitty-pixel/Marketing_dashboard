@@ -7,6 +7,15 @@
     "title_short": "BI Analyst",
     "email": "jonathan.owiti@denriafrica.co.ke"
   },
+  "views": {
+    "_about": "A second dashboard from the same pages: DASH_VIEW=<name> (weekly_dashboard.py sets it) keeps only the labels listed. Same generators, same data.",
+    "weekly": {
+      "title": "Denri · Weekly Dashboard",
+      "subtitle": "Weekly Dashboard",
+      "pages": ["Weekly Report", "Current Performance", "Product Performance", "New Products", "Timed Offers",
+                "Self-made vs Running Combos", "Bags On vs Off Offer"]
+    }
+  },
   "pages": [
     {
       "order": 1,
@@ -15,6 +24,12 @@
       "html": "weekly_report.html",
       "title": "Weekly Report",
       "scripts": [
+        "weekly_sales.py",
+        "monthly_sales.py",
+        "current_performance.py",
+        "forward_projections.py",
+        "new_products.py",
+        "product_performance.py",
         "weekly_report.py"
       ],
       "icon": "slideshow",

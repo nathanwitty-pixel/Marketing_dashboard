@@ -14,6 +14,9 @@ injects it into HTML dashboards, and serves them through a unified shell.
 ## Where things live
 ```
 streamlit_app.py      the dashboard (Streamlit Cloud runs this)
+weekly_dashboard.py   the Weekly Dashboard: same app, only the 7 pages in dashboard_pages.json › views.weekly
+docs/it-handover.html IT handover for the Weekly Dashboard: deploy, secrets, refresh, troubleshooting
+scripts/export_it.py  builds IT's copy (../WeeklyDashboard_IT + .zip): 7 pages' code only, no login, no personal files
 main.py               local fallback: runs every generator, serves html/shell.html
 dashboard_pages.json  the ONE page list (menu, page → html file + generator scripts)
 publish.bat           double-click to check + publish (runs scripts/publish.py)
@@ -23,7 +26,7 @@ assets/               shared JS/CSS the pages load (theme, chart switcher, sideb
 data/                 inputs, configs, snapshots and history (.json / .csv / .txt / .xlsx)
 lib/                  shared Python (DB, queries, Google auth, paths.py, …)
 sql/  migrations/     queries and the Supabase migration
-scripts/              tools: build_all, publish, month_end, reauth, product_targets_workbook
+scripts/              tools: build_all, publish, month_end, reauth, product_targets_workbook, export_it
 tests/                pytest suite  (python -m pytest tests -q)
 docs/                 one spec per page + docs/README.md
 notes/                working notes (Ralph tasks, progress logs, month-end runbook)

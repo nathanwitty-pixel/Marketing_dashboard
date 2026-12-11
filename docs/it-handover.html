@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Denri Weekly Dashboard — IT Handover</title>
+<style>
+  /* Self-contained: no web fonts, no CDN, so it opens offline (VS Code integrated browser, any PC). */
+  :root {
+    --bg: #f3f5f8; --surface: #ffffff; --ink: #18202c; --muted: #5a6577; --line: #dde2ea;
+    --accent: #0e7490; --accent-soft: #e0f2f6; --chip: #eef1f5; --good: #15803d; --warn: #b45309;
+    --body: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f141c; --surface: #161d28; --ink: #e6ebf2; --muted: #9aa6b8; --line: #263142;
+            --accent: #5ec8de; --accent-soft: #15303a; --chip: #1d2634; --good: #4ade80; --warn: #f2a65a; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--body); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 16px 64px; display: grid;
+          grid-template-columns: 220px minmax(0, 1fr); gap: 40px; }
+  @media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 16px; } nav.index { position: static !important; } }
+  header.top { grid-column: 1 / -1; }
+  .eyebrow { font: 600 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: 30px; line-height: 1.2; margin: 8px 0 6px; }
+  .lead { color: var(--muted); max-width: 820px; margin: 0; }
+  nav.index { position: sticky; top: 16px; align-self: start; font-size: 14px; }
+  nav.index a { display: block; padding: 5px 10px; border-left: 2px solid var(--line); color: var(--muted); text-decoration: none; }
+  nav.index a:hover { color: var(--ink); border-left-color: var(--accent); }
+  main section { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 22px 26px; margin-bottom: 18px; }
+  h2 { font-size: 20px; margin: 0 0 10px; scroll-margin-top: 16px; }
+  h3 { font-size: 15px; margin: 18px 0 6px; }
+  p { margin: 0 0 10px; max-width: 860px; }
+  code, kbd { font: 13px var(--mono); background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+  pre { font: 13px/1.5 var(--mono); background: var(--chip); padding: 12px 14px; border-radius: 8px; overflow-x: auto; margin: 0 0 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 6px 0 12px; }
+  th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  ol, ul { margin: 0 0 12px; padding-left: 22px; } li { margin: 3px 0; }
+  .tag { display: inline-block; font: 600 11.5px/1.6 var(--mono); padding: 0 7px; border-radius: 999px; background: var(--chip); color: var(--muted); }
+  .tag.done { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
+  .tag.open { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+  .note { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 8px 0 12px; }
+  svg text { font-family: var(--body); }
+  .muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">Handover · 9 Dec 2026 · Owner: Marketing BI Analyst</div>
+    <h1>Denri Weekly Dashboard — IT Handover</h1>
+    <p class="lead">A read-only Streamlit web app with 7 pages of sales and marketing reporting, with no login. It is a copy
+      of the full Marketing Dashboard's code with only what these 7 pages need. IT hosts it, keeps its secrets and keeps it
+      running; the owner changes the code and the data rules and sends each new version as a new zip.</p>
+  </header>
+
+  <nav class="index" aria-label="Sections">
+    <a href="#summary">Summary</a>
+    <a href="#how">How it works</a>
+    <a href="#requirements">Requirements</a>
+    <a href="#secrets">Secrets</a>
+    <a href="#cloud">Deploy: Streamlit Cloud</a>
+    <a href="#server">Deploy: internal server</a>
+    <a href="#freshness">Data freshness</a>
+    <a href="#pages">The 7 pages</a>
+    <a href="#code">Code map and tests</a>
+    <a href="#trouble">Troubleshooting</a>
+    <a href="#security">Security and access</a>
+    <a href="#changes">Changes before handover</a>
+    <a href="#limits">Known limits</a>
+  </nav>
+
+  <main>
+    <section id="summary">
+      <h2>Summary</h2>
+      <table>
+        <tr><th>Item</th><th>Detail</th></tr>
+        <tr><td>Entry point</td><td><code>weekly_dashboard.py</code> in the folder <code>WeeklyDashboard_IT</code> (handed over as <code>WeeklyDashboard_IT.zip</code>)</td></tr>
+        <tr><td>Login</td><td>None. Every page opens for anyone who can reach the app; control access at the network or host.</td></tr>
+        <tr><td>Pages</td><td>Weekly Report, Current Performance, Product Performance, New Products, Timed Offers, Self-made vs Running Combos, Bags On vs Off Offer</td></tr>
+        <tr><td>Owner</td><td>Marketing BI Analyst (code, data rules). IT: hosting, secrets, network access, uptime.</td></tr>
+        <tr><td>Reads</td><td>Odoo Postgres (read-only), Google Sheets (service account), Supabase</td></tr>
+        <tr><td>Writes</td><td>Never to Odoo or Google Sheets. The Current Performance Actions panel writes to the app's own Supabase tables
+          (<code>denri_mkt_actions</code>, <code>denri_mkt_settings</code>, <code>denri_mkt_quote_followups</code>; every change logged in
+          <code>denri_mkt_audit</code>). The app writes its built pages and caches inside its own <code>html/</code> and <code>data/</code> folders.</td></tr>
+      </table>
+    </section>
+
+    <section id="how">
+      <h2>How it works</h2>
+      <p>Viewers never wait on Odoo to read a page: they see the last built page. Only Refresh, or the hourly rebuild,
+        queries the sources again.</p>
+      <svg viewBox="0 0 760 504" role="img" aria-label="Page scripts read Odoo and Google; the app serves the built pages" font-size="11.5" style="width:100%;max-width:760px;height:auto">
+        <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+        <text x="24" y="32" font-size="15" font-weight="600" fill="var(--ink)">Page scripts read Odoo and Google; the app serves the built pages</text>
+        <g fill="none" stroke="var(--muted)" stroke-width="1.25">
+          <path d="M116 144V184" marker-end="url(#arr)"/><path d="M324 144V184" marker-end="url(#arr)"/><path d="M532 144V184" marker-end="url(#arr)"/>
+          <path d="M324 256V296" marker-end="url(#arr)"/><path d="M480 296V256" marker-end="url(#arr)"/><path d="M212 368V408" marker-end="url(#arr)"/>
+          <path d="M400 444H424" marker-end="url(#arr)"/><path d="M624 444H660V220H624" marker-end="url(#arr)"/>
+        </g>
+        <g fill="none" stroke="var(--muted)" stroke-width="1.25">
+          <rect x="24" y="56" width="184" height="88" rx="8"/><rect x="232" y="56" width="184" height="88" rx="8"/><rect x="440" y="56" width="184" height="88" rx="8"/>
+          <rect x="24" y="184" width="600" height="72" rx="8"/><rect x="24" y="296" width="600" height="72" rx="8"/><rect x="424" y="408" width="200" height="72" rx="8"/>
+        </g>
+        <rect x="24" y="408" width="376" height="72" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+        <g fill="var(--ink)" font-size="13" font-weight="600">
+          <text x="40" y="80">Odoo Postgres</text><text x="248" y="80">Google Sheets</text><text x="456" y="80">Supabase</text>
+          <text x="40" y="208">Page scripts: generators/*.py</text><text x="40" y="320">Built pages: html/*.html and data/*.json</text>
+          <text x="40" y="432">Streamlit app: weekly_dashboard.py</text><text x="440" y="432">Viewers (browser)</text>
+        </g>
+        <g fill="var(--muted)">
+          <text x="40" y="100">read-only: tills,</text><text x="40" y="116">targets, WhatsApp,</text><text x="40" y="132">footfall, Meta sync</text>
+          <text x="248" y="100">marketing posting</text><text x="248" y="116">sheets, offer lists</text><text x="248" y="132">(service account)</text>
+          <text x="456" y="100">actions, settings,</text><text x="456" y="116">month history</text><text x="456" y="132">(read and write)</text>
+          <text x="40" y="228">One at a time, in the order dashboard_pages.json gives; up to 600 s each</text>
+          <text x="40" y="244">Started by Refresh on a page, or hourly when a stale page is opened</text>
+          <text x="40" y="340">Each script writes its data block into its own page.</text>
+          <text x="40" y="356">Weekly Report also reads Current Performance, Product Performance, New Products.</text>
+          <text x="440" y="452">read the 7 pages;</text><text x="440" y="468">click Refresh or Period</text>
+          <text x="488" y="280">read back by Weekly Report</text><text x="668" y="326">Refresh,</text><text x="668" y="342">hourly</text>
+        </g>
+        <g fill="var(--ink)"><text x="40" y="452">streamlit_app.py, filtered to the 7 pages</text><text x="40" y="468">listed in dashboard_pages.json, views.weekly</text></g>
+      </svg>
+    </section>
+
+    <section id="requirements">
+      <h2>Requirements</h2>
+      <table>
+        <tr><th>Item</th><th>Detail</th></tr>
+        <tr><td>Python</td><td>Python 3.11 or newer (pandas 3, numpy 2 and duckdb 2 need it); tested on 3.14.5 on Windows</td></tr>
+        <tr><td>Packages</td><td><code>requirements.txt</code> pins exact versions: streamlit 1.59.2, pandas 3.0.5, numpy 2.4.6, SQLAlchemy 2.0.51, psycopg2-binary 2.9.12, duckdb 2.0.0, gspread 6.2.1, google-auth 2.53.0, google-auth-oauthlib 1.4.0, python-dotenv 1.2.2, openpyxl 3.1.5, pytest 9.2.0. Upgrade a pin only together with a test run.</td></tr>
+        <tr><td>Odoo Postgres</td><td>TCP 5432 to the Odoo database host, with a read-only user</td></tr>
+        <tr><td>Google Sheets API</td><td>HTTPS to googleapis.com; a service account with Viewer access to the marketing sheets</td></tr>
+        <tr><td>Supabase Postgres</td><td>TCP 5432 to the Supabase session pooler</td></tr>
+        <tr><td>Disk</td><td>About 10 MB for the folder with built pages and data (the zip is about 1.5 MB)</td></tr>
+      </table>
+    </section>
+
+    <section id="secrets">
+      <h2>Secrets</h2>
+      <p>The app needs 6 connection values and one Google service account. None of them are in the zip. The owner gives the
+        real values to IT by a secure channel.</p>
+      <table>
+        <tr><th>Secret</th><th>Used for</th></tr>
+        <tr><td><code>DB_HOST</code>, <code>DB_PORT</code>, <code>DB_NAME</code></td><td>Odoo Postgres address (port 5432)</td></tr>
+        <tr><td><code>DB_USER</code>, <code>DB_PASSWORD</code></td><td>Odoo read-only user</td></tr>
+        <tr><td><code>SUPABASE_DB_URL</code></td><td><code>postgresql://USER:PASSWORD@HOST:5432/postgres</code> (session pooler)</td></tr>
+        <tr><td><code>[gcp_service_account]</code> table</td><td>Google service account key (or <code>SERVICE_ACCOUNT_JSON</code> as one string)</td></tr>
+      </table>
+      <ul>
+        <li><b>Streamlit Cloud:</b> the app's Settings → Secrets, in TOML. Template: <code>.streamlit/secrets.toml.example</code>. Keep plain keys above the <code>[gcp_service_account]</code> table, or TOML puts them inside it.</li>
+        <li><b>Own server:</b> <code>.streamlit/secrets.toml</code> in the app folder (git-ignored), same format.</li>
+        <li>There are no page passwords. The app has no login code.</li>
+      </ul>
+    </section>
+
+    <section id="cloud">
+      <h2>Deploy on Streamlit Community Cloud</h2>
+      <ol>
+        <li>Unzip <code>WeeklyDashboard_IT.zip</code> and push the folder to a private GitHub repo that IT owns. The included <code>.gitignore</code> keeps secrets out.</li>
+        <li>Sign in to share.streamlit.io with an account that can read that repo.</li>
+        <li>Click <b>Create app</b> and choose to deploy from a GitHub repo.</li>
+        <li>Set the repository to IT's repo, the branch to <code>main</code> and the main file path to <code>weekly_dashboard.py</code>.</li>
+        <li>Open <b>Advanced settings</b> and paste the secrets in TOML.</li>
+        <li>Click <b>Deploy</b>. The first start takes a few minutes while packages install.</li>
+        <li>Open the app URL. Check that the top bar says "Denri Africa · Weekly Dashboard", shows 7 page tabs, and the browser tab says "Denri · Weekly Dashboard".</li>
+        <li>In the app settings, set who can view the app.</li>
+      </ol>
+      <p>Every push to <code>main</code> redeploys the app. For a new version, replace the folder's files with the new zip's files, then push.</p>
+    </section>
+
+    <section id="server">
+      <h2>Deploy on an internal server or PC</h2>
+      <p>Use this when the app must run inside the company network, for example when Odoo is not reachable from the internet.</p>
+      <ol>
+        <li>Unzip <code>WeeklyDashboard_IT.zip</code> on the server.</li>
+        <li>Install the packages: <code>python -m pip install -r requirements.txt</code>.</li>
+        <li>Put the secrets in <code>WeeklyDashboard_IT/.streamlit/secrets.toml</code> (template: <code>secrets.toml.example</code> next to it).</li>
+        <li>Run the tests: <code>python -m pytest</code>. All must pass (some skip without a database).</li>
+        <li>Start the app: <code>python -m streamlit run weekly_dashboard.py --server.port 8502 --server.address 0.0.0.0</code>.</li>
+        <li>Open <code>http://&lt;server&gt;:8502</code> from another PC. Check that the top bar says "Weekly Dashboard" and the 7 pages load.</li>
+        <li>Run the command in step 5 as a service (Windows Task Scheduler "at startup", NSSM, or systemd on Linux).</li>
+        <li>Put the port behind the reverse proxy or firewall rule that IT uses for internal web apps. The app has no login of its own.</li>
+      </ol>
+      <p>To update: stop the service, replace the folder's files with the new zip's files (keep <code>.streamlit/secrets.toml</code>), run the tests, then start the service.</p>
+    </section>
+
+    <section id="freshness">
+      <h2>Data freshness</h2>
+      <p>A page is rebuilt when someone clicks Refresh on it, or when it is opened and its last build is more than 60 minutes
+        old. The rebuild runs in the background; viewers see the last build until it ends. Each script stops after 600 s.
+        Refresh bypasses the short Odoo cache.</p>
+      <p>A full Weekly Report refresh first rebuilds the pages it reads. Measured on 9 Dec 2026:</p>
+      <table>
+        <tr><th class="num">Order</th><th>Script</th><th class="num">Time (s)</th></tr>
+        <tr><td class="num">1</td><td><code>weekly_sales.py</code></td><td class="num">8</td></tr>
+        <tr><td class="num">2</td><td><code>monthly_sales.py</code></td><td class="num">11</td></tr>
+        <tr><td class="num">3</td><td><code>current_performance.py</code></td><td class="num">28</td></tr>
+        <tr><td class="num">4</td><td><code>forward_projections.py</code></td><td class="num">59</td></tr>
+        <tr><td class="num">5</td><td><code>new_products.py</code></td><td class="num">134</td></tr>
+        <tr><td class="num">6</td><td><code>product_performance.py</code></td><td class="num">108</td></tr>
+        <tr><td class="num">7</td><td><code>weekly_report.py</code></td><td class="num">120</td></tr>
+        <tr><td></td><td><b>Total</b></td><td class="num"><b>469</b></td></tr>
+      </table>
+    </section>
+
+    <section id="pages">
+      <h2>The 7 pages</h2>
+      <table>
+        <tr><th>Page</th><th>What it shows</th><th>Data sources</th><th>Scripts run on Refresh</th></tr>
+        <tr><td>Weekly Report</td><td>Weekly marketing and sales report as slides; print to PDF</td><td>Odoo (tills, WhatsApp Monitor, footfall, Meta sync, targets) and three built pages</td><td>weekly_sales, monthly_sales, current_performance, forward_projections, new_products, product_performance, weekly_report</td></tr>
+        <tr><td>Current Performance</td><td>Month-to-date sales vs target, forecast, corporate</td><td>Odoo, Supabase</td><td>weekly_sales, monthly_sales, current_performance, self_made_combos, bags_on_offer, forward_projections</td></tr>
+        <tr><td>Product Performance</td><td>Top bags, categories, colours</td><td>Odoo, Google Sheets</td><td>product_performance</td></tr>
+        <tr><td>New Products</td><td>How this month's new bags sell</td><td>Odoo, Google Sheets</td><td>new_products</td></tr>
+        <tr><td>Timed Offers</td><td>Timed-offer campaigns and their lift</td><td>Odoo, Google Sheets</td><td>timed_offers</td></tr>
+        <tr><td>Self-made vs Running Combos</td><td>Combos customers build vs listed combos</td><td>Odoo, Google Sheets</td><td>self_made_combos</td></tr>
+        <tr><td>Bags On vs Off Offer</td><td>Bags on offer vs not on offer</td><td>Odoo, Supabase</td><td>self_made_combos, bags_on_offer</td></tr>
+      </table>
+      <p>The page list is <code>dashboard_pages.json</code>. The owner adds or removes pages and sends a new zip; do not edit the list in IT's copy.</p>
+    </section>
+
+    <section id="code">
+      <h2>Code map and tests</h2>
+      <table>
+        <tr><th>Path</th><th>What it is</th></tr>
+        <tr><td><code>weekly_dashboard.py</code></td><td>Entry point: sets <code>DASH_VIEW=weekly</code> and runs <code>streamlit_app.py</code></td></tr>
+        <tr><td><code>streamlit_app.py</code></td><td>The app: menu, Refresh, hourly rebuild, page frame</td></tr>
+        <tr><td><code>dashboard_pages.json</code></td><td>The page list: page → HTML file → scripts that rebuild it</td></tr>
+        <tr><td><code>generators/</code></td><td>One script per page; each writes its data into <code>html/&lt;page&gt;.html</code>. <code>offer_picking.py</code> and <code>reject_sales.py</code> are helpers that <code>bags_on_offer.py</code> imports; they are not pages here.</td></tr>
+        <tr><td><code>lib/</code></td><td>Shared code: database (<code>db.py</code>), queries, markets, periods, Weekly Report slides (<code>weekly_*.py</code>)</td></tr>
+        <tr><td><code>lib/markets.py</code></td><td>The one list of tills outside Kenya (Sinza, Uganda); every other till is Kenya</td></tr>
+        <tr><td><code>sql/</code></td><td>SQL files the scripts load</td></tr>
+        <tr><td><code>tests/</code></td><td><code>python -m pytest</code>; 115 tests (112 pass, 3 skip without a database)</td></tr>
+        <tr><td><code>data/</code></td><td>Saved history and settings the scripts read and write (atomic writes, so the app never reads a half-written file)</td></tr>
+        <tr><td><code>docs/</code></td><td>One spec per page (e.g. <code>docs/weekly-report.md</code>) and this handover</td></tr>
+      </table>
+    </section>
+
+    <section id="trouble">
+      <h2>Troubleshooting</h2>
+      <table>
+        <tr><th>What you see</th><th>Likely cause</th><th>Action</th></tr>
+        <tr><td>"Couldn't reach Odoo / Google Sheets — showing the last data"</td><td>Odoo host, port or user blocked, or secrets missing</td><td>Test TCP 5432 to <code>DB_HOST</code> from the host. Check the five <code>DB_</code> secrets.</td></tr>
+        <tr><td>"⚠ &lt;script&gt;.py: &lt;error&gt;" after Refresh</td><td>One page script failed; the last line of its error is shown</td><td>Send the message to the owner. Other pages still work.</td></tr>
+        <tr><td>"invalid_grant" or a Google auth error</td><td>Google key revoked, or a sheet not shared with the service account</td><td>Check the <code>[gcp_service_account]</code> secret. Share the sheet (Viewer) with the service account email.</td></tr>
+        <tr><td>Refresh on the Weekly Report takes about 8 minutes</td><td>It rebuilds 7 scripts in turn</td><td>Normal. Wait for "Refreshed at".</td></tr>
+        <tr><td>A slide says "kept the build from …"</td><td>Its Odoo query failed this run, so the last good slide of the same week is kept</td><td>Refresh later. Check the Odoo load.</td></tr>
+        <tr><td><code>UnicodeEncodeError</code> when a script runs from a console</td><td>The Windows console code page cannot print arrows</td><td>Set <code>PYTHONIOENCODING=utf-8</code>. The app's own Refresh already does this.</td></tr>
+        <tr><td><code>ModuleNotFoundError</code> at start</td><td>Packages are not installed for the Python that runs the app</td><td>Run <code>python -m pip install -r requirements.txt</code> with that same Python.</td></tr>
+      </table>
+    </section>
+
+    <section id="security">
+      <h2>Security and access</h2>
+      <ul>
+        <li><b>Viewers:</b> the app has no login. Restrict the URL (Streamlit Cloud viewer list, or the company proxy or VPN).</li>
+        <li><b>Odoo:</b> use a read-only user. Point it at a reporting replica if one exists.</li>
+        <li><b>Supabase:</b> the app writes only its own <code>denri_mkt_*</code> tables. Anyone who can open Current Performance can add tasks and change the weekly minimum; each change is logged in <code>denri_mkt_audit</code>.</li>
+        <li><b>Secrets:</b> never commit <code>.streamlit/secrets.toml</code>, <code>.env</code> or <code>service_account.json</code> (all git-ignored). Rotate the Odoo password and the Google key if a copy leaks.</li>
+        <li><b>Personal data:</b> pages show counts and totals. WhatsApp chats are matched to till orders by phone number inside the database query; no phone number or customer name appears on a page.</li>
+        <li><b>No personal details:</b> this copy shows no owner name or email, and holds no personal paths or tool files.</li>
+      </ul>
+    </section>
+
+    <section id="changes">
+      <h2>Changes before handover (8–9 Dec 2026)</h2>
+      <p>A code audit compared the Weekly Report with the other pages. These are the fixes, each verified against live Odoo or by a test.</p>
+      <table>
+        <tr><th>#</th><th>Change</th><th>Verified by</th><th>Status</th></tr>
+        <tr><td>1</td><td>Refresh on the Weekly Report rebuilds the pages it reads first. Slide 1 uses Current Performance's figures only when that page is for the same month.</td><td>Full chain ran with Odoo, 7 of 7 scripts passed</td><td><span class="tag done">done</span></td></tr>
+        <tr><td>2</td><td>Slide 1's till line is compared with the till (<code>pos</code>) target, not the total that includes Corporate.</td><td>December: 36,309 till target vs 37,857 total; <code>tests/test_product_targets.py</code></td><td><span class="tag done">done</span></td></tr>
+        <tr><td>3</td><td>WhatsApp chats and buyers are counted one way everywhere (no transferred chats; bought = purchased activity or flag; market from <code>lib/markets.py</code>).</td><td>Kenya 3,491 chats / 872 bought in the band, the source table and the daily chats; same for Sinza and Uganda</td><td><span class="tag done">done</span></td></tr>
+        <tr><td>4</td><td>One list of tills outside Kenya (<code>lib/markets.py</code>). A test checks 84 copies in SQL and Python against it.</td><td><code>tests/test_markets.py</code>; adding a pretend till flags all 69 stale copies</td><td><span class="tag done">done</span></td></tr>
+        <tr><td>5</td><td>Sales keyed in late (Nyeri, 7–9 Nov 2026) count on their real day in Slide 1, as in Why Did We Move?.</td><td>November report: 251 Nyeri bags moved from Sun 8 Nov (430 → 179) to Sat 7 Nov (682 → 933); month total unchanged at 21,425</td><td><span class="tag done">done</span></td></tr>
+        <tr><td>6</td><td>The New Products stock slide says that its "last week" column is that page's last full week when the Period is not Last Week.</td><td>Colour names do not map one to one (23 of 68 match), so the column cannot follow the Period</td><td><span class="tag done">labelled</span></td></tr>
+        <tr><td>7</td><td>Tests for the Period picker: every preset, month ends, custom ranges, the saved choice.</td><td><code>tests/test_report_period.py</code>, 18 tests</td><td><span class="tag done">done</span></td></tr>
+        <tr><td>8</td><td>Split <code>generators/weekly_report.py</code> (1,060 lines of top-level code) into testable modules.</td><td>—</td><td><span class="tag open">open</span></td></tr>
+        <tr><td>9</td><td>One reader for values in built pages (<code>lib/page_data.py</code>), used by the Weekly Report and its Sales slides.</td><td>Full chain ran; lint clean</td><td><span class="tag done">done</span></td></tr>
+        <tr><td>10</td><td>One daily-chats query for all markets (<code>wa_daily</code>).</td><td>Same as 3</td><td><span class="tag done">done</span></td></tr>
+        <tr><td>11</td><td>No personal paths: the app finds Python from <code>DASHBOARD_PYTHON</code> or the running Python.</td><td>App start in this folder</td><td><span class="tag done">done</span></td></tr>
+        <tr><td>12</td><td><code>requirements.txt</code> pins exact versions, adds pytest and states Python 3.11+.</td><td>Tests pass on the pinned set</td><td><span class="tag done">done</span></td></tr>
+        <tr><td>13</td><td>Data files are written atomically (temp file per process, then swap), so two refreshes at once cannot leave a half-written file.</td><td>Full chain ran in this folder</td><td><span class="tag done">done</span></td></tr>
+        <tr><td>14</td><td>Weekly Report lists with equal values sort by name, so the same data always gives the same slides.</td><td>Three builds with different Python hash seeds gave identical output</td><td><span class="tag done">done</span></td></tr>
+        <tr><td>15</td><td>No login: the page-password code and the owner card are not in this copy.</td><td>App test: 7 tabs, no lock, no password form</td><td><span class="tag done">done</span></td></tr>
+      </table>
+      <div class="note">Item 8 is left open on purpose. Moving about 700 lines without a recorded copy of today's output could change
+        numbers without anyone seeing it. The safe order: save one week's slide data as a test fixture, then move the code,
+        then check that the fixture still matches.</div>
+    </section>
+
+    <section id="limits">
+      <h2>Known limits</h2>
+      <ul>
+        <li><b>One shared period:</b> the Weekly Report's Period choice is one file for all viewers. The next hourly rebuild resets it to Last Week.</li>
+        <li><b>Shared custom ranges:</b> the hourly Weekly Report rebuild also clears a custom date range set on New Products, because it rebuilds that page.</li>
+        <li><b>Period change is quick, not full:</b> a new Period rebuilds only the Weekly Report, so the pages it reads can be up to one hour old.</li>
+        <li><b>Streamlit Cloud storage resets:</b> after a redeploy or restart, pages show the copies saved in the repo until the first refresh.</li>
+        <li><b>Refresh time:</b> a Weekly Report refresh takes about 8 minutes.</li>
+        <li><b>No month-end archive:</b> this copy does not save finished months. Current Performance's "last month by week" line reads <code>data/monthly_report_history.json</code>, which the owner's full dashboard writes. Each new zip brings it up to date; without one, that line is empty from the next month.</li>
+      </ul>
+    </section>
+  </main>
+</div>
+</body>
+</html>

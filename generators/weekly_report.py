@@ -18,7 +18,6 @@ from lib import paths  # noqa: E402
 
 LINK = 0.3            # match score at or above this = follows and sales move together
 CHECK_WEEKS = 12      # history needed before the follows answer is trusted
-NOT_KENYA = ("sinza", "dar-es-alam", "uganda")
 
 today = dt.date.today()
 from lib import report_period  # noqa: E402
@@ -56,28 +55,18 @@ def day_label(d):
 
 
 # ── the Current Performance page's figures ────────────────────────────────────
-cp_html = open(paths.html("current_performance.html"), encoding="utf-8").read()
+from lib import page_data  # noqa: E402
+cp_html = page_data.read("current_performance.html")
 
 
 def field(name):
     """A one-line value from PERF / PROJ (`  name:   <json>,`); the first match (PERF before PROJ)."""
-    m = re.search(r"^\s*" + re.escape(name) + r":\s*(.+?),?\s*$", cp_html, re.M)
-    if not m:
-        return None
-    try:
-        return json.loads(m.group(1))
-    except ValueError:
-        return None
+    return page_data.field(cp_html, name)
 
 
 def proj_field(name):
     """Same as field() but from the PROJ block only."""
-    i = cp_html.find("<!-- PROJ_DATA_START -->")
-    m = re.search(r"^\s*" + re.escape(name) + r":\s*(.+?),?\s*$", cp_html[i:], re.M)
-    try:
-        return json.loads(m.group(1)) if m else None
-    except ValueError:
-        return None
+    return page_data.field(cp_html, name, after="<!-- PROJ_DATA_START -->")
 
 
 beats = proj_field("beats") or {}
@@ -133,13 +122,15 @@ def daily_bags(s, e):
                             "excluded": queries.excluded_products()})
     if df is None:
         return None
+    from lib import sales_date_fix
+    fixes = sales_date_fix.load()        # late-keyed sales go back to their real day, as Why Did We Move? does
     out = {}
     for _, r in df.iterrows():
-        d = out.setdefault(r["day"], {"all": 0.0, "ke": 0.0, "tz": 0.0, "ug": 0.0})
-        b = float(r["bags"] or 0)
         shop = r["shop"] or ""
+        d = out.setdefault(sales_date_fix.day_for(shop, r["day"], fixes), {"all": 0.0, "ke": 0.0, "tz": 0.0, "ug": 0.0})
+        b = float(r["bags"] or 0)
         d["all"] += b
-        d["ug" if shop == "uganda" else "tz" if shop in NOT_KENYA else "ke"] += b
+        d[foot_traffic.market(shop).lower()] += b
     return out
 
 
@@ -159,22 +150,39 @@ SRC_REC = {
 
 
 def wa_sources(market, s, e):
-    """{label: [chats, bought]} for one market's shops (KE = all but Sinza and Uganda) between s and e."""
-    where = {"KE": "lower(sh.name) NOT IN ('sinza', 'uganda')", "TZ": "lower(sh.name) = 'sinza'",
-             "UG": "lower(sh.name) = 'uganda'"}[market]
-    df = db.run_query(f"""
-        SELECT src.name AS src, COUNT(*) AS chats, SUM(CASE WHEN i.is_purchased THEN 1 ELSE 0 END) AS bought
+    """{label: [chats, bought]} for one market's shops between s and e, counted as the Foot Traffic band counts them
+    (lib/foot_traffic.WA_SQL): transferred chats left out, bought = activity 'purchased' or is_purchased, the market
+    from foot_traffic.market (8 Dec 2026, audit: the table and the band now add up to the same buyers)."""
+    df = db.run_query("""
+        SELECT COALESCE(src.name, 'Not recorded') AS src, sh.name AS shop, COUNT(*) AS chats,
+               COUNT(*) FILTER (WHERE i.activity = 'purchased' OR COALESCE(i.is_purchased, FALSE)) AS bought
         FROM denri_monitor_interaction i
-        JOIN denri_monitor_source src ON src.id = i.source_id
+        LEFT JOIN denri_monitor_source src ON src.id = i.source_id
         JOIN denri_monitor_shop sh ON sh.id = i.shop_id
-        WHERE i.date BETWEEN :s AND :e AND {where}
-        GROUP BY 1""", {"s": s.isoformat(), "e": e.isoformat()})
+        WHERE i.date BETWEEN :s AND :e AND i.activity IS DISTINCT FROM 'transferred'
+        GROUP BY 1, 2""", {"s": s.isoformat(), "e": e.isoformat()})
     out = {}
     for _, r in (df.iterrows() if df is not None else []):
+        if foot_traffic.market(r["shop"]) != market:
+            continue
         k = SRC_LABEL.get(r["src"], r["src"])
         v = out.setdefault(k, [0, 0])
         v[0] += int(r["chats"] or 0)
         v[1] += int(r["bought"] or 0)
+    return out
+
+
+def wa_daily(market, s, e):
+    """{day: chats} for one market, the same rules as wa_sources (the follower charts and the follower test)."""
+    df = db.run_query("""
+        SELECT i.date::date AS day, sh.name AS shop, COUNT(*) AS chats
+        FROM denri_monitor_interaction i JOIN denri_monitor_shop sh ON sh.id = i.shop_id
+        WHERE i.date BETWEEN :s AND :e AND i.activity IS DISTINCT FROM 'transferred'
+        GROUP BY 1, 2""", {"s": s.isoformat(), "e": e.isoformat()})
+    out = {}
+    for _, r in (df.iterrows() if df is not None else []):
+        if foot_traffic.market(r["shop"]) == market:
+            out[r["day"]] = out.get(r["day"], 0.0) + float(r["chats"] or 0)
     return out
 
 
@@ -242,6 +250,12 @@ def source_change(market):
 month_start = week_end.replace(day=1)
 live_start = today.replace(day=1) if today.day > 1 else (today - dt.timedelta(days=1)).replace(day=1)
 live = month_start == live_start and week_end >= today - dt.timedelta(days=1)
+# 8 Dec 2026 (audit): PERF / PROJ count only when the built Current Performance page is for this same month. An old
+# page (not rebuilt since the month turned) would show last month's total as this month's sales.
+if live and proj_field("projMonth") != f"{month_start:%B}":
+    print(f"  WARNING: current_performance.html is for {proj_field('projMonth')}, not {month_start:%B}: "
+          "Slide 1 uses the tills only")
+    live = False
 if not live:
     import calendar
     days_in_month = calendar.monthrange(month_start.year, month_start.month)[1]
@@ -252,6 +266,18 @@ if not live:
     except Exception as e:                                   # noqa: BLE001
         print(f"  WARNING: {month_name} target unavailable: {e}")
         target = None
+# The graph, month chips, quarter and a past month's headline are till bags, so they are measured against the
+# tills' own ('pos') target. Odoo's total adds Corporate's target, which the Corporate bags fill (8 Dec 2026, audit).
+def till_target_for(s):
+    try:
+        from lib import product_targets
+        return product_targets.total_for(s, tills_only=True)[0] or None
+    except Exception as e:                                   # noqa: BLE001
+        print(f"  WARNING: {s:%B} till target unavailable: {e}")
+        return None
+
+
+till_target = till_target_for(month_start)
 prev_end = month_start - dt.timedelta(days=1)
 prev_start = prev_end.replace(day=1)
 last_done = min(today - dt.timedelta(days=1), week_end, month_start + dt.timedelta(days=days_in_month - 1))
@@ -302,19 +328,13 @@ if db_ok:
                 run += rest * x / tot
                 proj[done + i] = round(run)
         slide1 = {"ok": True, "days": list(range(1, days_in_month + 1)), "cur": cum, "prev": pcum, "proj": proj,
-                  "target": target, "done": done, "tillToDate": till_to_date,
+                  "target": till_target, "done": done, "tillToDate": till_to_date,
                   "prevLabel": f"{prev_start:%B}", "curLabel": month_name}
 
         # How the last 3 months finished + the quarter so far (user, 6 Dec 2026: last month's line on the
         # graph confused people; show where each month ended and the quarter instead). Tills only, as the graph.
         def _tgt(s):
-            if s == month_start:
-                return target
-            try:
-                from lib import product_targets
-                return product_targets.total_for(s)[0] or None
-            except Exception:                                # noqa: BLE001
-                return None
+            return till_target if s == month_start else till_target_for(s)
 
         def _mend(s):
             return (s.replace(day=28) + dt.timedelta(days=4)).replace(day=1) - dt.timedelta(days=1)
@@ -369,7 +389,7 @@ elif db_ok:
 _q = slide1.get("quarter") or {}
 if _q.get("pct") is not None:
     insight1.append(f"<b>The quarter, {_q['label']}:</b> {fmt(_q['bags'])} bags at the tills, <b>{_q['pct']}%</b> of the "
-                    f"{fmt(_q['target'])} target, with {_q['gone']}% of the quarter gone"
+                    f"{fmt(_q['target'])} till target, with {_q['gone']}% of the quarter gone"
                     + (f"; heading for {fmt(_q['proj'])} ({_q['projPct']}%)." if _q.get("projPct") is not None else "."))
 so_far = pace.get("soFar") or {}
 if live and so_far.get("kes") is not None and rev_target:
@@ -396,15 +416,15 @@ if not live:
         till, done = slide1["tillToDate"], slide1["done"]
         upto = "for the whole month" if done == days_in_month else f"by {day_label(last_done)}"
         headline1 = f"{month_name}: the shop tills sold {fmt(till)} bags {upto}."
-        if target:
-            got, gone = till / target * 100, done / days_in_month * 100
-            headline1 = headline1[:-1] + f", {got:.0f}% of the {fmt(target)} target."
+        if till_target:
+            got, gone = till / till_target * 100, done / days_in_month * 100
+            headline1 = headline1[:-1] + f", {got:.0f}% of the {fmt(till_target)} till target."
             tone1 = "bad" if got < gone * 0.9 else "good" if got >= gone else "neutral"
             insight1.insert(0, f"At the shop tills, {month_name} reached <b>{fmt(till)}</b> bags {upto}: <b>{got:.0f}%</b> "
-                               f"of the {fmt(target)} target, with {gone:.0f}% of the month gone.")
-            short = round(target * done / days_in_month - till)
+                               f"of the {fmt(till_target)} till target, with {gone:.0f}% of the month gone.")
+            short = round(till_target * done / days_in_month - till)
             if short > 0:
-                rec1.append(f"{month_name} was {fmt(short)} bags behind the target pace {upto}. "
+                rec1.append(f"{month_name} was {fmt(short)} bags behind the till target pace {upto}. "
                             "Find the cause in the slowest 7 days below before the same days come round again.")
         cum = slide1["cur"][:done]
         daily = [b - a for a, b in zip([0] + cum, cum)]
@@ -433,12 +453,7 @@ if db_ok:
         s, e = min(first, cmp_start), week_end
         reach, views = piv("reach"), piv("views")
         bags = daily_bags(s, e) or {}
-        wa = db.run_query("""
-            SELECT i.date::date AS day, COUNT(*) AS chats
-            FROM denri_monitor_interaction i JOIN denri_monitor_shop sh ON sh.id = i.shop_id
-            WHERE i.date BETWEEN :s AND :e AND lower(sh.name) NOT IN ('sinza', 'uganda')
-            GROUP BY 1""", {"s": s.isoformat(), "e": e.isoformat()})
-        wa = {r["day"]: float(r["chats"]) for _, r in wa.iterrows()} if wa is not None else {}
+        wa = wa_daily("KE", s, e)
         ff = footfall.daily(s, e)
         if not ff.empty:
             ff = ff[(ff.shop.map(footfall.MARKET) == "KENYA") & (ff.shop != footfall.HILTON)]
@@ -666,7 +681,7 @@ headline2b, insight2b, rec2b = "", [], []
 if db_ok:
     try:
         panels, lines_hl, ready_dates = [], [], []
-        for code, key, name, shop, ff_shop in (("TZ", "tz", "Sinza", "sinza", "DAR-ES-ALAM"),
+        for code, key, name, shop, ff_shop in (("TZ", "tz", "Sinza", "sinza", "DAR-ES-ALAM"),   # markets: settings
                                                ("UG", "ug", "Uganda", "uganda", "UGANDA")):
             fol = pd.DataFrame(odoo_marketing.followers_daily(code))
             if fol.empty:
@@ -681,12 +696,7 @@ if db_ok:
                 continue
             s = min(both.index)
             bags = daily_bags(min(s, cmp_start), week_end) or {}   # the comparison period in full
-            wa = db.run_query("""
-                SELECT i.date::date AS day, COUNT(*) AS chats
-                FROM denri_monitor_interaction i JOIN denri_monitor_shop sh ON sh.id = i.shop_id
-                WHERE i.date BETWEEN :s AND :e AND lower(sh.name) = :shop GROUP BY 1""",
-                {"s": s.isoformat(), "e": week_end.isoformat(), "shop": shop})
-            wa = {r["day"]: float(r["chats"]) for _, r in wa.iterrows()} if wa is not None else {}
+            wa = wa_daily(code, s, week_end)
             days_, d = [], s
             while d <= week_end:
                 days_.append(d)

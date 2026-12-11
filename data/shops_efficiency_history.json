@@ -6972,6 +6972,121 @@
         "Central Region": 876,
         "Nairobi Metropolitan": 210
       }
+    },
+    {
+      "date": "2026-12-08",
+      "wkRemaining": 2109,
+      "wkCleared": 182,
+      "moRemaining": 2818,
+      "moCleared": 265,
+      "wkRemainingByShop": {
+        "STARMALL": 109,
+        "MOMBASA": 0,
+        "NAKURU": 139,
+        "ELDORET": 354,
+        "KISUMU": 36,
+        "MERU": 0,
+        "THIKA": 131,
+        "HAZINA": 142,
+        "KITENGELA": 0,
+        "NANYUKI": 12,
+        "KAKAMEGA": 0,
+        "HILTON": 578,
+        "KISII": 52,
+        "KTDA": 455,
+        "BUSIA": 0,
+        "RONGAI": 30,
+        "NYERI": 71
+      },
+      "wkClearedByShop": {
+        "STARMALL": 0,
+        "MOMBASA": 80,
+        "NAKURU": 0,
+        "ELDORET": 0,
+        "KISUMU": 0,
+        "MERU": 33,
+        "THIKA": 0,
+        "HAZINA": 0,
+        "KITENGELA": 29,
+        "NANYUKI": 0,
+        "KAKAMEGA": 2,
+        "HILTON": 0,
+        "KISII": 0,
+        "KTDA": 0,
+        "BUSIA": 38,
+        "RONGAI": 0,
+        "NYERI": 0
+      },
+      "moRemainingByShop": {
+        "STARMALL": 216,
+        "MOMBASA": 0,
+        "NAKURU": 219,
+        "ELDORET": 363,
+        "KISUMU": 18,
+        "MERU": 0,
+        "THIKA": 187,
+        "HAZINA": 121,
+        "KITENGELA": 0,
+        "NANYUKI": 5,
+        "KAKAMEGA": 0,
+        "HILTON": 498,
+        "KISII": 43,
+        "KTDA": 1071,
+        "BUSIA": 0,
+        "RONGAI": 22,
+        "NYERI": 55
+      },
+      "moClearedByShop": {
+        "STARMALL": 0,
+        "MOMBASA": 110,
+        "NAKURU": 0,
+        "ELDORET": 0,
+        "KISUMU": 0,
+        "MERU": 49,
+        "THIKA": 0,
+        "HAZINA": 0,
+        "KITENGELA": 44,
+        "NANYUKI": 0,
+        "KAKAMEGA": 16,
+        "HILTON": 0,
+        "KISII": 0,
+        "KTDA": 0,
+        "BUSIA": 46,
+        "RONGAI": 0,
+        "NYERI": 0
+      },
+      "wkRemainingByRegion": {
+        "Nairobi CBD": 1284,
+        "Coastal Region": 0,
+        "Rift Valley": 493,
+        "Western & Nyanza": 88,
+        "Central Region": 214,
+        "Nairobi Metropolitan": 30
+      },
+      "wkClearedByRegion": {
+        "Nairobi CBD": 0,
+        "Coastal Region": 80,
+        "Rift Valley": 0,
+        "Western & Nyanza": 40,
+        "Central Region": 33,
+        "Nairobi Metropolitan": 29
+      },
+      "moRemainingByRegion": {
+        "Nairobi CBD": 1906,
+        "Coastal Region": 0,
+        "Rift Valley": 582,
+        "Western & Nyanza": 61,
+        "Central Region": 247,
+        "Nairobi Metropolitan": 22
+      },
+      "moClearedByRegion": {
+        "Nairobi CBD": 0,
+        "Coastal Region": 110,
+        "Rift Valley": 0,
+        "Western & Nyanza": 62,
+        "Central Region": 49,
+        "Nairobi Metropolitan": 44
+      }
     }
   ]
 }

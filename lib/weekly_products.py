@@ -10,7 +10,6 @@ from __future__ import annotations
 import collections
 import datetime as dt
 import json
-import os
 import re
 import sys
 
@@ -163,10 +162,10 @@ def _market_slides(mkt, name, lines, info, why, week_start, week_end):
              "tone": "neutral", "insight": [], "rec": [],
              "source": "Odoo tills (bags in combos included, refunds netted), the Product Performance page's stock and why-it-moved."}
     if mu:
-        top = max(mu, key=lambda b: mu[b])
+        top = max(mu, key=lambda b: (mu[b], b))
         floor = MOVER_MIN_WEEK[mkt] * days / 7
         movers = [b for b in mnb if b != top and mnb[b] >= floor]
-        mover = max(movers, key=lambda b: mnb[b] - pnb.get(b, 0)) if movers else None
+        mover = max(movers, key=lambda b: (mnb[b] - pnb.get(b, 0), b)) if movers else None
         if mover is not None and mnb[mover] - pnb.get(mover, 0) <= 0:
             mover = None
         bags = [b for b in (top, mover) if b]
@@ -176,10 +175,10 @@ def _market_slides(mkt, name, lines, info, why, week_start, week_end):
             wu, _ = _units(lines, mkt, s, e)
             wn, _ = _units(lines, mkt, s, e, nobulk=True)
             pn, _ = _units(lines, mkt, s - dt.timedelta(days=7), e - dt.timedelta(days=7), nobulk=True)
-            wt = max(wu, key=lambda b: wu[b]) if wu else None
+            wt = max(wu, key=lambda b: (wu[b], b)) if wu else None
             fl = MOVER_MIN_WEEK[mkt] * ((e - s).days + 1) / 7
             cand = [b for b in wn if b != wt and wn[b] >= fl and wn[b] - pn.get(b, 0) > 0]
-            wm = max(cand, key=lambda b: wn[b] - pn.get(b, 0)) if cand else None
+            wm = max(cand, key=lambda b: (wn[b] - pn.get(b, 0), b)) if cand else None
             leaders.append({"week": f"{k} ({s.day}–{e.day} {e:%b})",
                             "top": _title(wt) if wt else "—", "topUnits": round(wu[wt]) if wt else 0, "topIsMonth": wt == top,
                             "mover": _title(wm) if wm else "—", "moverFrom": round(pn.get(wm, 0)) if wm else None,
@@ -243,18 +242,18 @@ def _market_slides(mkt, name, lines, info, why, week_start, week_end):
     out.append(slide)
 
     # ── B. Top 10 moving, 5 stuck ──
-    top10 = sorted((b for b in lw if lw[b] > 0), key=lambda b: -lw[b])[:10]
+    top10 = sorted((b for b in lw if lw[b] > 0), key=lambda b: (-lw[b], b))[:10]
     sh = lambda u, b, t: (u[b] / t * 100) if t else 0                                  # noqa: E731
     rows = [{"bag": _title(b), "units": round(lw[b]), "share": round(sh(lw, b, lw_total), 1),
              "pp": round(sh(lw, b, lw_total) - sh(pw, b, pw_total), 1), "stock": stock(b)} for b in top10]
     stuck = [b for b in info if stock(b) >= STUCK_MIN[mkt] and b not in top10
              and not str(b).startswith(("SAMPLE", "GIFT"))]
-    stuck.sort(key=lambda b: (-(stock(b) / max(lw[b], 1)), -stock(b)))
+    stuck.sort(key=lambda b: (-(stock(b) / max(lw[b], 1)), -stock(b), b))
     stuck = stuck[:5]
     srows = [{"bag": _title(b), "stock": stock(b), "units": round(max(lw[b], 0)),
               "cover": round(stock(b) * K / max(lw[b], 1), 1)} for b in stuck]
     t10 = sum(lw[b] for b in top10)
-    t10p = sum(pw[b] for b in sorted((b for b in pw if pw[b] > 0), key=lambda b: -pw[b])[:10])
+    t10p = sum(pw[b] for b in sorted((b for b in pw if pw[b] > 0), key=lambda b: (-pw[b], b))[:10])
     slide = {"id": f"top-{mkt}", "kicker": f"Top-selling bags, {kname} ({P.noun}, {P.dates})",
              "tone": "neutral", "insight": [], "rec": [],
              "source": f"Odoo tills {P.noun} ({P.dates}) vs {P.prev} ({P.prev_dates}); shop stock now from the Product Performance page.",
@@ -282,7 +281,7 @@ def _market_slides(mkt, name, lines, info, why, week_start, week_end):
             slide["insight"].append(f"These bags are stuck: they have stock in the shops but barely sold {WHEN}: " + ", ".join(
                 f"{r['bag']} ({_fmt(r['stock'])} in the shops, {_fmt(r['units'])} sold)" for r in srows) + ".")
             cat_top = {}
-            for b in sorted(lw, key=lambda b: -lw[b]):
+            for b in sorted(lw, key=lambda b: (-lw[b], b)):
                 cat_top.setdefault(cat(b), b)
             groups = collections.OrderedDict()
             for b in stuck:
@@ -319,7 +318,7 @@ def _market_slides(mkt, name, lines, info, why, week_start, week_end):
                        "prevLabel": P.prev_dates}}
     weak_all, table = [], []
     for c in cats:
-        in_c = sorted((b for b in lw if cat(b) == c and lw[b] >= 1), key=lambda b: -lw[b])
+        in_c = sorted((b for b in lw if cat(b) == c and lw[b] >= 1), key=lambda b: (-lw[b], b))
         if not in_c:
             continue
         best = in_c[0]
@@ -327,7 +326,7 @@ def _market_slides(mkt, name, lines, info, why, week_start, week_end):
         # but only with ACT_MIN+ in the shops: a bag with nothing to push is not a suggestion (it may list fewer than 3)
         stocked = [b for b in info if cat(b) == c and b != best and stock(b) >= STUCK_MIN[mkt]
                    and stock(b) >= WEAK_COVER * max(lw[b] / K, 1) and not str(b).startswith(("SAMPLE", "GIFT"))]
-        stocked.sort(key=lambda b: (-(stock(b) / max(lw[b], 1)), -stock(b)))
+        stocked.sort(key=lambda b: (-(stock(b) / max(lw[b], 1)), -stock(b), b))
         weak = stocked[:WEAK_MAX]
         for b in reversed(in_c[1:]):
             if len(weak) >= WEAK_MIN:
@@ -345,7 +344,7 @@ def _market_slides(mkt, name, lines, info, why, week_start, week_end):
         table.append({"cat": c.title(), "share": round(cw[c] / lw_total * 100) if lw_total else 0,
                       "best": {"name": _title(best), "sold": round(lw[best]), "stock": stock(best)},
                       "weak": [{"name": _title(w), "sold": round(max(lw[w], 0)), "stock": stock(w)}
-                               for w in sorted(weak, key=lambda b: -stock(b))]})     # most in the shops first
+                               for w in sorted(weak, key=lambda b: (-stock(b), b))]})     # most in the shops first
         if stock(best) < lw[best]:
             slide["rec"].append(f"Restock {_title(best)} ({c.title()}): {_fmt(stock(best))} in the shops, it sold {_fmt(lw[best])} {WHEN}.")
     if table:
@@ -356,7 +355,7 @@ def _market_slides(mkt, name, lines, info, why, week_start, week_end):
         slide["headline"] = (f"{c0.title()} is {name}'s biggest category {WHEN} ({cw[c0] / lw_total * 100:.0f}% of units)"
                              + (f"; its weakest bag, {_title(weak0)}, sold {_fmt(max(lw[weak0], 0))} with {_fmt(stock(weak0))} in the shops."
                                 if weak0 else "."))
-        weak_all.sort(key=lambda t: -stock(t[1]))
+        weak_all.sort(key=lambda t: (-stock(t[1]), t[1]))
         seen = set()
         for c, w, best in weak_all:
             if c in seen or len(seen) >= 2:
@@ -403,11 +402,11 @@ def _market_slides(mkt, name, lines, info, why, week_start, week_end):
         slide["headline"] = (f"{lead} bags outsold {other.lower()} bags in {name} {WHEN}: {_fmt(g1[lead])} vs "
                              f"{_fmt(g1[other])} ({sh1[lead]:.0f}% vs {sh1[other]:.0f}% of units, the rest unisex).")
         for x in sides:
-            tops = sorted((b for b in lw if g_of(b) == x and lw[b] > 0), key=lambda b: -lw[b])[:3]
+            tops = sorted((b for b in lw if g_of(b) == x and lw[b] > 0), key=lambda b: (-lw[b], b))[:3]
             d = sh1[x] - sh0[x]
             slide["insight"].append(
                 f"<b>{x}</b> bags sold {_fmt(g1[x])} {WHEN}, {sh1[x]:.0f}% of all bags ({'+' if d >= 0 else ''}{d:.1f} points on {PREV})"
-                + (f"; the best sellers were " + ", ".join(f"{_title(b)} ({_fmt(lw[b])})" for b in tops) if tops else "") + ".")
+                + ("; the best sellers were " + ", ".join(f"{_title(b)} ({_fmt(lw[b])})" for b in tops) if tops else "") + ".")
             if x != "Unisex" and t0 and d <= -2 and tops:
                 slide["rec"].append(f"Push the {x.lower()} range: its share fell {abs(d):.1f} points {WHEN}; "
                                     f"feature {_title(tops[0])} in posts and offers.")
@@ -477,8 +476,8 @@ def _buyer_slide(mkt, name, kname, blines, info, week_start, week_end):
     share_f = lambda b: f[b] / (f[b] + m[b]) * 100 if f[b] + m[b] else 0               # noqa: E731
     vol = 30 if mkt == "KE" else 4                       # a bag needs this many bags with a buyer's gender to be judged
     judged = [b for b in set(f) | set(m) if f[b] + m[b] >= vol]
-    top_f = sorted((b for b in judged if f[b] > 0), key=lambda b: (-share_f(b), -f[b]))[:10]     # bags women lean to
-    top_m = sorted((b for b in judged if m[b] > 0), key=lambda b: (share_f(b), -m[b]))[:10]      # bags men lean to
+    top_f = sorted((b for b in judged if f[b] > 0), key=lambda b: (-share_f(b), -f[b], b))[:10]     # bags women lean to
+    top_m = sorted((b for b in judged if m[b] > 0), key=lambda b: (share_f(b), -m[b], b))[:10]      # bags men lean to
     both = [b for b, _ in (f + m).most_common(3)]
     row = lambda b, side: {"bag": _title(b), "units": round((f if side == "f" else m)[b]),            # noqa: E731
                            "pct": round(share_f(b) if side == "f" else 100 - share_f(b))}
@@ -508,12 +507,12 @@ def _buyer_slide(mkt, name, kname, blines, info, week_start, week_end):
             cross.append((b, "women", share_f(b), n))
         elif side == "Female" and share_f(b) <= 50:
             cross.append((b, "men", 100 - share_f(b), n))
-    cross.sort(key=lambda t: -t[3])
+    cross.sort(key=lambda t: (-t[3], t[0]))
     if cross:
         slide["insight"].append("Some bags made for one side are bought mostly by the other: " + ", ".join(
             f"{_title(b)} ({p:.0f}% bought by {who})" for b, who, p, _ in cross[:5]) + ".")
     even = sorted((b for b in set(f) | set(m) if f[b] + m[b] >= (20 if mkt == "KE" else 5)),
-                  key=lambda b: abs(share_f(b) - 50))[:3]
+                  key=lambda b: (abs(share_f(b) - 50), b))[:3]
     if even:
         slide["insight"].append("These bags sell almost equally to women and men: " + ", ".join(f"{_title(b)} ({share_f(b):.0f}% women)" for b in even) + ".")
     if top_f:

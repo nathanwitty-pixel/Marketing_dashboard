@@ -117,8 +117,8 @@ def _month_end(d):
 
 
 def _market(till):
-    t = str(till or "").lower()
-    return "TZ" if t in ("sinza", "dar-es-alam") else "UG" if t == "uganda" else "KE"
+    from lib import markets
+    return markets.market(till)
 
 
 def _fmt_d(d):

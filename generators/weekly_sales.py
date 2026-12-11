@@ -72,8 +72,7 @@ def main() -> None:
         "lines":       lines,
         "computedOn":  datetime.date.today().isoformat(),
     }
-    with open(OUT_FILE, "w", encoding="utf-8") as f:
-        json.dump(payload, f, indent=2)
+    paths.write_json(OUT_FILE, payload, indent=2)
 
     print(f"Weekly bags sold {start} → {end}: {bags:,.0f} bags "
           f"(KES {value:,.0f} across {lines:,} lines)")

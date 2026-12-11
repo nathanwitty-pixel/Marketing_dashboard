@@ -20,12 +20,15 @@ from urllib.parse import quote
 
 # ── Auto-launch ───────────────────────────────────────────────
 # Run this file directly — `python streamlit_app.py`, VS Code's Run button or a double-click —
-# and it re-launches itself via `streamlit run`. If the Python that opened it has no Streamlit
-# (e.g. the Windows Store python), it hands over to the Anaconda Python the .bat used.
-# The project's Python (CLAUDE.md, .vscode/settings.json). Running this file directly re-launches the app under it,
-# so the app and every page script it starts use the same installed packages. Anaconda base is the fallback.
-_PROJECT_PYTHON = r"C:\Users\User\.conda\envs\denri\python.exe"
+# and it re-launches itself via `streamlit run`, under the Python set in DASHBOARD_PYTHON if any.
+# >>> it-export: drop (this PC's Python locations; the IT copy uses DASHBOARD_PYTHON or the Python that started it)
+# If the Python that opened it has no Streamlit (e.g. the Windows Store python), it hands over to the project's
+# Python: DASHBOARD_PYTHON if set, else a conda env named "denri" in the user's own home folder, else Anaconda base.
+_PROJECT_PYTHON = os.environ.get("DASHBOARD_PYTHON") or os.path.join(os.path.expanduser("~"), ".conda", "envs", "denri",
+                                                                      "python.exe")
 _FALLBACK_PYTHON = _PROJECT_PYTHON if os.path.exists(_PROJECT_PYTHON) else r"C:\ProgramData\anaconda3\python.exe"
+# <<< it-export
+# it-export: use _FALLBACK_PYTHON = os.environ.get("DASHBOARD_PYTHON", "")
 try:
     import streamlit as st
 except ImportError:
@@ -144,7 +147,13 @@ import json as _json
 with open(os.path.join(BASE, "dashboard_pages.json"), encoding="utf-8") as _mf:
     MANIFEST = _json.load(_mf)
 OWNER = MANIFEST.get("owner", {})
+# A second dashboard (weekly_dashboard.py): DASH_VIEW=<name> keeps only the pages that view lists in
+# dashboard_pages.json › views. Every menu, refresh and link below reads MANIFEST["pages"], so this one filter is enough.
+VIEW = MANIFEST.get("views", {}).get(os.environ.get("DASH_VIEW", "").strip()) or {}
+if VIEW.get("pages"):
+    MANIFEST["pages"] = [p for p in MANIFEST["pages"] if p["label"] in VIEW["pages"]]
 
+# >>> it-export: drop (password-locked pages; the IT copy has no login — scripts/export_it.py removes this block)
 # ── Password-locked pages ("password_secret": "<SECRET NAME>" in dashboard_pages.json) ──
 # Everyone sees the tab (with a lock); opening it asks for that page's own password, read from the
 # named Streamlit secret. A correct password opens the page at once and is remembered in the
@@ -198,6 +207,7 @@ for _p in MANIFEST["pages"]:
             _unlocked[_lbl] = _tok
         if not IS_LOCAL and not (_tok and _unlocked.get(_lbl) == _tok):
             LOCKED.add(_lbl)
+# <<< it-export
 
 NAV = []
 for _p in sorted(MANIFEST["pages"], key=lambda p: p["order"]):
@@ -206,7 +216,7 @@ for _p in sorted(MANIFEST["pages"], key=lambda p: p["order"]):
     NAV[-1][1].append((_p["label"], _p["html"], _p["scripts"], _p["icon"]))
 ALL_ITEMS = [it for _, items in NAV for it in items]
 
-st.set_page_config(page_title="Denri · Marketing Dashboard",
+st.set_page_config(page_title=VIEW.get("title", "Denri · Marketing Dashboard"),
                    page_icon="📊", layout="wide",
                    # "auto": open on desktop, closed on phones — where an open sidebar
                    # covers the page (and the phone icon bar is the nav instead).
@@ -410,7 +420,7 @@ _look_css = """<style>
   @media (max-width: 640px) {.tn-sb, .tn-th .lbl, .tn-bar .v5-user .rl {display:none;} .tn-bar {padding:0.5rem 0.6rem; gap:0.6rem;}
     .tn-item {min-height:40px;}}
 
-  /* Owner credit — Jonathan Owiti, the person behind the dashboard */
+  /* Owner credit — the person behind the dashboard (dashboard_pages.json › owner) */
   @property --own-spin {syntax:'<angle>'; initial-value:0deg; inherits:false;}
   .v5-user {--own-a:__own_a__; --own-b:__own_b__; --own-c:__own_c__;}
   .v5-user .av.owner-avatar {position:relative; isolation:isolate; box-shadow:0 0 0 2px __ring_gap__, 0 0 16px __glow__;}
@@ -474,8 +484,10 @@ for _i, (_sec, _items) in enumerate(NAV):
         _tabs.append("<span class='tn-sep' aria-hidden='true'></span>")
     for _lbl, _f, _s, _ic in _items:
         _pm, _on = _pmeta.get(_lbl, {}), _lbl == label
+        # >>> it-export: drop
         if _lbl in LOCKED:
             _ic = "lock"
+        # <<< it-export
         _tabs.append(f"<a class='tn-item{' on' if _on else ''}' href='?page={quote(_lbl)}&amp;theme={THEME}' target='_self'"
                      f" data-nav='{_nav_idx[_lbl]}' data-page='{_esc(_lbl, quote=True)}'"
                      f"{' aria-current=\"page\"' if _on else ''} title='{_esc(_pm.get('purpose', ''), quote=True)}'>"
@@ -484,7 +496,8 @@ _themes = "".join(
     f"<a class='tn-th{' on' if THEME == _m else ''}' href='?page={quote(label)}&amp;theme={_m}' target='_self' "
     f"aria-label='{_l} theme'><span class='tn-ic' aria-hidden='true'>{_ic}</span><span class='lbl'>{_l}</span></a>"
     for _m, _l, _ic in (("light", "Light", "light_mode"), ("dark", "Dark", "dark_mode")))
-_owner_html = ("<div class='v5-user' title='Built and maintained by " + _esc(OWNER.get("name", ""), quote=True) + ", "
+# The owner card (top right) only when dashboard_pages.json names an owner; the IT copy has none.
+_owner_html = "" if not OWNER.get("name") else ("<div class='v5-user' title='Built and maintained by " + _esc(OWNER.get("name", ""), quote=True) + ", "
                + _esc(OWNER.get("title", ""), quote=True) + "'>"
                "<div class='av owner-avatar'>" + _esc(OWNER.get("initials", "JO")) + "</div><div>"
                "<div class='nm owner-name'>" + _esc(OWNER.get("name", "")) + "<span class='owner-spark' aria-hidden='true'>✦</span></div>"
@@ -495,7 +508,7 @@ _mail = (f"<a class='tn-icon' href='mailto:{_esc(OWNER.get('email', ''), quote=T
 st.markdown(
     "<div class='tn-bar'>"
     "<div class='tn-brand'><div class='tn-mark'>DA</div><div><div class='tn-nm'>Denri Africa</div>"
-    "<div class='tn-sb'>Marketing Analytics</div></div></div>"
+    "<div class='tn-sb'>" + _esc(VIEW.get("subtitle", "Marketing Analytics")) + "</div></div></div>"
     "<div class='tn-scroller'><div class='tn-frame tn-glow'><nav class='tn-track' aria-label='Dashboards'>" + "".join(_tabs) + "</nav></div></div>"
     "<div class='tn-right'><div class='tn-theme' role='group' aria-label='Colour theme'>" + _themes + "</div>"
     + _mail + _owner_html + "</div></div>",
@@ -597,7 +610,7 @@ _run_js("""<script>(function(){var P=window.parent,D;try{D=P.document;}catch(e){
 
 
 def _reveal_page():
-    """Fade the page area back in on a page that has no dashboard frame (password gate, not built yet)."""
+    """Fade the page area back in on a page that has no dashboard frame (a gate or a page not built yet)."""
     _run_js("<script>/* " + _esc(label) + " */try{window.parent.__dashReveal&&window.parent.__dashReveal();}catch(e){}</script>")
 
 
@@ -617,6 +630,7 @@ except OSError:
 
 html_path = paths.html(html_file)
 
+# >>> it-export: drop (password gate)
 # Just unlocked: save the token in this browser so later visits open without asking.
 _pw_save = st.session_state.pop("pw_save", None)
 if _pw_save:
@@ -659,6 +673,7 @@ if label in LOCKED:
                     st.error("Wrong password.", icon=":material/error:")
     _reveal_page()
     st.stop()
+# <<< it-export
 
 
 # Per-generator subprocess budget. Odoo-heavy pages (e.g. timed_offers with many bags across
@@ -730,8 +745,7 @@ def _save_rebuild_secs(lbl, kind, secs):
         times = {}
     times[f"{lbl}|{kind}"] = round(secs, 1)
     try:
-        with open(REBUILD_TIMES, "w", encoding="utf-8") as fh:
-            _json.dump(times, fh, indent=1)
+        paths.write_json(REBUILD_TIMES, times, indent=1)
     except OSError:
         pass
 
@@ -842,14 +856,31 @@ def _month_end_running(key):
         return False
 
 
-if not NO_AUTOREFRESH:
+def _claim_month_end(key):
+    """Take the month-end lock for `key`. Only one caller wins, also when both dashboards (:8501 and
+    :8502) start at the same moment: the file is created with "x" (fails if it exists). A lock for
+    another month, or one older than 3 hours, is stale and is taken over."""
+    stamp = f"{key}|{time.time()}"
+    try:
+        with open(MONTH_END_LOCK, "x", encoding="utf-8") as _fh:
+            _fh.write(stamp)
+        return True
+    except FileExistsError:
+        if _month_end_running(key):
+            return False
+        paths.write_atomic(MONTH_END_LOCK, stamp)
+        return True
+    except OSError:
+        return False
+
+
+# The month-end archive needs scripts/month_end.py (it rebuilds every page); a copy without it skips this.
+if not NO_AUTOREFRESH and os.path.exists(paths.script("month_end.py")):
     _pm = _prev_month_key()
     if _month_end_running(_pm):
         st.info(f"Archiving {datetime.datetime.strptime(_pm, '%Y-%m'):%B %Y} to History in the background — "
                 "the pages refresh themselves when it finishes.", icon=":material/inventory:")
-    elif not _month_archived(_pm):
-        with open(MONTH_END_LOCK, "w", encoding="utf-8") as _fh:
-            _fh.write(f"{_pm}|{time.time()}")
+    elif not _month_archived(_pm) and _claim_month_end(_pm):
         _env = {**os.environ, "DENRI_REPORT_MONTH": _pm, "DENRI_MONTH_END_AUTO": "1",
                 "DENRI_LAUNCHER": "1", "PYTHONIOENCODING": "utf-8"}
         with open(MONTH_END_LOG, "a", encoding="utf-8") as _log:
@@ -1020,8 +1051,7 @@ if _qp_cr:
         except ValueError:
             _cr_ok = None
     if _cfg and _cr_ok:
-        with open(paths.data(_cfg[0]), "w", encoding="utf-8") as _fh:
-            _json.dump({"from": _cr_ok[0].isoformat(), "to": _cr_ok[1].isoformat()}, _fh)
+        paths.write_json(paths.data(_cfg[0]), {"from": _cr_ok[0].isoformat(), "to": _cr_ok[1].isoformat()})
         _bg_rebuild(label, _cfg[1], "range", f"Building {_cr_ok[0]:%d %b} – {_cr_ok[1]:%d %b}")
     elif _cfg and _parts[1:] == ["clear"]:
         try:

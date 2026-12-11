@@ -59,7 +59,13 @@ def script(*parts):
 def write_atomic(path, text):
     """Write text to path so a reader never sees a half-written file: write a temp file next to it,
     then swap it in with os.replace (atomic on the same drive)."""
-    tmp = path + ".tmp"
+    tmp = f"{path}.{os.getpid()}.tmp"   # one temp name per process: the two dashboards can refresh at once
     with open(tmp, "w", encoding="utf-8") as f:
         f.write(text)
     os.replace(tmp, path)
+
+
+def write_json(path, obj, **dump_kwargs):
+    """json.dump obj to path through write_atomic (no half-written JSON for a reader or the other app)."""
+    import json
+    write_atomic(path, json.dumps(obj, **dump_kwargs))

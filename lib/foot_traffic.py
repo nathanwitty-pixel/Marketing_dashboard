@@ -149,8 +149,8 @@ MARKETS = ("KE", "UG", "TZ")
 
 def market(shop: str) -> str:
     """Sinza → TZ, Uganda → UG, every other shop → KE (footfall Location or WhatsApp Monitor shop)."""
-    s = str(shop).strip().lower()
-    return "TZ" if s in ("sinza", "dar-es-alam") else "UG" if s == "uganda" else "KE"
+    from lib import markets
+    return markets.market(shop)
 
 
 def _pct(part: float, whole: float) -> float | None:

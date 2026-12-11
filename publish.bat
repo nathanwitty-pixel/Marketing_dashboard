@@ -3,5 +3,9 @@ REM Double-click to publish the dashboard: runs every check, shows what changed,
 REM commits and pushes to GitHub (Streamlit Cloud redeploys from main). Nothing is pushed unless
 REM every check passes and you answer y.   Checks only:  publish.bat --dry-run
 cd /d "%~dp0"
-"C:\Users\User\.conda\envs\denri\python.exe" scripts\publish.py %*
+REM The project's Python: DASHBOARD_PYTHON if set, else the "denri" conda env in this user's home, else python on PATH.
+set "PY=%DASHBOARD_PYTHON%"
+if "%PY%"=="" if exist "%USERPROFILE%\.conda\envs\denri\python.exe" set "PY=%USERPROFILE%\.conda\envs\denri\python.exe"
+if "%PY%"=="" set "PY=python"
+"%PY%" scripts\publish.py %*
 pause

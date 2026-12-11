@@ -9,10 +9,7 @@ from __future__ import annotations
 
 import collections
 import datetime as dt
-import json
-import re
 
-from lib import paths
 
 EXTRA = (100, 200, 300, 500)        # What if: extra bags a day for the days left
 
@@ -44,15 +41,12 @@ def _kes(x):
 
 class _Page:
     def __init__(self):
-        self.t = open(paths.html("current_performance.html"), encoding="utf-8").read()
-        self.proj = self.t[self.t.index("<!-- PROJ_DATA_START -->"):] if "<!-- PROJ_DATA_START -->" in self.t else ""
+        from lib import page_data
+        self._field = page_data.field
+        self.t = page_data.read("current_performance.html")
 
     def get(self, name, proj=False):
-        m = re.search(r"^\s*" + re.escape(name) + r":\s*(.+?),?\s*$", self.proj if proj else self.t, re.M)
-        try:
-            return json.loads(m.group(1)) if m else None
-        except ValueError:
-            return None
+        return self._field(self.t, name, after="<!-- PROJ_DATA_START -->" if proj else None)
 
 
 def _bags_between(s, e, tills_only=False):
@@ -543,7 +537,6 @@ def _corporate(pg):
     opens = sorted((r for r in rows if r["open"]), key=lambda r: -r["open"])[:3]
     if opens:
         s["insight"].append(f"{_fmt(open_b)} bags are quoted but not invoiced yet, mostly for " + ", ".join(f"{r['client']} ({_fmt(r['open'])})" for r in opens) + ".")
-    owes = []
     if shop_rows:
         s["headline"] = (s["headline"].rstrip(".") + f"; at the shops, {_fmt(sum(r['sold'] for r in shop_rows))} bags paid by "
                          f"Corporate-team clients and {_kes(sum(r['owed'] for r in shop_rows))} still owed.")

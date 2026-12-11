@@ -54,7 +54,7 @@ def _codes_for(market):
     m = (market or "kenya").strip().lower()
     if m in ("kenya", "ke", ""):
         return KENYA_SHOP_CODES
-    if m in ("sinza", "dar", "dar-es-salaam", "dar-es-alam"):
+    if m in ("sinza", "dar", "dar-es-salaam", "dar-es-alam"):   # markets: stock-location aliases, not a till list
         return SINZA_CODES
     if m in ("uganda", "ug"):
         return UGANDA_CODES

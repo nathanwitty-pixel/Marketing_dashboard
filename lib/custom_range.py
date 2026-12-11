@@ -49,8 +49,7 @@ def save(page, a, b=None):
         except OSError:
             pass
         return
-    with open(path(page), "w", encoding="utf-8") as f:
-        json.dump({"from": a.isoformat(), "to": b.isoformat()}, f)
+    paths.write_json(path(page), {"from": a.isoformat(), "to": b.isoformat()})
 
 
 def from_argv(page, argv=None):
