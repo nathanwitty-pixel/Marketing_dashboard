@@ -1,6 +1,12 @@
 {
-  "_help": "History of the timed offers run before Odoo recorded them (Oct 2026). From Nov 2026 the offers come from Odoo (POS Requests > Deals, lib/odoo_deals.py) and the Timed Offers page reads them there; these entries are kept so their days stay out of later baselines. Each offer: name, market, shops (list; empty=whole market), startDate/endDate (YYYY-MM-DD), bags (list), prices {BAG:{was,now}}. Nothing clears this file.",
+  "_help": "History of the timed offers run before Odoo recorded them (Oct 2026). From Nov 2026 the offers come from Odoo (POS Requests > Deals, lib/odoo_deals.py) and the Timed Offers page reads them there; these entries are kept so their days stay out of later baselines. Each offer: name, market, shops (list; empty=whole market), startDate/endDate (YYYY-MM-DD), bags (list), prices {BAG:{was,now}}. Nothing clears this file. \"hide\": Odoo offers to leave off the Timed Offers page, each {name, startDate} as the page shows them.",
   "month": "2026-11",
+  "hide": [
+    {
+      "name": "December Flashsale",
+      "startDate": "2026-12-09"
+    }
+  ],
   "offers": [
     {
       "name": "9–10 Oct · Up to KES 1,400 Off (Kenya)",

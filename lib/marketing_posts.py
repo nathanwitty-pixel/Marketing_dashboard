@@ -171,6 +171,13 @@ def posts(start: _dt.date, end: _dt.date) -> dict:
             for k, by in daily().items()}
 
 
+def last_day(market: str = "KENYA"):
+    """The last day with any posts entered for `market` (None = none at all). Marketing types 0 into the future
+    days ahead of time, so 0 posts after this day means "not entered yet", not "no posting"."""
+    days = [d for by in daily().values() for d, v in by.get(market, {}).items() if v]
+    return max(days) if days else None
+
+
 _CAT = None
 
 

@@ -103,6 +103,17 @@ def deals_on(idx, config_id, product_id, day):
     return {s for a, b, s in idx.get((int(config_id), int(product_id)), ()) if a <= day <= b}
 
 
+def deal_on(idx, config_id, product_id, day):
+    """The ONE deal a till line counts for, or None. Deals overlap (a Deals of the Week bag on a Final Takeover day):
+    the shortest deal wins, then the latest start — as Odoo's own Deals "By label" report does (checked 11 Dec 2026:
+    counting a line under every deal it was on gave Deals of the Week Rift Valley 93 vs Odoo's 59; this rule gives 59)."""
+    if config_id is None or product_id is None:
+        return None
+    hits = [((b - a).days, -a.toordinal(), s) for a, b, s in idx.get((int(config_id), int(product_id)), ())
+            if a <= day <= b]
+    return min(hits)[2] if hits else None
+
+
 _DOW = re.compile(r"deals? of the week", re.I)
 
 

@@ -72,9 +72,14 @@
   }
 
   function scan() {
-    var tiles = [];
+    var tiles = [], nth = {};
     document.querySelectorAll(VAL).forEach(function (el) {
-      var k = key(el), a = active[k];
+      // Repeated cards (one per offer) share a label: number each one by its place on the page,
+      // so one card's count-up never pauses or overwrites another card's tile.
+      var k = key(el);
+      nth[k] = (nth[k] || 0) + 1;
+      k += '#' + nth[k];
+      var a = active[k];
       if (a && el.contains(a.node)) return;              // our own count-up is running here
       var p = parse(el);
       if (!p) return;

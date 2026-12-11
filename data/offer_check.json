@@ -1,7 +1,7 @@
 {
  "month": "December 2026",
- "asOf": "2026-12-09",
- "built": "09 Dec 2026 20:26",
+ "asOf": "2026-12-11",
+ "built": "11 Dec 2026 12:19",
  "checked": 52,
  "ok": 50,
  "rows": [
@@ -19,8 +19,8 @@
    "odooDates": "no end date",
    "status": "OK",
    "note": "",
-   "sold": 1,
-   "sold7": 1,
+   "sold": 2,
+   "sold7": 2,
    "soldFrom": "combo products"
   },
   {
@@ -50,8 +50,8 @@
    "odooDates": "no end date",
    "status": "OK",
    "note": "",
-   "sold": 29,
-   "sold7": 25,
+   "sold": 34,
+   "sold7": 21,
    "soldFrom": "combo products"
   },
   {
@@ -79,8 +79,8 @@
    "odooDates": "no end date",
    "status": "OK",
    "note": "",
-   "sold": 11,
-   "sold7": 8,
+   "sold": 12,
+   "sold7": 7,
    "soldFrom": "combo products"
   },
   {
@@ -101,8 +101,8 @@
    "odooDates": "no end date",
    "status": "OK",
    "note": "",
-   "sold": 67,
-   "sold7": 55,
+   "sold": 84,
+   "sold7": 51,
    "soldFrom": "combo products"
   },
   {
@@ -118,8 +118,8 @@
    "odooDates": "no end date",
    "status": "OK",
    "note": "",
-   "sold": 38,
-   "sold7": 31,
+   "sold": 43,
+   "sold7": 27,
    "soldFrom": "combo products"
   },
   {
@@ -138,7 +138,7 @@
    "status": "OK",
    "note": "",
    "sold": 9,
-   "sold7": 7,
+   "sold7": 5,
    "soldFrom": "combo products"
   },
   {
@@ -165,8 +165,8 @@
    "odooDates": "no end date",
    "status": "OK",
    "note": "",
-   "sold": 34,
-   "sold7": 20,
+   "sold": 40,
+   "sold7": 19,
    "soldFrom": "combo products"
   },
   {
@@ -186,8 +186,8 @@
    "odooDates": "no end date",
    "status": "OK",
    "note": "",
-   "sold": 28,
-   "sold7": 24,
+   "sold": 31,
+   "sold7": 16,
    "soldFrom": "combo products"
   },
   {
@@ -205,8 +205,8 @@
    "odooDates": "no end date",
    "status": "OK",
    "note": "",
-   "sold": 7,
-   "sold7": 7,
+   "sold": 9,
+   "sold7": 6,
    "soldFrom": "combo products"
   },
   {
@@ -222,8 +222,8 @@
    "odooDates": "no end date",
    "status": "OK",
    "note": "",
-   "sold": 16,
-   "sold7": 15,
+   "sold": 19,
+   "sold7": 17,
    "soldFrom": "combo products"
   },
   {
@@ -252,8 +252,8 @@
    "odooDates": "2026-12-01 to 2026-12-31",
    "status": "OK",
    "note": "",
-   "sold": 0,
-   "sold7": 0,
+   "sold": 1,
+   "sold7": 1,
    "soldFrom": "receipts"
   },
   {
@@ -312,8 +312,8 @@
    "odooDates": "2026-12-01 to 2026-12-31",
    "status": "OK",
    "note": "",
-   "sold": 0,
-   "sold7": 0,
+   "sold": 1,
+   "sold7": 1,
    "soldFrom": "receipts"
   },
   {
@@ -407,7 +407,7 @@
    "odooDates": "no end date",
    "status": "OK",
    "note": "",
-   "sold": 6,
+   "sold": 7,
    "sold7": 4,
    "soldFrom": "receipts"
   },
@@ -434,14 +434,15 @@
    "offer": "FABELA + CODE 3",
    "sheetPrice": 87000.0,
    "tmpls": [
-    14309
+    14309,
+    13604
    ],
    "odoo": "Fabela + Code 3",
    "odooPrice": 87000,
    "odooDates": "no end date",
    "status": "OK",
    "note": "",
-   "sold": 3,
+   "sold": 4,
    "sold7": 3,
    "soldFrom": "receipts"
   },
@@ -459,8 +460,8 @@
    "odooDates": "no end date",
    "status": "OK",
    "note": "",
-   "sold": 0,
-   "sold7": 0,
+   "sold": 1,
+   "sold7": 1,
    "soldFrom": "receipts"
   },
   {
@@ -477,8 +478,8 @@
    "odooDates": "no end date",
    "status": "OK",
    "note": "",
-   "sold": 7,
-   "sold7": 7,
+   "sold": 9,
+   "sold7": 6,
    "soldFrom": "receipts"
   },
   {
@@ -632,7 +633,7 @@
    "status": "OK",
    "note": "",
    "sold": 2,
-   "sold7": 2,
+   "sold7": 1,
    "soldFrom": "receipts"
   },
   {
@@ -663,8 +664,8 @@
    "odooDates": "no end date",
    "status": "OK",
    "note": "3 more Odoo prices for this name (other colours or sizes)",
-   "sold": 121,
-   "sold7": 94,
+   "sold": 150,
+   "sold7": 83,
    "soldFrom": "Kenya single sales"
   },
   {
@@ -678,8 +679,8 @@
    "odooDates": "no end date",
    "status": "OK",
    "note": "2 more Odoo prices for this name (other colours or sizes)",
-   "sold": 331,
-   "sold7": 271,
+   "sold": 376,
+   "sold7": 208,
    "soldFrom": "Kenya single sales"
   },
   {
@@ -693,8 +694,8 @@
    "odooDates": "no end date",
    "status": "OK",
    "note": "2 more Odoo prices for this name (other colours or sizes)",
-   "sold": 99,
-   "sold7": 90,
+   "sold": 122,
+   "sold7": 80,
    "soldFrom": "Kenya single sales"
   },
   {
@@ -708,8 +709,8 @@
    "odooDates": "no end date",
    "status": "OK",
    "note": "1 more Odoo prices for this name (other colours or sizes)",
-   "sold": 46,
-   "sold7": 36,
+   "sold": 56,
+   "sold7": 39,
    "soldFrom": "Kenya single sales"
   },
   {
@@ -723,8 +724,8 @@
    "odooDates": "no end date",
    "status": "OK",
    "note": "2 more Odoo prices for this name (other colours or sizes)",
-   "sold": 65,
-   "sold7": 55,
+   "sold": 71,
+   "sold7": 38,
    "soldFrom": "Kenya single sales"
   },
   {
@@ -738,8 +739,8 @@
    "odooDates": "no end date",
    "status": "OK",
    "note": "2 more Odoo prices for this name (other colours or sizes)",
-   "sold": 328,
-   "sold7": 248,
+   "sold": 392,
+   "sold7": 236,
    "soldFrom": "Kenya single sales"
   },
   {
@@ -753,8 +754,8 @@
    "odooDates": "no end date",
    "status": "OK",
    "note": "2 more Odoo prices for this name (other colours or sizes)",
-   "sold": 134,
-   "sold7": 103,
+   "sold": 150,
+   "sold7": 91,
    "soldFrom": "Kenya single sales"
   },
   {
@@ -768,8 +769,8 @@
    "odooDates": "no end date",
    "status": "OK",
    "note": "4 more Odoo prices for this name (other colours or sizes)",
-   "sold": 37,
-   "sold7": 23,
+   "sold": 53,
+   "sold7": 28,
    "soldFrom": "Kenya single sales"
   },
   {
@@ -783,8 +784,8 @@
    "odooDates": "no end date",
    "status": "OK",
    "note": "2 more Odoo prices for this name (other colours or sizes)",
-   "sold": 397,
-   "sold7": 308,
+   "sold": 464,
+   "sold7": 261,
    "soldFrom": "Kenya single sales"
   },
   {
@@ -798,8 +799,8 @@
    "odooDates": "no end date",
    "status": "OK",
    "note": "2 more Odoo prices for this name (other colours or sizes)",
-   "sold": 203,
-   "sold7": 173,
+   "sold": 245,
+   "sold7": 167,
    "soldFrom": "Kenya single sales"
   },
   {
@@ -813,8 +814,8 @@
    "odooDates": "no end date",
    "status": "OK",
    "note": "2 more Odoo prices for this name (other colours or sizes)",
-   "sold": 268,
-   "sold7": 221,
+   "sold": 294,
+   "sold7": 175,
    "soldFrom": "Kenya single sales"
   },
   {
@@ -899,8 +900,8 @@
    "market": "Kenya",
    "offer": "Baby+Liam",
    "price": 5599.0,
-   "sold": 1,
-   "sold7": 1,
+   "sold": 2,
+   "sold7": 2,
    "info": "In Odoo",
    "ok": true
   },
@@ -909,8 +910,8 @@
    "market": "Kenya",
    "offer": "Elyse/Amaya+Moon/Nizana",
    "price": 3799.0,
-   "sold": 29,
-   "sold7": 25,
+   "sold": 34,
+   "sold7": 21,
    "info": "In Odoo",
    "ok": true
   },
@@ -919,8 +920,8 @@
    "market": "Kenya",
    "offer": "Fabela+Code 3/Doublepress+Man Bag/Nizana",
    "price": 5299.0,
-   "sold": 11,
-   "sold7": 8,
+   "sold": 12,
+   "sold7": 7,
    "info": "In Odoo",
    "ok": true
   },
@@ -929,8 +930,8 @@
    "market": "Kenya",
    "offer": "Jumbo+Standard/Antitheft",
    "price": 4499.0,
-   "sold": 67,
-   "sold7": 55,
+   "sold": 84,
+   "sold7": 51,
    "info": "In Odoo",
    "ok": true
   },
@@ -939,8 +940,8 @@
    "market": "Kenya",
    "offer": "Jumbo+Mega",
    "price": 4599.0,
-   "sold": 38,
-   "sold7": 31,
+   "sold": 43,
+   "sold7": 27,
    "info": "In Odoo",
    "ok": true
   },
@@ -950,7 +951,7 @@
    "offer": "Lola+Mini Zuri/Trecento",
    "price": 3699.0,
    "sold": 9,
-   "sold7": 7,
+   "sold7": 5,
    "info": "In Odoo",
    "ok": true
   },
@@ -959,8 +960,8 @@
    "market": "Kenya",
    "offer": "Safiri+Standard/Antitheft/Liam",
    "price": 4999.0,
-   "sold": 34,
-   "sold7": 20,
+   "sold": 40,
+   "sold7": 19,
    "info": "In Odoo",
    "ok": true
   },
@@ -969,8 +970,8 @@
    "market": "Kenya",
    "offer": "Sarai+Prime/Pioneer",
    "price": 5599.0,
-   "sold": 28,
-   "sold7": 24,
+   "sold": 31,
+   "sold7": 16,
    "info": "In Odoo",
    "ok": true
   },
@@ -979,8 +980,8 @@
    "market": "Kenya",
    "offer": "Sierra+Butterfly/Nizana/Moon/Aria",
    "price": 3299.0,
-   "sold": 7,
-   "sold7": 7,
+   "sold": 9,
+   "sold7": 6,
    "info": "In Odoo",
    "ok": true
   },
@@ -989,8 +990,8 @@
    "market": "Kenya",
    "offer": "Standard+Man Bag/Nizana",
    "price": 3299.0,
-   "sold": 16,
-   "sold7": 15,
+   "sold": 19,
+   "sold7": 17,
    "info": "In Odoo",
    "ok": true
   },
@@ -1009,8 +1010,8 @@
    "market": "Sinza",
    "offer": "ARIA SLING",
    "price": 32500.0,
-   "sold": 0,
-   "sold7": 0,
+   "sold": 1,
+   "sold7": 1,
    "info": "In Odoo",
    "ok": true
   },
@@ -1049,8 +1050,8 @@
    "market": "Sinza",
    "offer": "CODE 3",
    "price": 45000.0,
-   "sold": 0,
-   "sold7": 0,
+   "sold": 1,
+   "sold7": 1,
    "info": "In Odoo",
    "ok": true
   },
@@ -1109,7 +1110,7 @@
    "market": "Sinza",
    "offer": "BONITA + REMI",
    "price": 125000.0,
-   "sold": 6,
+   "sold": 7,
    "sold7": 4,
    "info": "In Odoo",
    "ok": true
@@ -1129,7 +1130,7 @@
    "market": "Sinza",
    "offer": "FABELA + CODE 3",
    "price": 87000.0,
-   "sold": 3,
+   "sold": 4,
    "sold7": 3,
    "info": "In Odoo",
    "ok": true
@@ -1139,8 +1140,8 @@
    "market": "Sinza",
    "offer": "JADE + MANBAG",
    "price": 90000.0,
-   "sold": 0,
-   "sold7": 0,
+   "sold": 1,
+   "sold7": 1,
    "info": "In Odoo",
    "ok": true
   },
@@ -1149,8 +1150,8 @@
    "market": "Sinza",
    "offer": "JUMBO + BIG MAN",
    "price": 110000.0,
-   "sold": 7,
-   "sold7": 7,
+   "sold": 9,
+   "sold7": 6,
    "info": "In Odoo",
    "ok": true
   },
@@ -1240,7 +1241,7 @@
    "offer": "Safiri travel x Manbag",
    "price": 135000.0,
    "sold": 2,
-   "sold7": 2,
+   "sold7": 1,
    "info": "In Odoo",
    "ok": true
   },
@@ -1259,8 +1260,8 @@
    "market": "Kenya",
    "offer": "Amaya",
    "price": 2700.0,
-   "sold": 121,
-   "sold7": 94,
+   "sold": 150,
+   "sold7": 83,
    "info": "In Odoo",
    "ok": true
   },
@@ -1269,8 +1270,8 @@
    "market": "Kenya",
    "offer": "Antitheft",
    "price": 2200.0,
-   "sold": 331,
-   "sold7": 271,
+   "sold": 376,
+   "sold7": 208,
    "info": "In Odoo",
    "ok": true
   },
@@ -1279,8 +1280,8 @@
    "market": "Kenya",
    "offer": "Aria Sling",
    "price": 1200.0,
-   "sold": 99,
-   "sold7": 90,
+   "sold": 122,
+   "sold7": 80,
    "info": "In Odoo",
    "ok": true
   },
@@ -1289,8 +1290,8 @@
    "market": "Kenya",
    "offer": "Cairo BP",
    "price": 1600.0,
-   "sold": 46,
-   "sold7": 36,
+   "sold": 56,
+   "sold7": 39,
    "info": "In Odoo",
    "ok": true
   },
@@ -1299,8 +1300,8 @@
    "market": "Kenya",
    "offer": "Monah BP",
    "price": 1600.0,
-   "sold": 65,
-   "sold7": 55,
+   "sold": 71,
+   "sold7": 38,
    "info": "In Odoo",
    "ok": true
   },
@@ -1309,8 +1310,8 @@
    "market": "Kenya",
    "offer": "Jumbo",
    "price": 2800.0,
-   "sold": 328,
-   "sold7": 248,
+   "sold": 392,
+   "sold7": 236,
    "info": "In Odoo",
    "ok": true
   },
@@ -1319,8 +1320,8 @@
    "market": "Kenya",
    "offer": "Kai",
    "price": 2400.0,
-   "sold": 134,
-   "sold7": 103,
+   "sold": 150,
+   "sold7": 91,
    "info": "In Odoo",
    "ok": true
   },
@@ -1329,8 +1330,8 @@
    "market": "Kenya",
    "offer": "Kate",
    "price": 1200.0,
-   "sold": 37,
-   "sold7": 23,
+   "sold": 53,
+   "sold7": 28,
    "info": "In Odoo",
    "ok": true
   },
@@ -1339,8 +1340,8 @@
    "market": "Kenya",
    "offer": "Man Bag",
    "price": 1200.0,
-   "sold": 397,
-   "sold7": 308,
+   "sold": 464,
+   "sold7": 261,
    "info": "In Odoo",
    "ok": true
   },
@@ -1349,8 +1350,8 @@
    "market": "Kenya",
    "offer": "Reo Travel",
    "price": 2400.0,
-   "sold": 203,
-   "sold7": 173,
+   "sold": 245,
+   "sold7": 167,
    "info": "In Odoo",
    "ok": true
   },
@@ -1359,8 +1360,8 @@
    "market": "Kenya",
    "offer": "Standard Travel",
    "price": 2200.0,
-   "sold": 268,
-   "sold7": 221,
+   "sold": 294,
+   "sold7": 175,
    "info": "In Odoo",
    "ok": true
   },
@@ -1382,8 +1383,8 @@
    "offer": "Mini Maya Wooven Black",
    "price": 1200,
    "priceText": "",
-   "sold": 31,
-   "sold7": 26,
+   "sold": 32,
+   "sold7": 13,
    "info": "01 Dec to 31 Dec, 15 tills",
    "ok": true,
    "upcoming": false
@@ -1394,8 +1395,8 @@
    "offer": "Mini Maya Wooven Maroon",
    "price": 1200,
    "priceText": "",
-   "sold": 73,
-   "sold7": 56,
+   "sold": 83,
+   "sold7": 28,
    "info": "01 Dec to 31 Dec, 15 tills",
    "ok": true,
    "upcoming": false
@@ -1431,7 +1432,7 @@
    "price": 1200,
    "priceText": "",
    "sold": 10,
-   "sold7": 7,
+   "sold7": 4,
    "info": "22 Nov to 05 Dec, 7 tills (sold from 01 Dec)",
    "ok": true,
    "upcoming": false
@@ -1443,7 +1444,7 @@
    "price": 1000,
    "priceText": "",
    "sold": 12,
-   "sold7": 6,
+   "sold7": 0,
    "info": "22 Nov to 05 Dec, 4 tills (sold from 01 Dec)",
    "ok": true,
    "upcoming": false
@@ -1455,7 +1456,7 @@
    "price": 1700,
    "priceText": "",
    "sold": 24,
-   "sold7": 17,
+   "sold7": 6,
    "info": "22 Nov to 05 Dec, 7 tills (sold from 01 Dec)",
    "ok": true,
    "upcoming": false
@@ -1491,7 +1492,7 @@
    "price": 2000,
    "priceText": "",
    "sold": 16,
-   "sold7": 11,
+   "sold7": 6,
    "info": "22 Nov to 05 Dec, 5 tills (sold from 01 Dec)",
    "ok": true,
    "upcoming": false
@@ -1515,7 +1516,7 @@
    "price": 2200,
    "priceText": "",
    "sold": 10,
-   "sold7": 6,
+   "sold7": 1,
    "info": "22 Nov to 05 Dec, 5 tills (sold from 01 Dec)",
    "ok": true,
    "upcoming": false
@@ -1527,7 +1528,7 @@
    "price": 3200,
    "priceText": "",
    "sold": 7,
-   "sold7": 6,
+   "sold7": 1,
    "info": "22 Nov to 05 Dec, 5 tills (sold from 01 Dec)",
    "ok": true,
    "upcoming": false
@@ -1539,7 +1540,7 @@
    "price": 2400,
    "priceText": "",
    "sold": 13,
-   "sold7": 8,
+   "sold7": 3,
    "info": "22 Nov to 05 Dec, 5 tills (sold from 01 Dec)",
    "ok": true,
    "upcoming": false
@@ -1563,7 +1564,7 @@
    "price": 1700,
    "priceText": "",
    "sold": 19,
-   "sold7": 10,
+   "sold7": 4,
    "info": "22 Nov to 05 Dec, 7 tills (sold from 01 Dec)",
    "ok": true,
    "upcoming": false
@@ -1575,7 +1576,7 @@
    "price": 1200,
    "priceText": "",
    "sold": 12,
-   "sold7": 12,
+   "sold7": 5,
    "info": "22 Nov to 05 Dec, 2 tills (sold from 01 Dec)",
    "ok": true,
    "upcoming": false
@@ -1587,7 +1588,7 @@
    "price": 1200,
    "priceText": "",
    "sold": 2,
-   "sold7": 2,
+   "sold7": 0,
    "info": "22 Nov to 05 Dec, 2 tills (sold from 01 Dec)",
    "ok": true,
    "upcoming": false
@@ -1599,7 +1600,7 @@
    "price": 1200,
    "priceText": "",
    "sold": 3,
-   "sold7": 2,
+   "sold7": 1,
    "info": "22 Nov to 05 Dec, 4 tills (sold from 01 Dec)",
    "ok": true,
    "upcoming": false
@@ -1611,7 +1612,7 @@
    "price": 1200,
    "priceText": "",
    "sold": 26,
-   "sold7": 20,
+   "sold7": 5,
    "info": "22 Nov to 05 Dec, 9 tills (sold from 01 Dec)",
    "ok": true,
    "upcoming": false
@@ -1623,7 +1624,7 @@
    "price": 2200,
    "priceText": "",
    "sold": 3,
-   "sold7": 2,
+   "sold7": 0,
    "info": "22 Nov to 05 Dec, 4 tills (sold from 01 Dec)",
    "ok": true,
    "upcoming": false
@@ -1635,7 +1636,7 @@
    "price": 2300,
    "priceText": "",
    "sold": 13,
-   "sold7": 10,
+   "sold7": 1,
    "info": "22 Nov to 05 Dec, 7 tills (sold from 01 Dec)",
    "ok": true,
    "upcoming": false
@@ -1647,7 +1648,7 @@
    "price": 3200,
    "priceText": "",
    "sold": 8,
-   "sold7": 5,
+   "sold7": 3,
    "info": "22 Nov to 05 Dec, 4 tills (sold from 01 Dec)",
    "ok": true,
    "upcoming": false
@@ -1659,7 +1660,7 @@
    "price": 1200,
    "priceText": "",
    "sold": 4,
-   "sold7": 1,
+   "sold7": 0,
    "info": "22 Nov to 05 Dec, 3 tills (sold from 01 Dec)",
    "ok": true,
    "upcoming": false
@@ -1670,8 +1671,8 @@
    "offer": "Ace",
    "price": 1200,
    "priceText": "",
-   "sold": 4,
-   "sold7": 4,
+   "sold": 5,
+   "sold7": 5,
    "info": "06 Dec to 19 Dec, 2 tills",
    "ok": true,
    "upcoming": false
@@ -1682,8 +1683,8 @@
    "offer": "Aurora",
    "price": 1700,
    "priceText": "",
-   "sold": 22,
-   "sold7": 22,
+   "sold": 36,
+   "sold7": 36,
    "info": "06 Dec to 19 Dec, 12 tills",
    "ok": true,
    "upcoming": false
@@ -1694,8 +1695,8 @@
    "offer": "Big Man Bag",
    "price": 1700,
    "priceText": "",
-   "sold": 25,
-   "sold7": 25,
+   "sold": 31,
+   "sold7": 31,
    "info": "06 Dec to 19 Dec, 10 tills",
    "ok": true,
    "upcoming": false
@@ -1706,8 +1707,8 @@
    "offer": "Cathy Handbag",
    "price": 1600,
    "priceText": "",
-   "sold": 9,
-   "sold7": 9,
+   "sold": 10,
+   "sold7": 10,
    "info": "06 Dec to 19 Dec, 3 tills",
    "ok": true,
    "upcoming": false
@@ -1718,8 +1719,8 @@
    "offer": "Fabela",
    "price": 2000,
    "priceText": "",
-   "sold": 20,
-   "sold7": 20,
+   "sold": 34,
+   "sold7": 34,
    "info": "06 Dec to 19 Dec, 10 tills",
    "ok": true,
    "upcoming": false
@@ -1730,8 +1731,8 @@
    "offer": "Liam",
    "price": 1700,
    "priceText": "",
-   "sold": 3,
-   "sold7": 3,
+   "sold": 5,
+   "sold7": 5,
    "info": "06 Dec to 19 Dec, 3 tills",
    "ok": true,
    "upcoming": false
@@ -1742,8 +1743,8 @@
    "offer": "Lola",
    "price": 1700,
    "priceText": "",
-   "sold": 7,
-   "sold7": 7,
+   "sold": 9,
+   "sold7": 9,
    "info": "06 Dec to 19 Dec, 3 tills",
    "ok": true,
    "upcoming": false
@@ -1754,8 +1755,8 @@
    "offer": "Mini Umbra",
    "price": 1200,
    "priceText": "",
-   "sold": 8,
-   "sold7": 8,
+   "sold": 10,
+   "sold7": 10,
    "info": "06 Dec to 19 Dec, 5 tills",
    "ok": true,
    "upcoming": false
@@ -1778,8 +1779,8 @@
    "offer": "Moon Bag",
    "price": 1200,
    "priceText": "",
-   "sold": 4,
-   "sold7": 4,
+   "sold": 5,
+   "sold7": 5,
    "info": "06 Dec to 19 Dec, 3 tills",
    "ok": true,
    "upcoming": false
@@ -1790,8 +1791,8 @@
    "offer": "Neo Man",
    "price": 1200,
    "priceText": "",
-   "sold": 1,
-   "sold7": 1,
+   "sold": 3,
+   "sold7": 3,
    "info": "06 Dec to 19 Dec, 3 tills",
    "ok": true,
    "upcoming": false
@@ -1802,8 +1803,8 @@
    "offer": "Oval Handbag",
    "price": 1200,
    "priceText": "",
-   "sold": 21,
-   "sold7": 21,
+   "sold": 25,
+   "sold7": 25,
    "info": "06 Dec to 19 Dec, 4 tills",
    "ok": true,
    "upcoming": false
@@ -1826,8 +1827,8 @@
    "offer": "Prime",
    "price": 2400,
    "priceText": "",
-   "sold": 13,
-   "sold7": 13,
+   "sold": 18,
+   "sold7": 18,
    "info": "06 Dec to 19 Dec, 5 tills",
    "ok": true,
    "upcoming": false
@@ -1838,8 +1839,8 @@
    "offer": "Remi",
    "price": 2300,
    "priceText": "",
-   "sold": 0,
-   "sold7": 0,
+   "sold": 1,
+   "sold7": 1,
    "info": "06 Dec to 19 Dec, 1 tills",
    "ok": true,
    "upcoming": false
@@ -1862,8 +1863,8 @@
    "offer": "Zipped Lunchset",
    "price": 1200,
    "priceText": "",
-   "sold": 0,
-   "sold7": 0,
+   "sold": 3,
+   "sold7": 3,
    "info": "06 Dec to 19 Dec, 3 tills",
    "ok": true,
    "upcoming": false
