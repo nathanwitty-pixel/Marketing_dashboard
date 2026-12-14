@@ -1620,21 +1620,21 @@
     "semantic_hash": ""
   },
   "generators/weekly_report.py": {
-    "mtime": 1796784946.5825627,
-    "seen": 1796785996.6698716,
-    "ast_hash": "3723e44e085a313e2390ce1f3e14b9aa",
+    "mtime": 1797230821.3987892,
+    "seen": 1797231653.5179927,
+    "ast_hash": "a18aea0f3bd6c5c9bbbfba9c36795391",
     "semantic_hash": ""
   },
   "docs/weekly-report.md": {
-    "mtime": 1797229127.8015661,
-    "seen": 1797230236.0844243,
-    "ast_hash": "139d3b1901fe6a78d75ff37b82fab26e",
+    "mtime": 1797231637.1195872,
+    "seen": 1797231653.5439012,
+    "ast_hash": "c245f1ab5a45944f432042607c448cd6",
     "semantic_hash": ""
   },
   "html/weekly_report.html": {
-    "mtime": 1797230189.6001885,
-    "seen": 1797230236.0865324,
-    "ast_hash": "5cacfa99ffd1cd9b58593dc8131d20f9",
+    "mtime": 1797231206.8075268,
+    "seen": 1797231653.5465398,
+    "ast_hash": "71916c3fbf1dc4a297bfe20f984d9d13",
     "semantic_hash": ""
   },
   "lib/weekly_products.py": {
