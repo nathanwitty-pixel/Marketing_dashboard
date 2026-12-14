@@ -792,9 +792,9 @@
     "semantic_hash": ""
   },
   "data/weekly_history.json": {
-    "mtime": 1797232211.5293345,
-    "seen": 1797232382.4077024,
-    "ast_hash": "047d8b3c99e42c06435a32bb76ebe0da",
+    "mtime": 1797232433.659245,
+    "seen": 1797232448.2873042,
+    "ast_hash": "6d553d49ee7fddf5196feeb98e3ce442",
     "semantic_hash": ""
   },
   "data/weekly_sales_db.json": {
@@ -1056,15 +1056,15 @@
     "semantic_hash": ""
   },
   "html/current_performance.html": {
-    "mtime": 1797232348.4968822,
-    "seen": 1797232382.4079978,
-    "ast_hash": "9b081aa2446667b693af441c26e7a0f4",
+    "mtime": 1797232445.0811286,
+    "seen": 1797232448.2877784,
+    "ast_hash": "b0cf5f57763bc70c1527c07e130ac375",
     "semantic_hash": ""
   },
   "html/forward_projections.html": {
-    "mtime": 1797232222.7533345,
-    "seen": 1797232382.4080007,
-    "ast_hash": "ba68e7db1255b7ed9dbb37db1fd493f1",
+    "mtime": 1797232445.0761034,
+    "seen": 1797232448.2877843,
+    "ast_hash": "8444194f7c5ff48f4d72d0b98030c5c7",
     "semantic_hash": ""
   },
   "html/history.html": {
