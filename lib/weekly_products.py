@@ -308,6 +308,14 @@ def _market_slides(mkt, name, lines, info, why, week_start, week_end):
     for b, u in pw.items():
         cp[cat(b)] += u
     cats = [c for c, u in cw.most_common() if u > 0][:5]
+    # 14 Dec 2026 (user): also the week with the same number last month (Wk 2 Dec against Wk 2 Nov)
+    sw = report_period.same_week_last_month(week_start, week_end) if P.key == "last_week" else None
+    cm, sw_label = collections.Counter(), None
+    if sw and sw[1][0] >= _LINES_FROM.get("d", sw[1][0]):
+        mw, _ = _units(lines, mkt, *sw[1])
+        for b, u in mw.items():
+            cm[cat(b)] += u
+        sw_label = report_period.week_name(*sw[1])
     slide = {"id": f"cats-{mkt}", "kicker": f"Top 5 categories, {kname} ({P.noun})", "tone": "neutral",
              "insight": [], "rec": [],
              "source": f"Odoo tills {P.noun} vs {P.prev}; category and stock from the Product Performance page.",
@@ -315,7 +323,8 @@ def _market_slides(mkt, name, lines, info, why, week_start, week_end):
                        "cur": [round(cw[c]) for c in cats], "prev": [round(cp[c]) for c in cats],
                        "share": [round(cw[c] / lw_total * 100, 1) if lw_total else 0 for c in cats],
                        "curLabel": f"{_d(week_start)} to {_d(week_end)}",
-                       "prevLabel": P.prev_dates}}
+                       "prevLabel": P.prev_dates,
+                       **({"month": [round(cm[c]) for c in cats], "monthLabel": sw_label} if sw_label else {})}}
     weak_all, table = [], []
     for c in cats:
         in_c = sorted((b for b in lw if cat(b) == c and lw[b] >= 1), key=lambda b: (-lw[b], b))
@@ -606,6 +615,9 @@ def _page_month_why(page, m1):
     return {}
 
 
+_LINES_FROM = {}   # first day the loaded till lines cover (slides() sets it)
+
+
 def slides(week_start: dt.date, week_end: dt.date) -> list:
     global K, WHEN, PREV, LATEST
     from lib import report_period
@@ -616,6 +628,7 @@ def slides(week_start: dt.date, week_end: dt.date) -> list:
     m1 = week_end.replace(day=1)
     p1 = (m1 - dt.timedelta(days=1)).replace(day=1)
     lines = _load_lines(min(p1, P.cs), week_end)
+    _LINES_FROM["d"] = min(p1, P.cs)
     page = _pp_page()
     info = page.get("info") or {}
     why = _page_month_why(page, m1)

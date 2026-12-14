@@ -54,32 +54,7 @@ def day_label(d):
     return f"{d:%a} {d.day} {d:%b}"
 
 
-def span(a, b):
-    """'6–12 Dec', '29 Nov–5 Dec', or '6 Dec' for one day."""
-    if a == b:
-        return f"{a.day} {a:%b}"
-    return f"{a.day}–{b.day} {b:%b}" if (a.year, a.month) == (b.year, b.month) else f"{a.day} {a:%b}–{b.day} {b:%b}"
-
-
-def week_spans(m_start, upto):
-    """The month's Sun–Sat weeks up to `upto`, cut at the month's edges: [('Wk 1 Dec', '1–5 Dec'), ...].
-    Wk 1 runs from the 1st to the first Saturday (14 Dec 2026, user: say which days each week is)."""
-    out, a, n = [], m_start, 1
-    while a <= upto and a.month == m_start.month:
-        b = min(a + dt.timedelta(days=(5 - a.weekday()) % 7), upto)
-        if b.month != a.month:
-            b = (a.replace(day=28) + dt.timedelta(days=4)).replace(day=1) - dt.timedelta(days=1)
-        out.append((f"Wk {n} {a:%b}", span(a, b)))
-        a, n = b + dt.timedelta(days=1), n + 1
-    return out
-
-
-def week_name(a, b):
-    """'Wk 2 Dec (6–12 Dec)' for a week inside one month; just the dates when it crosses months."""
-    if (a.year, a.month) != (b.year, b.month):
-        return span(a, b)
-    n = 1 + sum(1 for k in range(2, a.day + 1) if a.replace(day=k).weekday() == 6)
-    return f"Wk {n} {a:%b} ({span(a, b)})"
+from lib.report_period import span, week_dates, week_spans, same_week_last_month, week_name  # noqa: E402
 
 
 # ── the Current Performance page's figures ────────────────────────────────────
@@ -392,7 +367,11 @@ if db_ok:
                              "prev": pcum[p_n - 1], "prevLabel": span(prev_start, p_to)}
         allb = {**hist, **cur}
         wb = lambda a, b: round(sum(v["all"] for d_, v in allb.items() if a <= d_ <= b))   # noqa: E731
-        if P.key == "last_week" and cmp_start >= m_starts[0]:
+        sw = same_week_last_month(week_start, week_end) if P.key == "last_week" else None
+        if sw and sw[1][0] >= m_starts[0]:
+            (ca, cb), (pa, pb) = sw
+            slide1["swm"] = {"cur": wb(ca, cb), "curLabel": week_name(ca, cb), "prev": wb(pa, pb), "prevLabel": week_name(pa, pb)}
+        if P.key == "last_week" and cmp_start >= m_starts[0]:     # and last week against the week before (user, 14 Dec)
             slide1["wow"] = {"cur": wb(week_start, week_end), "curLabel": week_name(week_start, week_end),
                              "prev": wb(cmp_start, cmp_end), "prevLabel": week_name(cmp_start, cmp_end)}
         slide1["monthWeeks"] = week_spans(month_start, last_done)
@@ -558,6 +537,10 @@ if db_ok:
             p_to = min(prev_start + (last_done - month_start), prev_end)
             slide2["mtd"] = {"cur": per_(month_start, last_done), "curLabel": span(month_start, last_done),
                              "prev": per_(prev_start, p_to), "prevLabel": span(prev_start, p_to)}
+        sw = same_week_last_month(week_start, week_end) if P.key == "last_week" else None
+        if sw and s <= sw[1][0]:
+            (ca, cb), (pa, pb) = sw
+            slide2["swm"] = {"cur": per_(ca, cb), "curLabel": week_name(ca, cb), "prev": per_(pa, pb), "prevLabel": week_name(pa, pb)}
         if P.key == "last_week":
             slide2["wow"] = {"cur": per_(week_start, week_end), "curLabel": week_name(week_start, week_end),
                              "prev": per_(cmp_start, cmp_end), "prevLabel": week_name(cmp_start, cmp_end)}

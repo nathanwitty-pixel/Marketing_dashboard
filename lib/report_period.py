@@ -204,3 +204,50 @@ def active() -> Period:
 def set_active(p: Period) -> None:
     global _ACTIVE
     _ACTIVE = p
+
+
+# ── Week names and the same week last month (14 Dec 2026, user) ──
+def span(a, b):
+    """'6–12 Dec', '29 Nov–5 Dec', or '6 Dec' for one day."""
+    if a == b:
+        return f"{a.day} {a:%b}"
+    return f"{a.day}–{b.day} {b:%b}" if (a.year, a.month) == (b.year, b.month) else f"{a.day} {a:%b}–{b.day} {b:%b}"
+
+
+def week_dates(m_start, upto=None):
+    """The month's Sun–Sat weeks as (number, first day, last day), cut at the month's edges and at `upto`.
+    Wk 1 runs from the 1st to the first Saturday (14 Dec 2026, user: say which days each week is)."""
+    m_end = (m_start.replace(day=28) + dt.timedelta(days=4)).replace(day=1) - dt.timedelta(days=1)
+    upto = min(upto or m_end, m_end)
+    out, a, n = [], m_start, 1
+    while a <= upto:
+        b = min(a + dt.timedelta(days=(5 - a.weekday()) % 7), upto)
+        out.append((n, a, b))
+        a, n = b + dt.timedelta(days=1), n + 1
+    return out
+
+
+def week_spans(m_start, upto):
+    """[('Wk 1 Dec', '1–5 Dec'), ('Wk 2 Dec', '6–12 Dec')]."""
+    return [(f"Wk {n} {a:%b}", span(a, b)) for n, a, b in week_dates(m_start, upto)]
+
+
+def same_week_last_month(a, b):
+    """The report week and the week with the same number in the month before (14 Dec 2026, user: Wk 2 Dec against
+    Wk 2 Nov, not against the week before). A week across two months counts as its part in the later month.
+    Returns ((a, b), (pa, pb)), or None when last month has no week with that number."""
+    if (a.year, a.month) != (b.year, b.month):
+        a = b.replace(day=1)
+    m = a.replace(day=1)
+    n = next(k for k, x, y in week_dates(m) if x <= a <= y)
+    pm = (m - dt.timedelta(days=1)).replace(day=1)
+    prev = [(x, y) for k, x, y in week_dates(pm) if k == n]
+    return ((a, b), prev[0]) if prev else None
+
+
+def week_name(a, b):
+    """'Wk 2 Dec (6–12 Dec)' for a week inside one month; just the dates when it crosses months."""
+    if (a.year, a.month) != (b.year, b.month):
+        return span(a, b)
+    n = 1 + sum(1 for k in range(2, a.day + 1) if a.replace(day=k).weekday() == 6)
+    return f"Wk {n} {a:%b} ({span(a, b)})"

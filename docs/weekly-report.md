@@ -702,7 +702,13 @@ brown (dark on dark) and recolouring chart text, on screen and in the exports. T
 
 ## Month vs month and week vs week (14 Dec 2026, user)
 
-Slides 1 (Sales) and 2 (Followers vs sales, Kenya) have two chip rows above the chart: **Month vs month** = this month so far against the same days of last month (1–12 Dec vs 1–12 Nov), and **Week vs week** = last week against the week before. A week inside one month is named `Wk 2 Dec (6–12 Dec)` (Wk 1 = the 1st to the first Saturday); a week across two months by its dates only (`29 Nov–5 Dec`). Slide 1's caption lists the month's weeks (`Wk 1 Dec = 1–5 Dec, Wk 2 Dec = 6–12 Dec`); slide 2's x-axis names each week by its dates. Data: `graph.mtd`, `graph.wow`, `graph.monthWeeks` (weekly_report.py `span`, `week_spans`, `week_name`).
+Slides 1 (Sales) and 2 (Followers vs sales, Kenya) have three chip rows above the chart:
+
+- **Month vs month**: this month so far against the same days of last month (1–12 Dec vs 1–12 Nov), `graph.mtd`.
+- **Same week, last month**: last week against the week with the same number last month (Wk 2 Dec 6–12 Dec vs Wk 2 Nov 8–14 Nov), `graph.swm`. A week across two months counts as its part in the later month; Wk 1 can be shorter than 7 days.
+- **Week vs week**: last week against the week before (6–12 Dec vs 29 Nov–5 Dec), `graph.wow`.
+
+A week inside one month is named `Wk 2 Dec (6–12 Dec)` (Wk 1 = the 1st to the first Saturday); a week across two months by its dates only. Slide 1's caption lists the month's weeks; slide 2's x-axis names each week by its dates. The **Top 5 categories** chart has a third, grey bar: the same week last month (`graph.month`). Helpers: `lib/report_period.py` (`span`, `week_dates`, `week_spans`, `same_week_last_month`, `week_name`).
 
 ## Keep the last good slide
 
