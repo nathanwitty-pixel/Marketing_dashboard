@@ -141,6 +141,13 @@ def closure(start, follow_py=True):
     return seen, names
 
 
+def walk(out):
+    """os.walk over the copy, leaving out its .git folder."""
+    for dp, ds, fs in os.walk(out):
+        ds[:] = [d for d in ds if d != ".git"]
+        yield dp, ds, fs
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", default=os.path.join(os.path.dirname(ROOT), "WeeklyDashboard_IT"))
@@ -150,8 +157,12 @@ def main():
     if os.path.exists(out):
         if not os.path.isfile(os.path.join(out, MARK)):
             sys.exit(f"export_it: {out} exists and is not an earlier export (no {MARK}); not touching it")
-        shutil.rmtree(out)
-    os.makedirs(out)
+        # Keep the copy's own git history (its GitHub repo): delete everything else.
+        for e in os.listdir(out):
+            if e != ".git":
+                q = os.path.join(out, e)
+                shutil.rmtree(q) if os.path.isdir(q) else os.remove(q)
+    os.makedirs(out, exist_ok=True)
     open(os.path.join(out, MARK), "w", encoding="utf-8").write("Built by scripts/export_it.py. Safe to delete.\n")
 
     manifest = json.load(open(os.path.join(ROOT, "dashboard_pages.json"), encoding="utf-8"))
@@ -249,7 +260,7 @@ def main():
 
     # Last check: no personal path, name or tool reference anywhere in the copy.
     hits = []
-    for dp, _, fs in os.walk(out):
+    for dp, _, fs in walk(out):
         for f in fs:
             p = os.path.join(dp, f)
             if f.endswith((".py", ".md", ".html", ".json", ".toml", ".txt", ".csv", ".js", ".css", ".ini", ".sql")):
@@ -263,13 +274,13 @@ def main():
 
     zpath = out + ".zip"
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
-        for dp, _, fs in os.walk(out):
+        for dp, _, fs in walk(out):
             for f in fs:
                 if f == MARK:
                     continue
                 p = os.path.join(dp, f)
                 z.write(p, os.path.join(os.path.basename(out), os.path.relpath(p, out)))
-    n = sum(len(fs) for _, _, fs in os.walk(out)) - 1
+    n = sum(len(fs) for _, _, fs in walk(out)) - 1
     print(f"IT copy: {out} ({n} files, {len(pages)} pages, {len(scripts)} generators)")
     print(f"Zip:     {zpath}")
 

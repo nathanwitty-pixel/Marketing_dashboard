@@ -54,6 +54,34 @@ def day_label(d):
     return f"{d:%a} {d.day} {d:%b}"
 
 
+def span(a, b):
+    """'6–12 Dec', '29 Nov–5 Dec', or '6 Dec' for one day."""
+    if a == b:
+        return f"{a.day} {a:%b}"
+    return f"{a.day}–{b.day} {b:%b}" if (a.year, a.month) == (b.year, b.month) else f"{a.day} {a:%b}–{b.day} {b:%b}"
+
+
+def week_spans(m_start, upto):
+    """The month's Sun–Sat weeks up to `upto`, cut at the month's edges: [('Wk 1 Dec', '1–5 Dec'), ...].
+    Wk 1 runs from the 1st to the first Saturday (14 Dec 2026, user: say which days each week is)."""
+    out, a, n = [], m_start, 1
+    while a <= upto and a.month == m_start.month:
+        b = min(a + dt.timedelta(days=(5 - a.weekday()) % 7), upto)
+        if b.month != a.month:
+            b = (a.replace(day=28) + dt.timedelta(days=4)).replace(day=1) - dt.timedelta(days=1)
+        out.append((f"Wk {n} {a:%b}", span(a, b)))
+        a, n = b + dt.timedelta(days=1), n + 1
+    return out
+
+
+def week_name(a, b):
+    """'Wk 2 Dec (6–12 Dec)' for a week inside one month; just the dates when it crosses months."""
+    if (a.year, a.month) != (b.year, b.month):
+        return span(a, b)
+    n = 1 + sum(1 for k in range(2, a.day + 1) if a.replace(day=k).weekday() == 6)
+    return f"Wk {n} {a:%b} ({span(a, b)})"
+
+
 # ── the Current Performance page's figures ────────────────────────────────────
 from lib import page_data  # noqa: E402
 cp_html = page_data.read("current_performance.html")
@@ -356,6 +384,18 @@ if db_ok:
         proj_end = next((v for v in reversed(proj) if v is not None), None)
         q_proj = q_past + proj_end if proj_end is not None and month_start == q_months[-1] else None
         slide1["months"] = months
+        # 14 Dec 2026 (user): where the month is against the same days of last month, and week against week
+        p_n = min(done, len(pcum))
+        if done and p_n:
+            p_to = prev_start + dt.timedelta(days=p_n - 1)
+            slide1["mtd"] = {"cur": till_to_date, "curLabel": span(month_start, last_done),
+                             "prev": pcum[p_n - 1], "prevLabel": span(prev_start, p_to)}
+        allb = {**hist, **cur}
+        wb = lambda a, b: round(sum(v["all"] for d_, v in allb.items() if a <= d_ <= b))   # noqa: E731
+        if P.key == "last_week" and cmp_start >= m_starts[0]:
+            slide1["wow"] = {"cur": wb(week_start, week_end), "curLabel": week_name(week_start, week_end),
+                             "prev": wb(cmp_start, cmp_end), "prevLabel": week_name(cmp_start, cmp_end)}
+        slide1["monthWeeks"] = week_spans(month_start, last_done)
         slide1["quarter"] = {"label": f"Q{(q_start.month - 1) // 3 + 1} ({q_start:%b} to {q_months[-1]:%b})",
                              "bags": q_bags, "target": q_target,
                              "pct": round(q_bags / q_target * 100) if q_target else None,
@@ -385,7 +425,8 @@ elif db_ok:
                         + f" {P.prev} ({P.prev_dates}: {fmt(_b0)}).")
     except Exception as e:                                   # noqa: BLE001
         print(f"  WARNING: period sales line skipped: {e}")
-# 6 Dec 2026 (user): no same-days-of-last-month comparison here; the chips show how each month finished
+# 6 Dec 2026 (user): no same-days-of-last-month line in the insight; the chips show how each month finished
+# (14 Dec 2026: a 'Month vs month' chip row now compares the same days, graph['mtd'])
 _q = slide1.get("quarter") or {}
 if _q.get("pct") is not None:
     insight1.append(f"<b>The quarter, {_q['label']}:</b> {fmt(_q['bags'])} bags at the tills, <b>{_q['pct']}%</b> of the "
@@ -512,6 +553,14 @@ if db_ok:
             g = df[(df.index.date >= lo) & (df.index.date <= hi)]
             sm = lambda c: round(g[c].sum()) if g[c].notna().any() else 0     # noqa: E731
             return {"bags": sm("bags"), "follows": sm("follows"), "ig": sm("ig"), "fb": sm("fb"), "chats": sm("chats")}
+        # 14 Dec 2026 (user): month so far against the same days of last month, and week against week
+        if s <= prev_start and last_done >= month_start:
+            p_to = min(prev_start + (last_done - month_start), prev_end)
+            slide2["mtd"] = {"cur": per_(month_start, last_done), "curLabel": span(month_start, last_done),
+                             "prev": per_(prev_start, p_to), "prevLabel": span(prev_start, p_to)}
+        if P.key == "last_week":
+            slide2["wow"] = {"cur": per_(week_start, week_end), "curLabel": week_name(week_start, week_end),
+                             "prev": per_(cmp_start, cmp_end), "prevLabel": week_name(cmp_start, cmp_end)}
         if len(weeks) >= 2:
             a, b = per_(week_start, week_end), per_(cmp_start, cmp_end)
             pf, pb = pct(a["follows"], b["follows"]) or 0, pct(a["bags"], b["bags"])
@@ -918,13 +967,22 @@ try:
                 ftest_slide["insight"].append(f"<b>{r['name']}</b> is {r['verdict'][0].lower() + r['verdict'][1:]}")
                 continue
             L = r["links"]
-            short = lambda k, nm: (f"{nm} {L[k]['score']:.2f} ({'passed' if L[k]['passed'] else f'chance {L[k][chr(112)] * 100:.0f}%'})"  # noqa: E731
-                                   if L[k].get("score") is not None else f"{nm} n/a")
-            ftest_slide["insight"].append(f"Over {r['days']} days in <b>{r['name']}</b>, the link scores were: " + ", ".join(
-                short(k, nm) for k, nm in (("f2c", "follows to chats"), ("c2b", "chats to bags"), ("f2b", "follows to bags"))) + ".")
-        ftest_slide["insight"].append("A score of 0 means no link and 1 means the two always move together. The chance is how "
-                                      "often shuffled days score as high, so a high chance means the link could be luck. A link "
-                                      "passes at a score of 0.3 or more with a chance under 5%.")
+            # 14 Dec 2026 (user: "not clear enough"): plain words per link; the score and chance stay in the tooltip
+            def plain(k, a, b):
+                l = L.get(k) or {}
+                if l.get("score") is None:
+                    return f"{a} → {b}: not enough days"
+                when = "the same day" if not l.get("lag") else f"{l['lag']} day{'s' if l['lag'] > 1 else ''} later"
+                if l.get("passed"):
+                    return f"{a} → {b}: <b>linked</b> (more {a.lower()}, more {b.lower()} {when})"
+                if l["score"] >= 0.3:
+                    return f"{a} → {b}: a hint, but it could be luck"
+                return f"{a} → {b}: <b>no link</b>"
+            ftest_slide["insight"].append(f"<b>{r['name']}</b> ({r['days']} days): " + "; ".join(
+                plain(k, a, b) for k, a, b in (("f2c", "Follows", "Chats"), ("c2b", "Chats", "Bags"), ("f2b", "Follows", "Bags"))) + ".")
+        ftest_slide["insight"].append("How to read it: <b>linked</b> = on days with more of the first, there is more of the "
+                                      "second, and it is too strong to be luck. <b>No link</b> = no such pattern. Normal "
+                                      "weekday ups and downs are taken out first.")
         recs = {"chats": "Grow follows on purpose: they turn into WhatsApp buyers. Point every post to WhatsApp.",
                 "awareness": "Keep growing follows for awareness, and judge them by sales a week later, not by chats.",
                 "leak": "Follows bring chats that don't buy: follow up page chats within the hour and send prices and pictures.",

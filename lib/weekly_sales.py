@@ -188,7 +188,8 @@ def _why_moved(pg, week_start, week_end):
         r, shops = collections.Counter(), {}
         for row in w.get("rows") or []:
             r[row[0]] += row[2]
-            shops[row[1]] = (row[0], (shops.get(row[1]) or (None, 0))[1] + row[2])
+            sh = row[1] or row[0]                               # Corporate rows have no shop: name them by region
+            shops[sh] = (row[0], (shops.get(sh) or (None, 0))[1] + row[2])
         return r, shops
     wow, mom_rows, shop_moves, shop_region = [], [], [], {}
     head_w = head_m = None
@@ -253,11 +254,11 @@ def _why_moved(pg, week_start, week_end):
             if falls or rises:
                 s["insight"].append("The shops behind those moves were " + ", ".join(f"{sh} ({'+' if d >= 0 else ''}{_fmt(d)})" for sh, d in rises + falls) + ".")
         if dn["delta"] < 0:                          # the falling region's own shops that fell most
-            fall_shops = [sh for sh, d in shop_moves if d < 0 and shop_region.get(sh) == dn["label"]][:2]
+            fall_shops = [sh for sh, d in shop_moves if d < 0 and shop_region.get(sh) == dn["label"] != sh][:2]
             s["rec"].append(f"Check stock, staff and offers at {' and '.join(fall_shops) if fall_shops else dn['label']}: "
                             f"{dn['label']} fell most {_lw()}.")
         if up["delta"] > 0:
-            rise_shops = [sh for sh, d in reversed(shop_moves) if d > 0 and shop_region.get(sh) == up["label"]][:2]
+            rise_shops = [sh for sh, d in reversed(shop_moves) if d > 0 and shop_region.get(sh) == up["label"] != sh][:2]
             s["rec"].append(f"Copy what {' and '.join(rise_shops) if rise_shops else up['label']} did: {up['label']} rose most.")
     regs_m = [r for r in mom_rows if r["label"] != "Selling days"]
     if regs_m:

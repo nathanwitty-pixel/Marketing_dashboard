@@ -145,6 +145,9 @@ def _drop_shared_conn():
             pass
 
 
+RETRY_WAIT = 5    # seconds before the one retry of a failed read
+
+
 def run_query(sql: str, params: dict | None = None) -> pd.DataFrame | None:
     """Run a read query and return a DataFrame, or None if the DB is unreachable.
 
@@ -157,8 +160,12 @@ def run_query(sql: str, params: dict | None = None) -> pd.DataFrame | None:
     sql = pos_lines.expand(sql)          # POS_LINES(p) → till lines with refunded combos fixed
     last_err = None
     for attempt in (1, 2):
+        if attempt == 2:
+            time.sleep(RETRY_WAIT)                           # a replica read cancel or a dropped link is usually a blip
         conn = _shared_conn()
         if conn is None:
+            if attempt == 1:
+                continue
             return None
         try:
             return pd.read_sql(text(sql), conn, params=params or {})

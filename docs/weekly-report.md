@@ -258,6 +258,8 @@ path. Per market (Kenya = every shop but Sinza and Uganda; Sinza; Uganda), last 
 
 ### Follower test: does a new follower become a sale? (23 Nov 2026, user's call)
 
+14 Dec 2026 (user: not clear enough): each arrow says **✔ Linked**, **~ Weak hint** (score 0.3+ but could be luck) or **✖ No link**, with one plain line ("more chats → more bags, the same day"); the score and chance moved to the arrow's tooltip, and the Insight uses the same words. The slide grows until the last market's panel shows.
+
 One slide after the two Followers vs sales slides, Kenya, Sinza and Uganda, that pins the three metrics together:
 **new follows** (Instagram + Facebook), **WhatsApp chats** (every source, the market's shops) and **bags** (the market's
 tills). `lib/follower_test.py`, pure function, no DB.
@@ -698,6 +700,10 @@ lost. Ctrl+P still prints the page with the print styles.
 `assets/v5_theme.js` leaves such a page alone. The theme was turning the cover's and title band's cream text dark
 brown (dark on dark) and recolouring chart text, on screen and in the exports. The report has its own light design.
 
+## Month vs month and week vs week (14 Dec 2026, user)
+
+Slides 1 (Sales) and 2 (Followers vs sales, Kenya) have two chip rows above the chart: **Month vs month** = this month so far against the same days of last month (1–12 Dec vs 1–12 Nov), and **Week vs week** = last week against the week before. A week inside one month is named `Wk 2 Dec (6–12 Dec)` (Wk 1 = the 1st to the first Saturday); a week across two months by its dates only (`29 Nov–5 Dec`). Slide 1's caption lists the month's weeks (`Wk 1 Dec = 1–5 Dec, Wk 2 Dec = 6–12 Dec`); slide 2's x-axis names each week by its dates. Data: `graph.mtd`, `graph.wow`, `graph.monthWeeks` (weekly_report.py `span`, `week_spans`, `week_name`).
+
 ## Keep the last good slide
 
 The dashboard rebuilds this page every hour. If an Odoo query fails during a rebuild (a blip on the read replica), the slides that need it would come out empty ("The graph needs Odoo…", "No headline this week"). To stop a good page being overwritten by a worse one:
@@ -705,6 +711,8 @@ The dashboard rebuilds this page every hour. If an Odoo query fails during a reb
 - Odoo marketing reads (`lib/odoo_marketing._q`) retry once after 3 seconds.
 - If a slide still has no graph or headline, the generator keeps that slide from the page already on disk, provided that page is for the **same report week** and had the slide with data. The slide gets a `carried` field (the build time it came from) and the run prints a `NOTE`. A slide missing altogether is put back after the slide it followed.
 - A new report week never takes slides from the old week.
+- Every Odoo read (`lib/db.run_query`) waits 5 seconds (`RETRY_WAIT`) and tries once more before it gives up (14 Dec 2026).
+- Each rebuild from the dashboard appends its `WARNING` / `NOTE` lines (or, if a generator failed, the end of its output) to `build.log` in the project folder, with the time and the generator name (`streamlit_app._log_build`). When a slide is empty, read `build.log` to see which query failed. Over 1 MB it moves to `build.log.1`. Both are git-ignored.
 
 ## Kenya Insight: say what each change is against (23 Nov 2026)
 

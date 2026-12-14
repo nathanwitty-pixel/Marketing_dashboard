@@ -46,3 +46,7 @@ html/bag_signals.html
 .snapshots/
 # Weekly Report's Period choice (lib/report_period.py): a viewer's choice, not code
 data/wr_period.json
+
+# Generator warnings from each rebuild (streamlit_app.py _log_build)
+build.log
+build.log.1

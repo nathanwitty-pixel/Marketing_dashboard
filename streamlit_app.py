@@ -697,11 +697,37 @@ def run_scripts(script_list, force_fresh=False, on_step=None):
                                capture_output=True, text=True, encoding="utf-8",
                                errors="replace", timeout=SCRIPT_TIMEOUT)
             logs.append((s, r.returncode, (r.stderr or r.stdout or "").strip()[-600:]))
+            _log_build(s, r.returncode, (r.stdout or "") + "\n" + (r.stderr or ""))
         except subprocess.TimeoutExpired:
             logs.append((s, -1, f"timed out after {SCRIPT_TIMEOUT}s"))
+            _log_build(s, -1, f"timed out after {SCRIPT_TIMEOUT}s")
         except Exception as e:                                    # noqa: BLE001
             logs.append((s, -1, str(e)))
+            _log_build(s, -1, str(e))
     return logs
+
+
+# Every rebuild's warnings, so an empty slide or page can be traced to the query that failed
+# (a printed WARNING was lost before). Kept to ~1 MB: the older half moves to build.log.1.
+BUILD_LOG = os.path.join(BASE, "build.log")
+_LOG_WORDS = re.compile(r"WARNING|NOTE:|ERROR|Traceback|failed|unavailable|skipped|timed out", re.I)
+
+
+def _log_build(script, code, out):
+    """Append one generator run's warning lines (or, when it failed, the end of its output) to build.log."""
+    lines = [ln.rstrip() for ln in out.splitlines() if _LOG_WORDS.search(ln)]
+    if code != 0:
+        lines = out.strip().splitlines()[-40:]
+    if not lines:
+        return
+    try:
+        if os.path.exists(BUILD_LOG) and os.path.getsize(BUILD_LOG) > 1_000_000:
+            os.replace(BUILD_LOG, BUILD_LOG + ".1")
+        with open(BUILD_LOG, "a", encoding="utf-8") as f:
+            f.write(f"{datetime.datetime.now():%Y-%m-%d %H:%M:%S} {script} exit {code}\n"
+                    + "".join(f"    {ln}\n" for ln in lines))
+    except OSError:
+        pass
 
 
 # ── Background rebuilds: auto-refresh, the Refresh button and custom ranges ──
