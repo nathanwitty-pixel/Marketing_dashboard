@@ -13,7 +13,7 @@
       "title": "Denri · Weekly Dashboard",
       "subtitle": "Weekly Dashboard",
       "pages": ["Weekly Report", "Current Performance", "Product Performance", "New Products", "Timed Offers",
-                "Self-made vs Running Combos", "Bags On vs Off Offer"]
+                "Self-made vs Running Combos", "Deal of the Week", "Bags On vs Off Offer"]
     }
   },
   "pages": [
@@ -105,6 +105,33 @@
       "icon": "shopping_bag",
       "purpose": "Running vs self-made combos, per market",
       "short": "Combos"
+    },
+    {
+      "order": 6.5,
+      "section": "Products",
+      "label": "Deal of the Week",
+      "html": "self_made_combos.html",
+      "open": "dow",
+      "title": "Deal of the Week",
+      "scripts": [
+        "self_made_combos.py"
+      ],
+      "icon": "local_offer",
+      "purpose": "Deal of the Week by tier and region: what sold, stock left, and the Excel export (CBD shops share one deal set)",
+      "short": "Deal of Week"
+    },
+    {
+      "order": 6.6,
+      "section": "Products",
+      "label": "DoW: Region vs Shop",
+      "html": "dow_region_vs_shop.html",
+      "title": "Deal of the Week: region-based vs shop-based",
+      "scripts": [
+        "dow_region_vs_shop.py"
+      ],
+      "icon": "compare_arrows",
+      "purpose": "One-off report (15 Dec 2026): region-based DoW from 25 Oct vs the shop-based weeks before it, with the why-it-moved waterfall by region",
+      "short": "DoW Region vs Shop"
     },
     {
       "order": 7,

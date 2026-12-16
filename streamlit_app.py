@@ -971,10 +971,16 @@ CLOCK_HTML = (CLOCK_HTML.replace("__RAISED__", _V5["raised"]).replace("__BORDER_
 if NO_AUTOREFRESH:   # no idle-tab reload either
     CLOCK_HTML = re.sub(r"\n  setTimeout\(function\(\)\{ try\{ \(window\.top.*?\n", "\n", CLOCK_HTML)
 
-# The Reject Sale page also gets an Excel export button (bags · units · sale price).
-_rj_export = paths.data("reject_sales_export.xlsx")
-_rj_export_csv = paths.data("reject_sales_export.csv")
-_show_export = (label == "Reject Sale") and (os.path.exists(_rj_export) or os.path.exists(_rj_export_csv))
+# Pages with an Excel export button: Reject Sale (bags · units · sale price) and
+# Self-made vs Running Combos (the Deal of the Week table), DoW: Region vs Shop. Page label -> (data file stem, download name).
+_EXPORTS = {"Reject Sale": ("reject_sales_export", "reject_sales"),
+            "Self-made vs Running Combos": ("deals_of_week_export", "deals_of_the_week"),
+            "Deal of the Week": ("deals_of_week_export", "deals_of_the_week"),
+            "DoW: Region vs Shop": ("dow_region_vs_shop_export", "dow_region_vs_shop")}
+_ex_stem, _ex_name = _EXPORTS.get(label, ("", ""))
+_rj_export = paths.data(_ex_stem + ".xlsx") if _ex_stem else ""
+_rj_export_csv = paths.data(_ex_stem + ".csv") if _ex_stem else ""
+_show_export = bool(_ex_stem) and (os.path.exists(_rj_export) or os.path.exists(_rj_export_csv))
 # How long ago this page's data was rebuilt — shown inside the clock chip (no separate caption line).
 if os.path.exists(html_path):
     _age_min = int(_page_age_secs(html_path) // 60)
@@ -991,12 +997,12 @@ if _show_export:
     with _ex:
         if os.path.exists(_rj_export):
             with open(_rj_export, "rb") as _fh:
-                st.download_button("Excel", _fh.read(), file_name="reject_sales.xlsx", icon=":material/download:",
+                st.download_button("Excel", _fh.read(), file_name=_ex_name + ".xlsx", icon=":material/download:",
                                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                                    use_container_width=True, key="rj_export_btn")
         else:
             with open(_rj_export_csv, "rb") as _fh:
-                st.download_button("CSV", _fh.read(), file_name="reject_sales.csv", icon=":material/download:",
+                st.download_button("CSV", _fh.read(), file_name=_ex_name + ".csv", icon=":material/download:",
                                    mime="text/csv", use_container_width=True, key="rj_export_btn")
 else:
     _tt, _ck, _rc = st.columns([0.55, 0.34, 0.11], vertical_alignment="center")
@@ -1299,6 +1305,13 @@ if os.path.exists(html_path):
         pass
     # keyed by the page NAME (6 Dec 2026): tab-position keys showed another menu's view after the menu list changed
     _snap_key = '<script>window.__dashKey=' + _json.dumps(f"{label}|{THEME}") + ';</script>'
+    # A menu entry with "open": "dow" (Deal of the Week) shows the combos page on its Deals view,
+    # scrolled to the Deal of the Week table — one page, two doors.
+    if _pmeta.get(label, {}).get("open") == "dow":
+        _snap_key += ("<script>addEventListener('load',function(){var s=document.getElementById('smc-view-select');"
+                      "if(s&&s.value!=='deals'){s.value='deals';s.dispatchEvent(new Event('change',{bubbles:true}));}"
+                      "setTimeout(function(){var t=document.getElementById('smc-dow-tier-seg');"
+                      "if(t){(t.closest('.panel')||t).scrollIntoView({block:'start'});}},400);});</script>")
     if "</body>" in html:
         html = html.replace("</body>", _v5_block + _snap_key + EMBED_FIX + "</body>", 1)
     else:

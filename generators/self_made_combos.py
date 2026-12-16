@@ -2638,6 +2638,31 @@ def write_bags_offer_source(payload):
         pass
 
 
+def write_dow_export(payload):
+    """Deal of the Week table as Excel (one row per deal + a By shop sheet) for the page's Excel button."""
+    import pandas as pd
+    rows = (payload.get("deals") or {}).get("dealOfWeek", [])
+    deals = pd.DataFrame([{
+        "Product": d.get("product", ""), "Tier": d.get("tier", ""), "Region": d.get("region", ""),
+        "Start": d.get("start", ""), "End": d.get("end", ""),
+        "Shops": ", ".join(d.get("locations") or []),
+        "Was (KES)": d.get("orig"), "Now (KES)": d.get("now"), "Discount (KES)": d.get("disc"),
+        "Sold": d.get("sold"), "Revenue (KES)": d.get("revenue"), "Stock": d.get("stock"),
+        "Kenya sold": d.get("kenyaSold"), "Kenya revenue (KES)": d.get("kenyaRevenue"),
+        "Source": d.get("source", "")} for d in rows])
+    by_shop = pd.DataFrame([{
+        "Product": d.get("product", ""), "Tier": d.get("tier", ""), "Start": d.get("start", ""),
+        "End": d.get("end", ""), "Shop": shop,
+        "Sold": (d.get("soldByLoc") or {}).get(shop, 0), "Stock": (d.get("stockByLoc") or {}).get(shop)}
+        for d in rows for shop in (d.get("locations") or [])])
+    try:
+        with pd.ExcelWriter(paths.data("deals_of_week_export.xlsx")) as xw:
+            deals.to_excel(xw, sheet_name="Deal of the Week", index=False)
+            by_shop.to_excel(xw, sheet_name="By shop", index=False)
+    except OSError as e:          # open in Excel — keep the old file
+        print(f"  WARNING: deals_of_week_export.xlsx not written ({e})")
+
+
 def main():
     payload = fetch()
     if payload is None:
@@ -2651,6 +2676,7 @@ def main():
     except OSError:
         pass
     write_bags_offer_source(payload)
+    write_dow_export(payload)
     sm, run = payload["smTotals"], payload["runTotals"]
     rc = payload["reqCounts"]
     print(f"self_made_combos.html updated — {payload['month']} (Kenya).")

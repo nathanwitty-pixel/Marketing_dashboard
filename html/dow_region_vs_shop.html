@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deal of the Week: region vs shop</title>
+<meta name="claude:search" content="A one-page sales report comparing Deal of the Week promotions run per region against the earlier per-shop lists. It shows headline figures, a waterfall chart that splits the change by region with a switch between units and money, and a weekly bar chart. Dark dashboard styling like a retail marketing scorecard.">
+<style>
+:root{color-scheme:dark;--bg:#100e0b;--card:#1e2130;--line:#2d3148;--ink:#e2e8f0;--mute:#94a3b8;--green:#10b981;--red:#ef4444;--amber:#f59e0b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Segoe UI',system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:28px 16px 48px}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.08;margin:0 0 10px;font-weight:700}
+h2{font-size:17px;margin:0;color:var(--ink)}
+p{margin:0 0 8px;max-width:70ch}
+.sub{color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:22px 0}
+.kpi,.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.kpi{padding:14px 16px}
+.kpi b{display:block;font-size:30px;line-height:1.15}
+.kpi small{color:var(--mute);font-size:13px}
+.kpi .then{color:var(--mute);font-size:14px}
+.up{color:#34d399}.down{color:#f87171}
+.warn{border:1px solid var(--amber);background:rgba(245,158,11,.1);border-radius:12px;padding:12px 16px;margin:0 0 18px}
+.warn strong{color:#fbbf24}
+.card{margin:0 0 18px;overflow:hidden}
+.head{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.body{padding:14px 18px 18px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:#161824;color:var(--mute);border:0;padding:0 14px;min-height:44px;font:700 13px 'Segoe UI',system-ui,sans-serif;cursor:pointer}
+.seg button.on{background:var(--green);color:#06281d}
+.seg button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.chart{position:relative;height:420px}
+#reason{margin-top:10px}
+#reason strong{color:#fbbf24}
+ul{margin:0;padding-left:20px}li{margin:0 0 8px;max-width:90ch}
+.note{color:var(--mute);font-size:13px;margin-top:8px}
+.tbl{overflow-x:auto;margin-top:12px}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--mute);font-weight:600;font-size:13px}.num{text-align:right}tr.tot td{font-weight:700;border-top:2px solid var(--line)}#pairSum strong{color:#fbbf24}.pick{background:#161824;color:var(--ink);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px;font:600 13px 'Segoe UI',system-ui,sans-serif}.seg button:disabled{opacity:.35;cursor:not-allowed}#who tr.reg td{font-weight:700;background:rgba(45,49,72,.35)}#who tr.shop td:first-child{padding-left:26px}#who tbody tr{cursor:pointer}#who tbody tr:hover td{background:rgba(59,130,246,.12)}#who tr.sel td{background:rgba(245,158,11,.16)}
+@media(max-width:600px){.chart{height:340px}}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Deal of the Week: region-based vs shop-based</h1>
+  <p class="sub" id="lede">Loading the figures…</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="warn" id="warn"></div>
+
+  <section class="card">
+    <div class="head">
+      <h2>Why did we move? Shop-based → region-based</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <div class="seg" id="win" role="group" aria-label="Shop-based window"></div>
+        <div class="seg" id="metric" role="group" aria-label="Measure">
+          <button type="button" data-v="units" class="on" aria-pressed="true">DoW units</button>
+          <button type="button" data-v="kes" aria-pressed="false">DoW KES</button>
+        </div>
+      </div>
+    </div>
+    <div class="body">
+      <div id="wfHead" style="font-weight:700"></div>
+      <div class="note" id="wfSub"></div>
+      <div class="chart"><canvas id="wf" aria-label="Waterfall from the shop-based window to the region-based window"></canvas></div>
+      <div id="reason"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="head">
+      <h2>Week by week: the same number of weeks, before vs after</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <select id="wkWho" class="pick" aria-label="Region or shop"></select>
+      <div class="seg" id="wkm" role="group" aria-label="Weekly measure">
+        <button type="button" data-v="unitsPerShopWeek" class="on" aria-pressed="true">Units / shop-week</button>
+        <button type="button" data-v="kesPerShopWeek" aria-pressed="false">KES / shop-week</button>
+        <button type="button" data-v="share" aria-pressed="false">Share of bag sales</button>
+        <button type="button" data-v="units" aria-pressed="false">Units</button>
+        <button type="button" data-v="kes" aria-pressed="false">KES</button>
+      </div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="chart"><canvas id="wk" aria-label="Deal of the Week per week, shop-based then region-based"></canvas></div>
+      <div class="note">Each pair: week N before the switch (light blue, shop-based) vs week N after it (blue, region-based). The label above each pair is the change.</div>
+      <div id="pairSum" style="margin-top:10px"></div>
+      <div class="tbl"><table id="pairs"></table></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="head">
+      <h2>Regions and shops: 7 weeks before vs after</h2>
+    </div>
+    <div class="body">
+      <div class="note" id="whoSub" style="margin-top:0"></div>
+      <div class="tbl"><table id="who"></table></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2>How this was counted</h2></div>
+    <div class="body"><ul id="notes"></ul></div>
+  </section>
+  <p class="note" id="foot"></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+{
+const D = {"built": "2026-12-15", "weeksN": 7, "powerFirst": true, "windows": {"best": {"name": "Shop-based 06 Sep-24 Oct", "start": "2026-09-06", "end": "2026-10-24", "days": 49, "shopDays": 833, "units": 2569.0, "kes": 4794700.0, "bagKes": 51316904.0, "unitsPerShopWeek": 21.58823529411765, "kesPerShopWeek": 40291.596638655465, "share": 0.09343315021498569, "regions": {"Western & Nyanza": {"units": 358.0, "kes": 701500.0, "shops": {"Busia": {"units": 46.0, "kes": 90100.0}, "Kakamega": {"units": 54.0, "kes": 97400.0}, "Kisii": {"units": 111.0, "kes": 213300.0}, "Kisumu": {"units": 147.0, "kes": 300700.0}}}, "Rift Valley": {"units": 303.0, "kes": 536800.0, "shops": {"Eldoret": {"units": 158.0, "kes": 308400.0}, "Nakuru": {"units": 145.0, "kes": 228400.0}}}, "Nairobi": {"units": 987.0, "kes": 1952200.0, "shops": {"Hazina": {"units": 116.0, "kes": 221400.0}, "Hilton": {"units": 495.0, "kes": 985900.0}, "KTDA": {"units": 252.0, "kes": 492200.0}, "Starmall": {"units": 124.0, "kes": 252700.0}}}, "Nairobi Metropolitan": {"units": 269.0, "kes": 459700.0, "shops": {"Kitengela": {"units": 82.0, "kes": 125700.0}, "Rongai": {"units": 57.0, "kes": 102200.0}, "Thika": {"units": 130.0, "kes": 231800.0}}}, "Central": {"units": 211.0, "kes": 356000.0, "shops": {"Meru": {"units": 154.0, "kes": 258300.0}, "Nanyuki": {"units": 57.0, "kes": 97700.0}}}, "Coastal": {"units": 229.0, "kes": 388500.0, "shops": {"Mombasa": {"units": 229.0, "kes": 388500.0}}}, "Website": {"units": 212.0, "kes": 400000.0, "shops": {"Website": {"units": 212.0, "kes": 400000.0}}}}}, "before": {"name": "Shop-based 06 Sep-24 Oct", "start": "2026-09-06", "end": "2026-10-24", "days": 49, "shopDays": 833, "units": 2569.0, "kes": 4794700.0, "bagKes": 51316904.0, "unitsPerShopWeek": 21.58823529411765, "kesPerShopWeek": 40291.596638655465, "share": 0.09343315021498569, "regions": {"Western & Nyanza": {"units": 358.0, "kes": 701500.0, "shops": {"Busia": {"units": 46.0, "kes": 90100.0}, "Kakamega": {"units": 54.0, "kes": 97400.0}, "Kisii": {"units": 111.0, "kes": 213300.0}, "Kisumu": {"units": 147.0, "kes": 300700.0}}}, "Rift Valley": {"units": 303.0, "kes": 536800.0, "shops": {"Eldoret": {"units": 158.0, "kes": 308400.0}, "Nakuru": {"units": 145.0, "kes": 228400.0}}}, "Nairobi": {"units": 987.0, "kes": 1952200.0, "shops": {"Hazina": {"units": 116.0, "kes": 221400.0}, "Hilton": {"units": 495.0, "kes": 985900.0}, "KTDA": {"units": 252.0, "kes": 492200.0}, "Starmall": {"units": 124.0, "kes": 252700.0}}}, "Nairobi Metropolitan": {"units": 269.0, "kes": 459700.0, "shops": {"Kitengela": {"units": 82.0, "kes": 125700.0}, "Rongai": {"units": 57.0, "kes": 102200.0}, "Thika": {"units": 130.0, "kes": 231800.0}}}, "Central": {"units": 211.0, "kes": 356000.0, "shops": {"Meru": {"units": 154.0, "kes": 258300.0}, "Nanyuki": {"units": 57.0, "kes": 97700.0}}}, "Coastal": {"units": 229.0, "kes": 388500.0, "shops": {"Mombasa": {"units": 229.0, "kes": 388500.0}}}, "Website": {"units": 212.0, "kes": 400000.0, "shops": {"Website": {"units": 212.0, "kes": 400000.0}}}}}, "region": {"name": "Region-based 25 Oct-12 Dec", "start": "2026-10-25", "end": "2026-12-12", "days": 48, "shopDays": 794, "units": 2987.0, "kes": 5605300.0, "bagKes": 57573008.0, "unitsPerShopWeek": 26.333753148614612, "kesPerShopWeek": 49417.002518891684, "share": 0.09735986002329425, "regions": {"Western & Nyanza": {"units": 320.0, "kes": 644100.0, "shops": {"Busia": {"units": 53.0, "kes": 110100.0}, "Kakamega": {"units": 67.0, "kes": 130100.0}, "Kisii": {"units": 96.0, "kes": 192800.0}, "Kisumu": {"units": 104.0, "kes": 211100.0}}}, "Rift Valley": {"units": 295.0, "kes": 523400.0, "shops": {"Eldoret": {"units": 161.0, "kes": 297300.0}, "Nakuru": {"units": 134.0, "kes": 226100.0}}}, "Nairobi": {"units": 1703.0, "kes": 3175800.0, "shops": {"Hazina": {"units": 209.0, "kes": 370200.0}, "Hilton": {"units": 939.0, "kes": 1788300.0}, "KTDA": {"units": 363.0, "kes": 663000.0}, "Starmall": {"units": 192.0, "kes": 354300.0}}}, "Nairobi Metropolitan": {"units": 233.0, "kes": 450200.0, "shops": {"Kitengela": {"units": 58.0, "kes": 117100.0}, "Rongai": {"units": 45.0, "kes": 84600.0}, "Thika": {"units": 130.0, "kes": 248500.0}}}, "Central": {"units": 269.0, "kes": 504000.0, "shops": {"Meru": {"units": 96.0, "kes": 172000.0}, "Nanyuki": {"units": 55.0, "kes": 102100.0}, "Nyeri": {"units": 118.0, "kes": 229900.0}}}, "Coastal": {"units": 167.0, "kes": 307800.0, "shops": {"Mombasa": {"units": 167.0, "kes": 307800.0}}}}}}, "sameWindow": true, "weeks": [{"name": "Week of 30 Aug", "start": "2026-08-30", "end": "2026-09-05", "days": 5, "shopDays": 85, "units": 154.0, "kes": 333700.0, "bagKes": 6282627.0, "unitsPerShopWeek": 12.68235294117647, "kesPerShopWeek": 27481.176470588238, "share": 0.053114724143260454, "regions": {"Western & Nyanza": {"units": 29.0, "kes": 58300.0, "shops": {"Busia": {"units": 5.0, "kes": 14300.0}, "Kakamega": {"units": 3.0, "kes": 4600.0}, "Kisii": {"units": 13.0, "kes": 23700.0}, "Kisumu": {"units": 8.0, "kes": 15700.0}}}, "Rift Valley": {"units": 8.0, "kes": 14700.0, "shops": {"Eldoret": {"units": 1.0, "kes": 1700.0}, "Nakuru": {"units": 7.0, "kes": 13000.0}}}, "Nairobi": {"units": 76.0, "kes": 181200.0, "shops": {"Hazina": {"units": 4.0, "kes": 9700.0}, "Hilton": {"units": 51.0, "kes": 120800.0}, "KTDA": {"units": 16.0, "kes": 38700.0}, "Starmall": {"units": 5.0, "kes": 12000.0}}}, "Nairobi Metropolitan": {"units": 12.0, "kes": 25500.0, "shops": {"Kitengela": {"units": 3.0, "kes": 3000.0}, "Thika": {"units": 9.0, "kes": 22500.0}}}, "Central": {"units": 3.0, "kes": 4800.0, "shops": {"Meru": {"units": 1.0, "kes": 1600.0}, "Nanyuki": {"units": 2.0, "kes": 3200.0}}}, "Coastal": {"units": 14.0, "kes": 20200.0, "shops": {"Mombasa": {"units": 14.0, "kes": 20200.0}}}, "Website": {"units": 12.0, "kes": 29000.0, "shops": {"Website": {"units": 12.0, "kes": 29000.0}}}}, "era": "shop"}, {"name": "Week of 06 Sep", "start": "2026-09-06", "end": "2026-09-12", "days": 7, "shopDays": 119, "units": 148.0, "kes": 307700.0, "bagKes": 7641949.0, "unitsPerShopWeek": 8.705882352941178, "kesPerShopWeek": 18100.0, "share": 0.04026459742141697, "regions": {"Western & Nyanza": {"units": 20.0, "kes": 36600.0, "shops": {"Busia": {"units": 2.0, "kes": 4600.0}, "Kakamega": {"units": 3.0, "kes": 6700.0}, "Kisii": {"units": 8.0, "kes": 15000.0}, "Kisumu": {"units": 7.0, "kes": 10300.0}}}, "Rift Valley": {"units": 10.0, "kes": 18000.0, "shops": {"Eldoret": {"units": 4.0, "kes": 6800.0}, "Nakuru": {"units": 6.0, "kes": 11200.0}}}, "Nairobi": {"units": 70.0, "kes": 165400.0, "shops": {"Hazina": {"units": 9.0, "kes": 21500.0}, "Hilton": {"units": 39.0, "kes": 91700.0}, "KTDA": {"units": 11.0, "kes": 25500.0}, "Starmall": {"units": 11.0, "kes": 26700.0}}}, "Nairobi Metropolitan": {"units": 14.0, "kes": 28700.0, "shops": {"Kitengela": {"units": 4.0, "kes": 5200.0}, "Rongai": {"units": 4.0, "kes": 9800.0}, "Thika": {"units": 6.0, "kes": 13700.0}}}, "Coastal": {"units": 17.0, "kes": 28700.0, "shops": {"Mombasa": {"units": 17.0, "kes": 28700.0}}}, "Website": {"units": 17.0, "kes": 30300.0, "shops": {"Website": {"units": 17.0, "kes": 30300.0}}}}, "era": "shop"}, {"name": "Week of 13 Sep", "start": "2026-09-13", "end": "2026-09-19", "days": 7, "shopDays": 119, "units": 413.0, "kes": 738900.0, "bagKes": 6686320.0, "unitsPerShopWeek": 24.294117647058826, "kesPerShopWeek": 43464.705882352944, "share": 0.11050921882291007, "regions": {"Western & Nyanza": {"units": 42.0, "kes": 84700.0, "shops": {"Busia": {"units": 5.0, "kes": 10400.0}, "Kakamega": {"units": 9.0, "kes": 17000.0}, "Kisii": {"units": 10.0, "kes": 21500.0}, "Kisumu": {"units": 18.0, "kes": 35800.0}}}, "Rift Valley": {"units": 48.0, "kes": 88500.0, "shops": {"Eldoret": {"units": 24.0, "kes": 46600.0}, "Nakuru": {"units": 24.0, "kes": 41900.0}}}, "Nairobi": {"units": 157.0, "kes": 281900.0, "shops": {"Hazina": {"units": 12.0, "kes": 20800.0}, "Hilton": {"units": 87.0, "kes": 152800.0}, "KTDA": {"units": 33.0, "kes": 62200.0}, "Starmall": {"units": 25.0, "kes": 46100.0}}}, "Nairobi Metropolitan": {"units": 46.0, "kes": 69600.0, "shops": {"Kitengela": {"units": 28.0, "kes": 36100.0}, "Rongai": {"units": 3.0, "kes": 6000.0}, "Thika": {"units": 15.0, "kes": 27500.0}}}, "Central": {"units": 64.0, "kes": 116100.0, "shops": {"Meru": {"units": 52.0, "kes": 91900.0}, "Nanyuki": {"units": 12.0, "kes": 24200.0}}}, "Coastal": {"units": 23.0, "kes": 38000.0, "shops": {"Mombasa": {"units": 23.0, "kes": 38000.0}}}, "Website": {"units": 33.0, "kes": 60100.0, "shops": {"Website": {"units": 33.0, "kes": 60100.0}}}}, "era": "shop"}, {"name": "Week of 20 Sep", "start": "2026-09-20", "end": "2026-09-26", "days": 7, "shopDays": 119, "units": 411.0, "kes": 755900.0, "bagKes": 7177452.0, "unitsPerShopWeek": 24.176470588235297, "kesPerShopWeek": 44464.705882352944, "share": 0.10531592548441981, "regions": {"Western & Nyanza": {"units": 56.0, "kes": 110200.0, "shops": {"Busia": {"units": 5.0, "kes": 11200.0}, "Kakamega": {"units": 13.0, "kes": 24000.0}, "Kisii": {"units": 17.0, "kes": 35600.0}, "Kisumu": {"units": 21.0, "kes": 39400.0}}}, "Rift Valley": {"units": 33.0, "kes": 56800.0, "shops": {"Eldoret": {"units": 21.0, "kes": 38800.0}, "Nakuru": {"units": 12.0, "kes": 18000.0}}}, "Nairobi": {"units": 161.0, "kes": 306300.0, "shops": {"Hazina": {"units": 32.0, "kes": 51700.0}, "Hilton": {"units": 65.0, "kes": 129500.0}, "KTDA": {"units": 46.0, "kes": 89800.0}, "Starmall": {"units": 18.0, "kes": 35300.0}}}, "Nairobi Metropolitan": {"units": 35.0, "kes": 60200.0, "shops": {"Kitengela": {"units": 16.0, "kes": 24400.0}, "Rongai": {"units": 5.0, "kes": 11000.0}, "Thika": {"units": 14.0, "kes": 24800.0}}}, "Central": {"units": 25.0, "kes": 42800.0, "shops": {"Meru": {"units": 16.0, "kes": 25500.0}, "Nanyuki": {"units": 9.0, "kes": 17300.0}}}, "Coastal": {"units": 59.0, "kes": 100400.0, "shops": {"Mombasa": {"units": 59.0, "kes": 100400.0}}}, "Website": {"units": 42.0, "kes": 79200.0, "shops": {"Website": {"units": 42.0, "kes": 79200.0}}}}, "era": "shop"}, {"name": "Week of 27 Sep", "start": "2026-09-27", "end": "2026-10-03", "days": 7, "shopDays": 119, "units": 359.0, "kes": 684900.0, "bagKes": 7763199.0, "unitsPerShopWeek": 21.11764705882353, "kesPerShopWeek": 40288.23529411765, "share": 0.08822393964137722, "regions": {"Western & Nyanza": {"units": 57.0, "kes": 116500.0, "shops": {"Busia": {"units": 6.0, "kes": 13600.0}, "Kakamega": {"units": 3.0, "kes": 4200.0}, "Kisii": {"units": 22.0, "kes": 41900.0}, "Kisumu": {"units": 26.0, "kes": 56800.0}}}, "Rift Valley": {"units": 47.0, "kes": 88100.0, "shops": {"Eldoret": {"units": 21.0, "kes": 44200.0}, "Nakuru": {"units": 26.0, "kes": 43900.0}}}, "Nairobi": {"units": 132.0, "kes": 267700.0, "shops": {"Hazina": {"units": 16.0, "kes": 32200.0}, "Hilton": {"units": 66.0, "kes": 131400.0}, "KTDA": {"units": 29.0, "kes": 58000.0}, "Starmall": {"units": 21.0, "kes": 46100.0}}}, "Nairobi Metropolitan": {"units": 31.0, "kes": 54300.0, "shops": {"Kitengela": {"units": 6.0, "kes": 10200.0}, "Rongai": {"units": 7.0, "kes": 13700.0}, "Thika": {"units": 18.0, "kes": 30400.0}}}, "Central": {"units": 34.0, "kes": 54300.0, "shops": {"Meru": {"units": 19.0, "kes": 29700.0}, "Nanyuki": {"units": 15.0, "kes": 24600.0}}}, "Coastal": {"units": 31.0, "kes": 57500.0, "shops": {"Mombasa": {"units": 31.0, "kes": 57500.0}}}, "Website": {"units": 27.0, "kes": 46500.0, "shops": {"Website": {"units": 27.0, "kes": 46500.0}}}}, "era": "shop"}, {"name": "Week of 04 Oct", "start": "2026-10-04", "end": "2026-10-10", "days": 7, "shopDays": 119, "units": 450.0, "kes": 809000.0, "bagKes": 8355367.0, "unitsPerShopWeek": 26.470588235294116, "kesPerShopWeek": 47588.23529411764, "share": 0.0968239934882573, "regions": {"Western & Nyanza": {"units": 62.0, "kes": 110700.0, "shops": {"Busia": {"units": 13.0, "kes": 23400.0}, "Kakamega": {"units": 13.0, "kes": 20600.0}, "Kisii": {"units": 18.0, "kes": 33900.0}, "Kisumu": {"units": 18.0, "kes": 32800.0}}}, "Rift Valley": {"units": 71.0, "kes": 120600.0, "shops": {"Eldoret": {"units": 44.0, "kes": 82300.0}, "Nakuru": {"units": 27.0, "kes": 38300.0}}}, "Nairobi": {"units": 165.0, "kes": 317400.0, "shops": {"Hazina": {"units": 20.0, "kes": 40500.0}, "Hilton": {"units": 79.0, "kes": 151900.0}, "KTDA": {"units": 55.0, "kes": 103300.0}, "Starmall": {"units": 11.0, "kes": 21700.0}}}, "Nairobi Metropolitan": {"units": 61.0, "kes": 101600.0, "shops": {"Kitengela": {"units": 8.0, "kes": 11000.0}, "Rongai": {"units": 17.0, "kes": 29000.0}, "Thika": {"units": 36.0, "kes": 61600.0}}}, "Central": {"units": 39.0, "kes": 61900.0, "shops": {"Meru": {"units": 30.0, "kes": 48000.0}, "Nanyuki": {"units": 9.0, "kes": 13900.0}}}, "Coastal": {"units": 25.0, "kes": 47400.0, "shops": {"Mombasa": {"units": 25.0, "kes": 47400.0}}}, "Website": {"units": 27.0, "kes": 49400.0, "shops": {"Website": {"units": 27.0, "kes": 49400.0}}}}, "era": "shop"}, {"name": "Week of 11 Oct", "start": "2026-10-11", "end": "2026-10-17", "days": 7, "shopDays": 119, "units": 421.0, "kes": 822300.0, "bagKes": 8063578.0, "unitsPerShopWeek": 24.764705882352942, "kesPerShopWeek": 48370.58823529412, "share": 0.10197706278775998, "regions": {"Western & Nyanza": {"units": 70.0, "kes": 146700.0, "shops": {"Busia": {"units": 10.0, "kes": 17900.0}, "Kakamega": {"units": 5.0, "kes": 11500.0}, "Kisii": {"units": 18.0, "kes": 31400.0}, "Kisumu": {"units": 37.0, "kes": 85900.0}}}, "Rift Valley": {"units": 41.0, "kes": 67800.0, "shops": {"Eldoret": {"units": 18.0, "kes": 35900.0}, "Nakuru": {"units": 23.0, "kes": 31900.0}}}, "Nairobi": {"units": 173.0, "kes": 358700.0, "shops": {"Hazina": {"units": 17.0, "kes": 34800.0}, "Hilton": {"units": 90.0, "kes": 187200.0}, "KTDA": {"units": 39.0, "kes": 78900.0}, "Starmall": {"units": 27.0, "kes": 57800.0}}}, "Nairobi Metropolitan": {"units": 42.0, "kes": 78700.0, "shops": {"Kitengela": {"units": 11.0, "kes": 23300.0}, "Rongai": {"units": 11.0, "kes": 18400.0}, "Thika": {"units": 20.0, "kes": 37000.0}}}, "Central": {"units": 24.0, "kes": 39200.0, "shops": {"Meru": {"units": 17.0, "kes": 28300.0}, "Nanyuki": {"units": 7.0, "kes": 10900.0}}}, "Coastal": {"units": 41.0, "kes": 63800.0, "shops": {"Mombasa": {"units": 41.0, "kes": 63800.0}}}, "Website": {"units": 30.0, "kes": 67400.0, "shops": {"Website": {"units": 30.0, "kes": 67400.0}}}}, "era": "shop"}, {"name": "Week of 18 Oct", "start": "2026-10-18", "end": "2026-10-24", "days": 7, "shopDays": 119, "units": 367.0, "kes": 676000.0, "bagKes": 5629039.0, "unitsPerShopWeek": 21.58823529411765, "kesPerShopWeek": 39764.705882352944, "share": 0.12009154670983804, "regions": {"Western & Nyanza": {"units": 51.0, "kes": 96100.0, "shops": {"Busia": {"units": 5.0, "kes": 9000.0}, "Kakamega": {"units": 8.0, "kes": 13400.0}, "Kisii": {"units": 18.0, "kes": 34000.0}, "Kisumu": {"units": 20.0, "kes": 39700.0}}}, "Rift Valley": {"units": 53.0, "kes": 97000.0, "shops": {"Eldoret": {"units": 26.0, "kes": 53800.0}, "Nakuru": {"units": 27.0, "kes": 43200.0}}}, "Nairobi": {"units": 129.0, "kes": 254800.0, "shops": {"Hazina": {"units": 10.0, "kes": 19900.0}, "Hilton": {"units": 69.0, "kes": 141400.0}, "KTDA": {"units": 39.0, "kes": 74500.0}, "Starmall": {"units": 11.0, "kes": 19000.0}}}, "Nairobi Metropolitan": {"units": 40.0, "kes": 66600.0, "shops": {"Kitengela": {"units": 9.0, "kes": 15500.0}, "Rongai": {"units": 10.0, "kes": 14300.0}, "Thika": {"units": 21.0, "kes": 36800.0}}}, "Central": {"units": 25.0, "kes": 41700.0, "shops": {"Meru": {"units": 20.0, "kes": 34900.0}, "Nanyuki": {"units": 5.0, "kes": 6800.0}}}, "Coastal": {"units": 33.0, "kes": 52700.0, "shops": {"Mombasa": {"units": 33.0, "kes": 52700.0}}}, "Website": {"units": 36.0, "kes": 67100.0, "shops": {"Website": {"units": 36.0, "kes": 67100.0}}}}, "era": "shop"}, {"name": "Week of 25 Oct", "start": "2026-10-25", "end": "2026-10-31", "days": 7, "shopDays": 112, "units": 414.0, "kes": 753200.0, "bagKes": 6013438.0, "unitsPerShopWeek": 25.875, "kesPerShopWeek": 47075.0, "share": 0.12525280879257422, "regions": {"Western & Nyanza": {"units": 66.0, "kes": 125300.0, "shops": {"Busia": {"units": 13.0, "kes": 25500.0}, "Kakamega": {"units": 15.0, "kes": 25600.0}, "Kisii": {"units": 20.0, "kes": 36500.0}, "Kisumu": {"units": 18.0, "kes": 37700.0}}}, "Rift Valley": {"units": 59.0, "kes": 110300.0, "shops": {"Eldoret": {"units": 31.0, "kes": 60300.0}, "Nakuru": {"units": 28.0, "kes": 50000.0}}}, "Nairobi": {"units": 201.0, "kes": 365800.0, "shops": {"Hazina": {"units": 26.0, "kes": 48400.0}, "Hilton": {"units": 85.0, "kes": 157000.0}, "KTDA": {"units": 52.0, "kes": 92800.0}, "Starmall": {"units": 38.0, "kes": 67600.0}}}, "Nairobi Metropolitan": {"units": 35.0, "kes": 64600.0, "shops": {"Kitengela": {"units": 11.0, "kes": 21600.0}, "Rongai": {"units": 9.0, "kes": 17000.0}, "Thika": {"units": 15.0, "kes": 26000.0}}}, "Central": {"units": 19.0, "kes": 29000.0, "shops": {"Meru": {"units": 14.0, "kes": 20000.0}, "Nanyuki": {"units": 5.0, "kes": 9000.0}}}, "Coastal": {"units": 34.0, "kes": 58200.0, "shops": {"Mombasa": {"units": 34.0, "kes": 58200.0}}}}, "era": "region"}, {"name": "Week of 01 Nov", "start": "2026-11-01", "end": "2026-11-07", "days": 7, "shopDays": 112, "units": 332.0, "kes": 651800.0, "bagKes": 7222763.0, "unitsPerShopWeek": 20.75, "kesPerShopWeek": 40737.5, "share": 0.09024247369046998, "regions": {"Western & Nyanza": {"units": 23.0, "kes": 43800.0, "shops": {"Busia": {"units": 1.0, "kes": 2300.0}, "Kakamega": {"units": 6.0, "kes": 12000.0}, "Kisii": {"units": 11.0, "kes": 21300.0}, "Kisumu": {"units": 5.0, "kes": 8200.0}}}, "Rift Valley": {"units": 40.0, "kes": 81100.0, "shops": {"Eldoret": {"units": 28.0, "kes": 56000.0}, "Nakuru": {"units": 12.0, "kes": 25100.0}}}, "Nairobi": {"units": 180.0, "kes": 371300.0, "shops": {"Hazina": {"units": 26.0, "kes": 51500.0}, "Hilton": {"units": 92.0, "kes": 190000.0}, "KTDA": {"units": 38.0, "kes": 78000.0}, "Starmall": {"units": 24.0, "kes": 51800.0}}}, "Nairobi Metropolitan": {"units": 31.0, "kes": 61400.0, "shops": {"Kitengela": {"units": 7.0, "kes": 13800.0}, "Rongai": {"units": 7.0, "kes": 15000.0}, "Thika": {"units": 17.0, "kes": 32600.0}}}, "Central": {"units": 25.0, "kes": 37600.0, "shops": {"Meru": {"units": 20.0, "kes": 30800.0}, "Nanyuki": {"units": 5.0, "kes": 6800.0}}}, "Coastal": {"units": 33.0, "kes": 56600.0, "shops": {"Mombasa": {"units": 33.0, "kes": 56600.0}}}}, "era": "region"}, {"name": "Week of 08 Nov", "start": "2026-11-08", "end": "2026-11-14", "days": 6, "shopDays": 96, "units": 332.0, "kes": 633800.0, "bagKes": 6700354.0, "unitsPerShopWeek": 24.208333333333336, "kesPerShopWeek": 46214.58333333333, "share": 0.09459201707850062, "regions": {"Western & Nyanza": {"units": 46.0, "kes": 90400.0, "shops": {"Busia": {"units": 8.0, "kes": 14800.0}, "Kakamega": {"units": 9.0, "kes": 17700.0}, "Kisii": {"units": 9.0, "kes": 19000.0}, "Kisumu": {"units": 20.0, "kes": 38900.0}}}, "Rift Valley": {"units": 44.0, "kes": 80600.0, "shops": {"Eldoret": {"units": 22.0, "kes": 39900.0}, "Nakuru": {"units": 22.0, "kes": 40700.0}}}, "Nairobi": {"units": 171.0, "kes": 306700.0, "shops": {"Hazina": {"units": 27.0, "kes": 42500.0}, "Hilton": {"units": 78.0, "kes": 141200.0}, "KTDA": {"units": 43.0, "kes": 83700.0}, "Starmall": {"units": 23.0, "kes": 39300.0}}}, "Nairobi Metropolitan": {"units": 24.0, "kes": 52800.0, "shops": {"Kitengela": {"units": 8.0, "kes": 21000.0}, "Rongai": {"units": 2.0, "kes": 3800.0}, "Thika": {"units": 14.0, "kes": 28000.0}}}, "Central": {"units": 47.0, "kes": 103300.0, "shops": {"Meru": {"units": 13.0, "kes": 28100.0}, "Nanyuki": {"units": 6.0, "kes": 13200.0}, "Nyeri": {"units": 28.0, "kes": 62000.0}}}}, "era": "region"}, {"name": "Week of 15 Nov", "start": "2026-11-15", "end": "2026-11-21", "days": 7, "shopDays": 117, "units": 344.0, "kes": 655900.0, "bagKes": 7380869.0, "unitsPerShopWeek": 20.581196581196583, "kesPerShopWeek": 39241.88034188034, "share": 0.0888648748541669, "regions": {"Western & Nyanza": {"units": 51.0, "kes": 104000.0, "shops": {"Busia": {"units": 7.0, "kes": 15300.0}, "Kakamega": {"units": 9.0, "kes": 17400.0}, "Kisii": {"units": 21.0, "kes": 43600.0}, "Kisumu": {"units": 14.0, "kes": 27700.0}}}, "Rift Valley": {"units": 43.0, "kes": 78200.0, "shops": {"Eldoret": {"units": 25.0, "kes": 47100.0}, "Nakuru": {"units": 18.0, "kes": 31100.0}}}, "Nairobi": {"units": 172.0, "kes": 305600.0, "shops": {"Hazina": {"units": 37.0, "kes": 55000.0}, "Hilton": {"units": 78.0, "kes": 147900.0}, "KTDA": {"units": 45.0, "kes": 82600.0}, "Starmall": {"units": 12.0, "kes": 20100.0}}}, "Nairobi Metropolitan": {"units": 41.0, "kes": 88400.0, "shops": {"Kitengela": {"units": 9.0, "kes": 18200.0}, "Rongai": {"units": 4.0, "kes": 7400.0}, "Thika": {"units": 28.0, "kes": 62800.0}}}, "Central": {"units": 37.0, "kes": 79700.0, "shops": {"Meru": {"units": 17.0, "kes": 36000.0}, "Nanyuki": {"units": 7.0, "kes": 15900.0}, "Nyeri": {"units": 13.0, "kes": 27800.0}}}}, "era": "region"}, {"name": "Week of 22 Nov", "start": "2026-11-22", "end": "2026-11-28", "days": 7, "shopDays": 119, "units": 532.0, "kes": 1038900.0, "bagKes": 10612752.0, "unitsPerShopWeek": 31.294117647058826, "kesPerShopWeek": 61111.76470588236, "share": 0.09789166843812049, "regions": {"Western & Nyanza": {"units": 42.0, "kes": 103500.0, "shops": {"Busia": {"units": 9.0, "kes": 24000.0}, "Kakamega": {"units": 9.0, "kes": 22100.0}, "Kisii": {"units": 6.0, "kes": 12300.0}, "Kisumu": {"units": 18.0, "kes": 45100.0}}}, "Rift Valley": {"units": 20.0, "kes": 30200.0, "shops": {"Eldoret": {"units": 12.0, "kes": 20200.0}, "Nakuru": {"units": 8.0, "kes": 10000.0}}}, "Nairobi": {"units": 372.0, "kes": 718900.0, "shops": {"Hazina": {"units": 32.0, "kes": 66500.0}, "Hilton": {"units": 276.0, "kes": 529900.0}, "KTDA": {"units": 37.0, "kes": 69600.0}, "Starmall": {"units": 27.0, "kes": 52900.0}}}, "Nairobi Metropolitan": {"units": 23.0, "kes": 49700.0, "shops": {"Kitengela": {"units": 6.0, "kes": 13300.0}, "Rongai": {"units": 5.0, "kes": 10500.0}, "Thika": {"units": 12.0, "kes": 25900.0}}}, "Central": {"units": 46.0, "kes": 82400.0, "shops": {"Meru": {"units": 11.0, "kes": 21500.0}, "Nanyuki": {"units": 10.0, "kes": 18000.0}, "Nyeri": {"units": 25.0, "kes": 42900.0}}}, "Coastal": {"units": 29.0, "kes": 54200.0, "shops": {"Mombasa": {"units": 29.0, "kes": 54200.0}}}}, "era": "region"}, {"name": "Week of 29 Nov", "start": "2026-11-29", "end": "2026-12-05", "days": 7, "shopDays": 119, "units": 493.0, "kes": 890500.0, "bagKes": 10691736.0, "unitsPerShopWeek": 29.000000000000004, "kesPerShopWeek": 52382.352941176476, "share": 0.08328862590696216, "regions": {"Western & Nyanza": {"units": 42.0, "kes": 87900.0, "shops": {"Busia": {"units": 9.0, "kes": 17900.0}, "Kakamega": {"units": 6.0, "kes": 12500.0}, "Kisii": {"units": 16.0, "kes": 37000.0}, "Kisumu": {"units": 11.0, "kes": 20500.0}}}, "Rift Valley": {"units": 41.0, "kes": 58400.0, "shops": {"Eldoret": {"units": 18.0, "kes": 26500.0}, "Nakuru": {"units": 23.0, "kes": 31900.0}}}, "Nairobi": {"units": 322.0, "kes": 577300.0, "shops": {"Hazina": {"units": 32.0, "kes": 58200.0}, "Hilton": {"units": 174.0, "kes": 322900.0}, "KTDA": {"units": 72.0, "kes": 120400.0}, "Starmall": {"units": 44.0, "kes": 75800.0}}}, "Nairobi Metropolitan": {"units": 22.0, "kes": 47000.0, "shops": {"Kitengela": {"units": 5.0, "kes": 10000.0}, "Rongai": {"units": 4.0, "kes": 9200.0}, "Thika": {"units": 13.0, "kes": 27800.0}}}, "Central": {"units": 33.0, "kes": 53500.0, "shops": {"Meru": {"units": 10.0, "kes": 14900.0}, "Nanyuki": {"units": 7.0, "kes": 12000.0}, "Nyeri": {"units": 16.0, "kes": 26600.0}}}, "Coastal": {"units": 33.0, "kes": 66400.0, "shops": {"Mombasa": {"units": 33.0, "kes": 66400.0}}}}, "era": "region"}, {"name": "Week of 06 Dec", "start": "2026-12-06", "end": "2026-12-12", "days": 7, "shopDays": 119, "units": 540.0, "kes": 981200.0, "bagKes": 8951096.0, "unitsPerShopWeek": 31.764705882352942, "kesPerShopWeek": 57717.647058823524, "share": 0.10961786132111644, "regions": {"Western & Nyanza": {"units": 50.0, "kes": 89200.0, "shops": {"Busia": {"units": 6.0, "kes": 10300.0}, "Kakamega": {"units": 13.0, "kes": 22800.0}, "Kisii": {"units": 13.0, "kes": 23100.0}, "Kisumu": {"units": 18.0, "kes": 33000.0}}}, "Rift Valley": {"units": 48.0, "kes": 84600.0, "shops": {"Eldoret": {"units": 25.0, "kes": 47300.0}, "Nakuru": {"units": 23.0, "kes": 37300.0}}}, "Nairobi": {"units": 285.0, "kes": 530200.0, "shops": {"Hazina": {"units": 29.0, "kes": 48100.0}, "Hilton": {"units": 156.0, "kes": 299400.0}, "KTDA": {"units": 76.0, "kes": 135900.0}, "Starmall": {"units": 24.0, "kes": 46800.0}}}, "Nairobi Metropolitan": {"units": 57.0, "kes": 86300.0, "shops": {"Kitengela": {"units": 12.0, "kes": 19200.0}, "Rongai": {"units": 14.0, "kes": 21700.0}, "Thika": {"units": 31.0, "kes": 45400.0}}}, "Central": {"units": 62.0, "kes": 118500.0, "shops": {"Meru": {"units": 11.0, "kes": 20700.0}, "Nanyuki": {"units": 15.0, "kes": 27200.0}, "Nyeri": {"units": 36.0, "kes": 70600.0}}}, "Coastal": {"units": 38.0, "kes": 72400.0, "shops": {"Mombasa": {"units": 38.0, "kes": 72400.0}}}}, "era": "region"}], "diag": {"power_units": 156, "power_kes": 236300, "wave_units": {"2026-11-22": 994, "2026-11-09": 672, "2026-12-06": 540, "2026-10-25": 746, "2026-11-17": 35}, "dec_snapshot_units": 497, "dec_odoo_units": 914}, "waterfalls": {"best_units": {"then": {"label": "Shop-based 06 Sep-24 Oct", "days": 49, "total": 2569}, "now": {"label": "Region-based 25 Oct-12 Dec", "days": 48, "total": 2987}, "daysEffect": -52, "regions": [{"region": "Central", "delta": 62, "then": 211, "now": 269, "shops": [{"shop": "Meru", "then": 154, "now": 96, "delta": -55}, {"shop": "Nanyuki", "then": 57, "now": 55, "delta": -1}, {"shop": "Nyeri", "then": 0, "now": 118, "delta": 118}]}, {"region": "Coastal", "delta": -57, "then": 229, "now": 167, "shops": [{"shop": "Mombasa", "then": 229, "now": 167, "delta": -57}]}, {"region": "Nairobi", "delta": 737, "then": 987, "now": 1703, "shops": [{"shop": "Hazina", "then": 116, "now": 209, "delta": 95}, {"shop": "Hilton", "then": 495, "now": 939, "delta": 454}, {"shop": "KTDA", "then": 252, "now": 363, "delta": 116}, {"shop": "Starmall", "then": 124, "now": 192, "delta": 71}]}, {"region": "Nairobi Metropolitan", "delta": -31, "then": 269, "now": 233, "shops": [{"shop": "Kitengela", "then": 82, "now": 58, "delta": -22}, {"shop": "Rongai", "then": 57, "now": 45, "delta": -11}, {"shop": "Thika", "then": 130, "now": 130, "delta": 3}]}, {"region": "Rift Valley", "delta": -2, "then": 303, "now": 295, "shops": [{"shop": "Eldoret", "then": 158, "now": 161, "delta": 6}, {"shop": "Nakuru", "then": 145, "now": 134, "delta": -8}]}, {"region": "Website", "delta": -208, "then": 212, "now": 0, "shops": [{"shop": "Website", "then": 212, "now": 0, "delta": -208}]}, {"region": "Western & Nyanza", "delta": -31, "then": 358, "now": 320, "shops": [{"shop": "Busia", "then": 46, "now": 53, "delta": 8}, {"shop": "Kakamega", "then": 54, "now": 67, "delta": 14}, {"shop": "Kisii", "then": 111, "now": 96, "delta": -13}, {"shop": "Kisumu", "then": 147, "now": 104, "delta": -40}]}]}, "best_kes": {"then": {"label": "Shop-based 06 Sep-24 Oct", "days": 49, "total": 4794700}, "now": {"label": "Region-based 25 Oct-12 Dec", "days": 48, "total": 5605300}, "daysEffect": -97851, "regions": [{"region": "Central", "delta": 155265, "then": 356000, "now": 504000, "shops": [{"shop": "Meru", "then": 258300, "now": 172000, "delta": -81029}, {"shop": "Nanyuki", "then": 97700, "now": 102100, "delta": 6394}, {"shop": "Nyeri", "then": 0, "now": 229900, "delta": 229900}]}, {"region": "Coastal", "delta": -72771, "then": 388500, "now": 307800, "shops": [{"shop": "Mombasa", "then": 388500, "now": 307800, "delta": -72771}]}, {"region": "Nairobi", "delta": 1263441, "then": 1952200, "now": 3175800, "shops": [{"shop": "Hazina", "then": 221400, "now": 370200, "delta": 153318}, {"shop": "Hilton", "then": 985900, "now": 1788300, "delta": 822520}, {"shop": "KTDA", "then": 492200, "now": 663000, "delta": 180845}, {"shop": "Starmall", "then": 252700, "now": 354300, "delta": 106757}]}, {"region": "Nairobi Metropolitan", "delta": -118, "then": 459700, "now": 450200, "shops": [{"shop": "Kitengela", "then": 125700, "now": 117100, "delta": -6035}, {"shop": "Rongai", "then": 102200, "now": 84600, "delta": -15514}, {"shop": "Thika", "then": 231800, "now": 248500, "delta": 21431}]}, {"region": "Rift Valley", "delta": -2445, "then": 536800, "now": 523400, "shops": [{"shop": "Eldoret", "then": 308400, "now": 297300, "delta": -4806}, {"shop": "Nakuru", "then": 228400, "now": 226100, "delta": 2361}]}, {"region": "Website", "delta": -391837, "then": 400000, "now": 0, "shops": [{"shop": "Website", "then": 400000, "now": 0, "delta": -391837}]}, {"region": "Western & Nyanza", "delta": -43084, "then": 701500, "now": 644100, "shops": [{"shop": "Busia", "then": 90100, "now": 110100, "delta": 21839}, {"shop": "Kakamega", "then": 97400, "now": 130100, "delta": 34688}, {"shop": "Kisii", "then": 213300, "now": 192800, "delta": -16147}, {"shop": "Kisumu", "then": 300700, "now": 211100, "delta": -83463}]}]}, "before_units": {"then": {"label": "Shop-based 06 Sep-24 Oct", "days": 49, "total": 2569}, "now": {"label": "Region-based 25 Oct-12 Dec", "days": 48, "total": 2987}, "daysEffect": -52, "regions": [{"region": "Central", "delta": 62, "then": 211, "now": 269, "shops": [{"shop": "Meru", "then": 154, "now": 96, "delta": -55}, {"shop": "Nanyuki", "then": 57, "now": 55, "delta": -1}, {"shop": "Nyeri", "then": 0, "now": 118, "delta": 118}]}, {"region": "Coastal", "delta": -57, "then": 229, "now": 167, "shops": [{"shop": "Mombasa", "then": 229, "now": 167, "delta": -57}]}, {"region": "Nairobi", "delta": 737, "then": 987, "now": 1703, "shops": [{"shop": "Hazina", "then": 116, "now": 209, "delta": 95}, {"shop": "Hilton", "then": 495, "now": 939, "delta": 454}, {"shop": "KTDA", "then": 252, "now": 363, "delta": 116}, {"shop": "Starmall", "then": 124, "now": 192, "delta": 71}]}, {"region": "Nairobi Metropolitan", "delta": -31, "then": 269, "now": 233, "shops": [{"shop": "Kitengela", "then": 82, "now": 58, "delta": -22}, {"shop": "Rongai", "then": 57, "now": 45, "delta": -11}, {"shop": "Thika", "then": 130, "now": 130, "delta": 3}]}, {"region": "Rift Valley", "delta": -2, "then": 303, "now": 295, "shops": [{"shop": "Eldoret", "then": 158, "now": 161, "delta": 6}, {"shop": "Nakuru", "then": 145, "now": 134, "delta": -8}]}, {"region": "Website", "delta": -208, "then": 212, "now": 0, "shops": [{"shop": "Website", "then": 212, "now": 0, "delta": -208}]}, {"region": "Western & Nyanza", "delta": -31, "then": 358, "now": 320, "shops": [{"shop": "Busia", "then": 46, "now": 53, "delta": 8}, {"shop": "Kakamega", "then": 54, "now": 67, "delta": 14}, {"shop": "Kisii", "then": 111, "now": 96, "delta": -13}, {"shop": "Kisumu", "then": 147, "now": 104, "delta": -40}]}]}, "before_kes": {"then": {"label": "Shop-based 06 Sep-24 Oct", "days": 49, "total": 4794700}, "now": {"label": "Region-based 25 Oct-12 Dec", "days": 48, "total": 5605300}, "daysEffect": -97851, "regions": [{"region": "Central", "delta": 155265, "then": 356000, "now": 504000, "shops": [{"shop": "Meru", "then": 258300, "now": 172000, "delta": -81029}, {"shop": "Nanyuki", "then": 97700, "now": 102100, "delta": 6394}, {"shop": "Nyeri", "then": 0, "now": 229900, "delta": 229900}]}, {"region": "Coastal", "delta": -72771, "then": 388500, "now": 307800, "shops": [{"shop": "Mombasa", "then": 388500, "now": 307800, "delta": -72771}]}, {"region": "Nairobi", "delta": 1263441, "then": 1952200, "now": 3175800, "shops": [{"shop": "Hazina", "then": 221400, "now": 370200, "delta": 153318}, {"shop": "Hilton", "then": 985900, "now": 1788300, "delta": 822520}, {"shop": "KTDA", "then": 492200, "now": 663000, "delta": 180845}, {"shop": "Starmall", "then": 252700, "now": 354300, "delta": 106757}]}, {"region": "Nairobi Metropolitan", "delta": -118, "then": 459700, "now": 450200, "shops": [{"shop": "Kitengela", "then": 125700, "now": 117100, "delta": -6035}, {"shop": "Rongai", "then": 102200, "now": 84600, "delta": -15514}, {"shop": "Thika", "then": 231800, "now": 248500, "delta": 21431}]}, {"region": "Rift Valley", "delta": -2445, "then": 536800, "now": 523400, "shops": [{"shop": "Eldoret", "then": 308400, "now": 297300, "delta": -4806}, {"shop": "Nakuru", "then": 228400, "now": 226100, "delta": 2361}]}, {"region": "Website", "delta": -391837, "then": 400000, "now": 0, "shops": [{"shop": "Website", "then": 400000, "now": 0, "delta": -391837}]}, {"region": "Western & Nyanza", "delta": -43084, "then": 701500, "now": 644100, "shops": [{"shop": "Busia", "then": 90100, "now": 110100, "delta": 21839}, {"shop": "Kakamega", "then": 97400, "now": 130100, "delta": 34688}, {"shop": "Kisii", "then": 213300, "now": 192800, "delta": -16147}, {"shop": "Kisumu", "then": 300700, "now": 211100, "delta": -83463}]}]}}, "noCbdShare": {"units": 1698.0, "kes": 3159300.0, "shopDays": 664, "unitsPerShopWeek": 17.90060240963855, "kesPerShopWeek": 33305.8734939759, "share": 0.07933230787835883}};
+const C = {green:'#10b981', red:'#ef4444', amber:'#f59e0b', text:'#94a3b8', then:'rgba(96,165,250,0.55)', now:'#3b82f6'};
+Chart.defaults.color = C.text; Chart.defaults.borderColor = '#2d3148';
+Chart.defaults.font.family = "'Segoe UI', system-ui, sans-serif";
+const W = D.windows, R = W.region;
+const n0 = v => Math.round(v).toLocaleString('en-GB');
+const sgn = v => (v > 0 ? '+' : v < 0 ? '−' : '') + n0(Math.abs(v));
+const pct = (a, b) => b ? (a / b - 1) * 100 : 0;
+const pctTxt = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + '%';
+const dmy = s => new Date(s + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'short'});
+const range = w => dmy(w.start) + '–' + dmy(w.end);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const base = W.before, ups = pct(R.unitsPerShopWeek, base.unitsPerShopWeek);
+document.getElementById('title').textContent =
+  'Region-based Deal of the Week sells ' + Math.abs(ups).toFixed(0) + '% ' + (ups >= 0 ? 'more' : 'less') +
+  ' per shop than the shop-based weeks before it';
+document.getElementById('lede').textContent =
+  'Region-based ' + range(R) + ' (' + D.weeksN + ' full weeks so far) against the same number of shop-based weeks, ' +
+  range(base) + '. Single DoW sales only; combos count as Combo sales.';
+
+const kpis = [
+  ['Units per shop per week', 'unitsPerShopWeek', v => v.toFixed(1)],
+  ['KES per shop per week', 'kesPerShopWeek', v => 'KES ' + n0(v)],
+  ['Share of bag sales', 'share', v => (v * 100).toFixed(1) + '%'],
+  ['DoW units', 'units', n0],
+  ['DoW KES', 'kes', v => 'KES ' + n0(v)],
+];
+document.getElementById('kpis').innerHTML = kpis.map(([label, k, f]) => {
+  const ch = k === 'share' ? (R[k] - base[k]) * 100 : pct(R[k], base[k]);
+  const txt = k === 'share' ? (ch >= 0 ? '+' : '−') + Math.abs(ch).toFixed(1) + ' pts' : pctTxt(ch);
+  return '<div class="kpi"><small>' + label + '</small><b>' + esc(f(R[k])) + '</b>' +
+    '<span class="' + (ch >= 0 ? 'up' : 'down') + '">' + txt + '</span> <span class="then">from ' + esc(f(base[k])) + '</span></div>';
+}).join('');
+
+const alt = D.noCbdShare;
+document.getElementById('warn').innerHTML = alt
+  ? '<strong>This depends on the Nairobi CBD shared deals.</strong> Hilton, Starmall, KTDA and Hazina share one DoW deal set, held in Odoo on one CBD till. ' +
+    'If each till counted only its own Odoo deals, region-based would be <strong>' + alt.unitsPerShopWeek.toFixed(1) +
+    ' units per shop per week</strong> (' + pctTxt(pct(alt.unitsPerShopWeek, base.unitsPerShopWeek)) + '), ' + n0(alt.units) +
+    ' units in all, and ' + (alt.share * 100).toFixed(1) + '% of bag sales.'
+  : '';
+if (!alt) document.getElementById('warn').remove();
+
+// Waterfall: Marketing's "Why did we move?" (assets/why_moved.js), on DoW units or KES.
+let metric = 'units', win = 'before', wf = null;
+const winEl = document.getElementById('win');
+winEl.innerHTML = D.sameWindow
+  ? '<button type="button" class="on" aria-pressed="true" title="The best 7 shop-based weeks are the 7 weeks just before the switch">Best = weeks before switch</button>'
+  : '<button type="button" data-v="best" aria-pressed="false">Best shop weeks</button><button type="button" data-v="before" class="on" aria-pressed="true">Weeks before switch</button>';
+
+function drawWf() {
+  const w = D.waterfalls[win + '_' + metric], unit = metric === 'kes' ? 'KES' : 'units';
+  const fmt = v => metric === 'kes' ? 'KES ' + n0(v) : n0(v);
+  const then = w.then, now = w.now, delta = now.total - then.total, down = delta < 0;
+  const steps = [];
+  if (w.daysEffect) steps.push({label: 'Selling days', delta: w.daysEffect, days: true});
+  w.regions.filter(r => r.delta).sort((a, b) => b.delta - a.delta)
+    .forEach(r => steps.push({label: r.region, delta: r.delta, row: r}));
+  let reason = null;
+  steps.forEach(s => { if ((down ? s.delta < 0 : s.delta > 0) && (!reason || Math.abs(s.delta) > Math.abs(reason.delta))) reason = s; });
+  const bars = [{label: 'Shop-based', lo: 0, hi: then.total, total: true, color: C.then}];
+  let level = then.total;
+  steps.forEach(s => {
+    const nx = level + s.delta;
+    bars.push({label: s.label, lo: Math.min(level, nx), hi: Math.max(level, nx), to: nx, delta: s.delta, step: s,
+               color: s.days ? C.amber : (s.delta > 0 ? C.green : C.red)});
+    level = nx;
+  });
+  bars.push({label: 'Region-based', lo: 0, hi: now.total, total: true, color: C.now});
+  const lows = bars.filter(b => !b.total).map(b => b.lo).concat([then.total, now.total]);
+  const lo = Math.min(...lows), hi = Math.max(...bars.map(b => b.hi)), span = Math.max(hi - lo, 1);
+  const mag = Math.pow(10, Math.floor(Math.log10(span)));
+  const yMin = Math.max(0, Math.floor((lo - span * 0.6) / mag) * mag);
+  bars.forEach(b => { if (b.total) b.lo = yMin; });
+
+  document.getElementById('wfHead').innerHTML = 'Shop-based → region-based: <span class="' + (down ? 'down' : 'up') + '">' +
+    (metric === 'kes' ? 'KES ' : '') + sgn(delta) + (metric === 'kes' ? '' : ' units') + ' (' + pctTxt(pct(now.total, then.total)) + ')</span>';
+  document.getElementById('wfSub').textContent = range(W[win]) + ' (' + then.days + ' DoW days, ' + fmt(then.total) + ')  vs  ' +
+    range(R) + ' (' + now.days + ' DoW days, ' + fmt(now.total) + ')' + (yMin ? ' · axis starts at ' + n0(yMin) : '');
+  const rEl = document.getElementById('reason');
+  if (!reason) rEl.textContent = delta ? '' : 'No change.';
+  else if (reason.days) rEl.innerHTML = '<strong>The reason:</strong> DoW ran on ' + now.days + ' days vs ' + then.days + '.';
+  else {
+    const shops = reason.row.shops.filter(s => s.delta).sort((a, b) => down ? a.delta - b.delta : b.delta - a.delta).slice(0, 4);
+    rEl.innerHTML = '<strong>The reason:</strong> ' + esc(reason.label) + ' <span class="' + (reason.delta < 0 ? 'down' : 'up') + '">' +
+      sgn(reason.delta) + ' ' + unit + '</span> (' + n0(reason.row.then) + ' → ' + n0(reason.row.now) + ')' +
+      (shops.length ? ': ' + shops.map(s => (s.delta > 0 ? '<span style="color:#fbbf24">★</span> ' : '') + esc(s.shop) +
+        ' <span class="' + (s.delta < 0 ? 'down' : 'up') + '">' + sgn(s.delta) + '</span>').join(', ') : '') + '.';
+  }
+  const deco = {id: 'deco', afterDatasetsDraw(ch) {
+    const x = ch.ctx, meta = ch.getDatasetMeta(0), ys = ch.scales.y;
+    x.save(); x.strokeStyle = 'rgba(148,163,184,0.55)'; x.lineWidth = 1;
+    for (let i = 0; i < bars.length - 1; i++) {
+      const a = meta.data[i], b = meta.data[i + 1], y = ys.getPixelForValue(bars[i].total ? bars[i].hi : bars[i].to);
+      x.beginPath(); x.moveTo(a.x + a.width / 2, y); x.lineTo(b.x - b.width / 2, y); x.stroke();
+    }
+    x.textAlign = 'center'; x.font = 'bold 12px "Segoe UI", system-ui, sans-serif';
+    bars.forEach((b, i) => {
+      const el = meta.data[i], top = ys.getPixelForValue(b.hi), bot = ys.getPixelForValue(b.lo), neg = !b.total && b.delta < 0;
+      x.fillStyle = b.total ? '#e2e8f0' : (b.step.days ? '#fbbf24' : (neg ? '#f87171' : '#34d399'));
+      x.textBaseline = neg ? 'top' : 'bottom';
+      const v = b.total ? b.hi : b.delta, short = metric === 'kes' && Math.abs(v) >= 1e5 ? (v < 0 ? '−' : b.total ? '' : '+') + (Math.abs(v) / 1e6).toFixed(2) + 'M' : (b.total ? n0(v) : sgn(v));
+      x.fillText(short, el.x, neg ? bot + 4 : top - 4);
+      if (b.step && b.step === reason) {
+        const pad = 6, bw = el.width + pad * 2;
+        x.strokeStyle = C.amber; x.lineWidth = 2.5; x.beginPath(); x.roundRect(el.x - bw / 2, top - 20, bw, bot - top + 40, 6); x.stroke();
+        x.fillStyle = '#fbbf24'; x.textBaseline = 'top'; x.fillText('the reason', el.x, bot + 24);
+      }
+    });
+    x.restore();
+  }};
+  if (wf) wf.destroy();
+  wf = new Chart(document.getElementById('wf'), {
+    type: 'bar',
+    data: {labels: bars.map(b => b.label), datasets: [{data: bars.map(b => [b.lo, b.hi]), backgroundColor: bars.map(b => b.color),
+      borderRadius: 3, borderSkipped: false, maxBarThickness: 64, categoryPercentage: 0.8}]},
+    options: {responsive: true, maintainAspectRatio: false, layout: {padding: {top: 22, bottom: 30}},
+      plugins: {legend: {display: false}, tooltip: {callbacks: {label(c) {
+        const b = bars[c.dataIndex];
+        if (b.total) return ' ' + fmt(b.hi);
+        if (b.step.days) return [' ' + sgn(b.delta) + ' ' + unit, ' DoW ran ' + now.days + ' days vs ' + then.days];
+        const r = b.step.row, out = [' ' + sgn(b.delta) + ' ' + unit, ' ' + n0(r.then) + ' → ' + n0(r.now)];
+        const moved = r.shops.filter(s => s.delta || s.then || s.now);
+        moved.sort((a, z) => Math.abs(z.delta) - Math.abs(a.delta)).slice(0, 8)
+          .forEach(s => out.push((s.delta > 0 ? ' ★ ' : '    ') + s.shop + ': ' + sgn(s.delta) + '  (' + n0(s.then) + ' → ' + n0(s.now) + ')'));
+        return out;
+      }}}},
+      scales: {x: {grid: {display: false}, ticks: {autoSkip: false, maxRotation: 40, font: {size: 12}}},
+               y: {min: yMin, suggestedMax: hi + span * 0.08, grid: {color: 'rgba(45,49,72,0.5)'}, ticks: {includeBounds: false}}}},
+    plugins: [deco]
+  });
+}
+
+// Weekly bars, era averages as dashed lines over each era's full weeks.
+let wkMetric = 'unitsPerShopWeek', wk = null, who = 'all';
+// who: 'all', 'r|<region>' or 's|<region>|<shop>'. A region or shop has units and KES only:
+// the data has no shop-days or bag sales per shop, so per-shop-week and share are for All shops.
+const pick = (w, k) => {
+  if (who === 'all') return w[k];
+  const [t, r, sh] = who.split('|'), reg = (w.regions || {})[r];
+  if (!reg) return 0;
+  return t === 'r' ? reg[k] : ((reg.shops[sh] || {})[k] || 0);
+};
+const whoName = () => who === 'all' ? 'All shops' : who.split('|').slice(-1)[0];
+// Paired weeks: week N of the shop-based window against week N of the region-based window.
+function drawWk() {
+  const val = w => wkMetric === 'share' ? pick(w, 'share') * 100 : pick(w, wkMetric);
+  const fmt = v => wkMetric === 'share' ? v.toFixed(1) + '%' : /kes/i.test(wkMetric) ? 'KES ' + n0(v) : wkMetric === 'units' ? n0(v) : v.toFixed(1);
+  // null = nothing before, something after (a shop that joined): shown as "new".
+  const chg = (a, b) => wkMetric === 'share' ? a - b : b ? pct(a, b) : (a ? null : 0);
+  const chTxt = c => c === null ? 'new' : wkMetric === 'share' ? (c >= 0 ? '+' : '−') + Math.abs(c).toFixed(1) + ' pts' : pctTxt(c);
+  const inW = (w, x) => w.start >= x.start && w.end <= x.end;
+  const bef = D.weeks.filter(w => inW(w, base)), aft = D.weeks.filter(w => inW(w, R));
+  const n = Math.min(bef.length, aft.length);
+  const rows = [...Array(n)].map((_, i) => ({i, b: bef[i], a: aft[i], ch: chg(val(aft[i]), val(bef[i]))}));
+  const tot = {b: val(base), a: val(R)};
+  tot.ch = chg(tot.a, tot.b);
+  const part = w => w.days < 7 ? ' *' : '';
+  // Short spans for the axis ("6–12 Sep"); the table below keeps the full dates.
+  const ss = w => { const a = new Date(w.start + 'T00:00:00'), b = new Date(w.end + 'T00:00:00'), m = d => d.toLocaleDateString('en-GB', {month: 'short'}).slice(0, 3);
+    return a.getMonth() === b.getMonth() ? a.getDate() + '–' + b.getDate() + ' ' + m(b) : a.getDate() + ' ' + m(a) + '–' + b.getDate() + ' ' + m(b); };
+  const labels = rows.map(r => ['Week ' + (r.i + 1), ss(r.b), 'vs ' + ss(r.a)]);
+  const chLabels = {id: 'chLabels', afterDatasetsDraw(ch) {
+    const x = ch.ctx, m0 = ch.getDatasetMeta(0), m1 = ch.getDatasetMeta(1);
+    x.save(); x.textAlign = 'center'; x.textBaseline = 'bottom'; x.font = 'bold 12px "Segoe UI", system-ui, sans-serif';
+    rows.forEach((r, i) => {
+      const a = m0.data[i], b = m1.data[i]; if (!a || !b) return;
+      x.fillStyle = r.ch === null || r.ch >= 0 ? '#34d399' : '#f87171';
+      x.fillText(chTxt(r.ch), (a.x + b.x) / 2, Math.min(a.y, b.y) - 6);
+    });
+    x.restore();
+  }};
+  if (wk) wk.destroy();
+  wk = new Chart(document.getElementById('wk'), {
+    type: 'bar',
+    data: {labels, datasets: [
+      {label: 'Before (shop-based)', data: rows.map(r => val(r.b)), backgroundColor: C.then, borderRadius: 3, maxBarThickness: 40},
+      {label: 'After (region-based)', data: rows.map(r => val(r.a)), backgroundColor: C.now, borderRadius: 3, maxBarThickness: 40}]},
+    options: {responsive: true, maintainAspectRatio: false, layout: {padding: {top: 24}},
+      plugins: {legend: {position: 'top', align: 'end', labels: {boxWidth: 12}}, tooltip: {callbacks: {
+        title: i => 'Week ' + (i[0].dataIndex + 1),
+        label: c => { const w = c.datasetIndex ? rows[c.dataIndex].a : rows[c.dataIndex].b;
+          return ' ' + c.dataset.label + ', ' + range(w) + ': ' + fmt(c.parsed.y) + (w.days < 7 ? ' (DoW on ' + w.days + ' days)' : ''); },
+        footer: i => ' Change: ' + chTxt(rows[i[0].dataIndex].ch)}}},
+      scales: {x: {grid: {display: false}, ticks: {autoSkip: false, maxRotation: 0, font: {size: 11}}},
+               y: {beginAtZero: true, grace: '8%', grid: {color: 'rgba(45,49,72,0.5)'}, ticks: {callback: v => fmt(v)}}}},
+    plugins: [chLabels]
+  });
+  const cls = c => c === null || c >= 0 ? 'up' : 'down';
+  document.getElementById('pairs').innerHTML =
+    '<thead><tr><th>Week</th><th>Before (shop-based)</th><th class="num"></th><th>After (region-based)</th><th class="num"></th><th class="num">Change</th></tr></thead><tbody>' +
+    rows.map(r => '<tr><td>Week ' + (r.i + 1) + '</td><td>' + esc(range(r.b)) + part(r.b) + '</td><td class="num">' + esc(fmt(val(r.b))) +
+      '</td><td>' + esc(range(r.a)) + part(r.a) + '</td><td class="num">' + esc(fmt(val(r.a))) +
+      '</td><td class="num ' + cls(r.ch) + '">' + chTxt(r.ch) + '</td></tr>').join('') +
+    '<tr class="tot"><td>All ' + n + ' weeks</td><td>' + esc(range(base)) + '</td><td class="num">' + esc(fmt(tot.b)) +
+      '</td><td>' + esc(range(R)) + '</td><td class="num">' + esc(fmt(tot.a)) + '</td><td class="num ' + cls(tot.ch) + '">' + chTxt(tot.ch) + '</td></tr></tbody>';
+  const up = rows.filter(r => r.ch === null || r.ch > 0).length;
+  document.getElementById('pairSum').innerHTML = '<strong>' + esc(whoName()) + ': ' + up + ' of ' + n + '</strong> paired weeks went up after the switch.' +
+    (rows.some(r => r.a.days < 7 || r.b.days < 7) ? ' * DoW ran on fewer than 7 days that week; the per-shop-week and share figures allow for this.' : '');
+}
+
+function seg(id, set) {
+  document.getElementById(id).addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]'); if (!b) return;
+    b.parentNode.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+    set(b.dataset.v);
+  });
+}
+seg('metric', v => { metric = v; drawWf(); });
+seg('win', v => { win = v; drawWf(); });
+seg('wkm', v => { wkMetric = v; drawWk(); });
+
+// Region / shop picker: regions by their 7-week after-units, each with its shops.
+const regNames = [...new Set([...Object.keys(base.regions), ...Object.keys(R.regions)])];
+const rv = (win, r, k) => ((win.regions[r] || {})[k] || 0);
+const sv = (win, r, sh, k) => (((win.regions[r] || {}).shops || {})[sh] || {})[k] || 0;
+const shopsOf = r => [...new Set([...Object.keys((base.regions[r] || {}).shops || {}), ...Object.keys((R.regions[r] || {}).shops || {})])]
+  .sort((a, z) => sv(R, r, z, 'units') - sv(R, r, a, 'units') || sv(base, r, z, 'units') - sv(base, r, a, 'units'));
+regNames.sort((a, z) => rv(R, z, 'units') - rv(R, a, 'units') || rv(base, z, 'units') - rv(base, a, 'units'));
+const whoEl = document.getElementById('wkWho');
+whoEl.innerHTML = '<option value="all">All shops</option>' + regNames.map(r =>
+  '<optgroup label="' + esc(r) + '"><option value="' + esc('r|' + r) + '">' + esc(r) + ' (region)</option>' +
+  shopsOf(r).filter(sh => sh !== r).map(sh => '<option value="' + esc('s|' + r + '|' + sh) + '">' + esc(sh) + '</option>').join('') + '</optgroup>').join('');
+function setWho(v) {
+  who = v; whoEl.value = v;
+  const all = v === 'all', map = {unitsPerShopWeek: 'units', kesPerShopWeek: 'kes', share: 'units'};
+  if (!all && map[wkMetric]) wkMetric = map[wkMetric];
+  document.querySelectorAll('#wkm button').forEach(b => {
+    b.disabled = !all && b.dataset.v in map;
+    b.title = b.disabled ? 'For All shops only: the data has no shop-days or bag sales per region or shop' : '';
+    b.classList.toggle('on', b.dataset.v === wkMetric); b.setAttribute('aria-pressed', b.dataset.v === wkMetric);
+  });
+  document.querySelectorAll('#who tbody tr').forEach(tr => tr.classList.toggle('sel', tr.dataset.v === v));
+  drawWk();
+}
+whoEl.addEventListener('change', () => setWho(whoEl.value));
+
+// Breakdown: each region, then its shops, 7 weeks before vs after, units and KES.
+(function () {
+  const inW = (w, x) => w.start >= x.start && w.end <= x.end;
+  const bef = D.weeks.filter(w => inW(w, base)), aft = D.weeks.filter(w => inW(w, R)), n = Math.min(bef.length, aft.length);
+  const ch = (a, b) => b ? pctTxt(pct(a, b)) : a ? 'new' : '–';
+  const cl = (a, b) => (!b && a) || a >= b ? 'up' : 'down';
+  const row = (cls, v, name, get) => {
+    const bu = get(base, 'units'), au = get(R, 'units'), bk = get(base, 'kes'), ak = get(R, 'kes');
+    const ups = [...Array(n)].filter((_, i) => get(aft[i], 'units') > get(bef[i], 'units')).length;
+    return '<tr class="' + cls + '" data-v="' + esc(v) + '" tabindex="0"><td>' + esc(name) + '</td><td class="num">' + n0(bu) + '</td><td class="num">' + n0(au) +
+      '</td><td class="num ' + cl(au, bu) + '">' + ch(au, bu) + '</td><td class="num">' + n0(bk) + '</td><td class="num">' + n0(ak) +
+      '</td><td class="num ' + cl(ak, bk) + '">' + ch(ak, bk) + '</td><td class="num">' + ups + ' of ' + n + '</td></tr>';
+  };
+  const regGet = r => (win, k) => win.regions ? rv(win, r, k) : 0;
+  const shGet = (r, sh) => (win, k) => win.regions ? sv(win, r, sh, k) : 0;
+  document.getElementById('who').innerHTML =
+    '<thead><tr><th>Region / shop</th><th class="num">Units before</th><th class="num">Units after</th><th class="num">Change</th>' +
+    '<th class="num">KES before</th><th class="num">KES after</th><th class="num">Change</th><th class="num">Weeks up (units)</th></tr></thead><tbody>' +
+    regNames.map(r => row('reg', 'r|' + r, r, regGet(r)) +
+      shopsOf(r).filter(sh => sh !== r || shopsOf(r).length > 1).map(sh => row('shop', 's|' + r + '|' + sh, sh, shGet(r, sh))).join('')).join('') +
+    row('reg', 'all', 'All shops', (win, k) => win[k]) + '</tbody>';
+  document.getElementById('whoSub').textContent = 'Before: ' + range(base) + ' (' + base.days + ' DoW days). After: ' + range(R) + ' (' + R.days +
+    ' DoW days). Weeks up: in how many of the ' + n + ' week pairs the after week sold more units. Nairobi\'s four CBD shops count the shared deal set (see the amber note). Click a row to see its weeks in the chart above.';
+  document.getElementById('who').addEventListener('click', e => {
+    const tr = e.target.closest('tr[data-v]'); if (!tr) return;
+    setWho(tr.dataset.v); document.getElementById('wk').scrollIntoView({behavior: 'smooth', block: 'center'});
+  });
+  document.getElementById('who').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { const tr = e.target.closest('tr[data-v]'); if (tr) setWho(tr.dataset.v); }
+  });
+})();
+drawWf(); setWho('all');
+
+const dg = D.diag;
+const notes = [
+  'A DoW sale is a single bag sale of a Deal of the Week bag. A bag sold inside a combo counts as a Combo sale, not DoW.',
+  'Shop-based weeks (to 24 Oct) use the Product Sales page\'s rule: the bag is on that shop\'s list, in its tier\'s weeks (Tier 1 = weeks 1–2, Tier 2 = week 3 on).',
+  'Region-based weeks (from 25 Oct) use Marketing\'s Odoo rule: the till, product and day fall inside a Deals of the Week deal. When deals overlap, the shortest one wins.',
+  'The four Nairobi CBD shops share one deal set, so a deal on any CBD till counts at all four. The Product Sales page does the same since 15 Dec 2026. Marketing\'s page does not, so it shows less DoW for these shops.',
+  'A Power Deal bag stays a Power Deal (Marketing\'s order: Power Deal, then DoW). This moved ' + n0(dg.power_units) + ' region-based units (KES ' + n0(dg.power_kes) + ') out of DoW.',
+  'Per shop per week = DoW units ÷ shop-days that DoW ran × 7. This makes the periods fair when shops join or leave: Website left DoW on 25 Oct and Nyeri joined on 9 Nov.',
+  'No DoW deal ran on Sun 8 Nov (one wave ended 7 Nov, the next started 9 Nov), so the region-based period has ' + R.days + ' DoW days. The Selling days bar holds that day.',
+  'Share of bag sales = DoW KES ÷ all bag and combo sales at the shops running DoW, on the days they ran it. It removes most of the Black Friday and festive lift.',
+  D.sameWindow ? 'Shop-based DoW ran only 8 weeks (from 1 Sep). The best ' + D.weeksN + ' shop-based weeks are the ' + D.weeksN + ' weeks just before the switch (' + range(base) + '), so both comparisons are the same.' : 'Best shop-based window: ' + range(W.best) + ', the ' + D.weeksN + ' shop-based weeks with the most DoW units.',
+];
+document.getElementById('notes').innerHTML = notes.map(t => '<li>' + esc(t) + '</li>').join('');
+document.getElementById('foot').textContent = 'Built ' + dmy(D.built) + ' from Odoo till sales, the dashboard\'s offer snapshots and Marketing\'s Odoo deals (script: Denri-dashboard sql/dow_region_vs_shop.py; a one-off report, not refreshed here). Complete weeks only, to ' + dmy(R.end) + '.';
+}
+</script>
+</body>
+</html>

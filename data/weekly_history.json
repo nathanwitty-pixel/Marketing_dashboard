@@ -30,14 +30,14 @@
       "weekStart": "2026-12-13",
       "label": "Wk 3",
       "month": "Dec",
-      "salesPct": 24.93,
-      "salesBags": 9436,
+      "salesPct": 28.45,
+      "salesBags": 10772,
       "prevSalesPct": 23.57,
       "prevSalesBags": 8924,
-      "weeklySales": 512,
-      "posBags": 509,
-      "corporateBags": 3,
-      "declinedBy": -7059
+      "weeklySales": 1848,
+      "posBags": 1834,
+      "corporateBags": 14,
+      "declinedBy": -5723
     }
   ]
 }

@@ -9,6 +9,8 @@ when its till (pos_config), product and Kenya-time order date fall inside a deal
   pos_monthly_offer (state 'active') — a product or a whole family, at one till or (config_id NULL) every till
       selling in that currency (e.g. the 6 Nov 2026 offer).
 Odoo holds the offers from November 2026 (FROM); older months stay in data/timed_offers_config.json.
+A Deals of the Week row on one Nairobi CBD till also counts at the other CBD tills (CBD_TILLS, from CBD_FROM):
+the four share one deal set (user, 15 Dec 2026).
 """
 import datetime as _dt
 import re
@@ -22,7 +24,7 @@ def ke_date(order="p"):
     return f"({order}.date_order AT TIME ZONE 'UTC' AT TIME ZONE 'Africa/Nairobi')::date"
 
 
-DEALS_SQL = """
+_WEEKLY_SQL = """
 SELECT 'W' || r.id AS src, r.config_id, b.product_id, COALESCE(l.family_id, pt.family_id) AS family_id,
        r.date_start, r.date_end, r.label, r.note, COALESCE(r.from_hub, false) AS hub,
        b.deal_incl::float AS deal_incl, b.was_incl::float AS was_incl
@@ -32,6 +34,35 @@ LEFT JOIN pos_weekly_deal_request_line l ON l.id = b.line_id
 JOIN product_product pp ON pp.id = b.product_id
 JOIN product_template pt ON pt.id = pp.product_tmpl_id
 WHERE r.state = 'approved' AND b.removed_on IS NULL AND l.removed_on IS NULL AND b.deal_incl < b.was_incl
+"""
+
+# Nairobi CBD shared Deals of the Week (user, 15 Dec 2026): from the regional lists on, Hilton, Starmall, KTDA
+# and Hazina share ONE Deals of the Week set, entered in Odoo on one CBD till. Each such row is copied to the
+# other CBD tills (same src, so it stays the same deal), so every rule below — deals_on, deal_on, campaigns,
+# on_offer_sql — counts the deal at all four. A Deals of the Week row is campaigns()' rule: a 'Deals of the
+# Week' label, or no label, several days, not a Bag of the Month note, and 5+ tills on the same dates.
+CBD_TILLS = ("HILTON", "STARMALL", "KTDA SHOP", "HAZINA")
+CBD_FROM = _dt.date(2026, 10, 25)
+_CBD_IN = "(" + ", ".join(f"'{t}'" for t in CBD_TILLS) + ")"
+_CBD_COPIES_SQL = f"""
+SELECT w.src, cc.id AS config_id, w.product_id, w.family_id, w.date_start, w.date_end, w.label, w.note, w.hub,
+       w.deal_incl, w.was_incl
+FROM ({_WEEKLY_SQL}) w
+JOIN pos_config wc ON wc.id = w.config_id AND UPPER(wc."name") IN {_CBD_IN}
+JOIN pos_config cc ON UPPER(cc."name") IN {_CBD_IN} AND cc.id <> w.config_id
+WHERE w.date_end >= DATE '{CBD_FROM}'
+  AND (COALESCE(w.label, '') ~* 'deals? of the week'
+       OR (COALESCE(w.label, '') = '' AND w.date_end > w.date_start
+           AND COALESCE(w.note, '') !~* 'bag of the month'
+           AND (SELECT COUNT(DISTINCT r2.config_id) FROM pos_weekly_deal_request r2
+                WHERE r2.state = 'approved' AND r2.date_start = w.date_start AND r2.date_end = w.date_end
+                  AND COALESCE(r2.label, '') = '') >= 5))
+"""
+
+DEALS_SQL = f"""
+{_WEEKLY_SQL}
+UNION ALL
+{_CBD_COPIES_SQL}
 UNION ALL
 SELECT 'M' || m.id, pc.id, pp.id, pt.family_id, m.date_start, m.date_end, 'Monthly offer', m.name, false,
        m.price_incl::float, NULL

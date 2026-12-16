@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deal of the Week: region-based vs shop-based — the guide</title>
+<style>
+  /* Self-contained: system fonts only, no external files (this doc goes to IT with the code). */
+  :root {
+    --bg: #f3f5f8; --surface: #ffffff; --ink: #18202c; --muted: #5a6577; --line: #dde2ea;
+    --accent: #0e7490; --accent-soft: #e0f2f6; --chip: #eef1f5;
+    --up: #047857; --down: #b91c1c; --warn-bg: #fff7e6; --warn-line: #f59e0b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141c; --surface: #161d28; --ink: #e6ebf2; --muted: #9aa6b8; --line: #263142;
+      --accent: #5ec8de; --accent-soft: #15303a; --chip: #1d2634;
+      --up: #34d399; --down: #f87171; --warn-bg: #2a2212; --warn-line: #f59e0b; color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.65 "Segoe UI", system-ui, sans-serif; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 16px 64px; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; }
+  @media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 16px; } nav { position: static !important; } }
+  header { grid-column: 1 / -1; }
+  .eyebrow { font: 600 12px/1 Consolas, ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: clamp(26px, 3.6vw, 38px); line-height: 1.15; margin: 10px 0 8px; }
+  .lede { color: var(--muted); max-width: 72ch; margin: 0; }
+  nav { position: sticky; top: 16px; align-self: start; font-size: 14px; }
+  nav ol { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--line); }
+  nav a { display: block; padding: 5px 12px; color: var(--muted); text-decoration: none; }
+  nav a:hover { color: var(--accent); }
+  main section { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px 24px; margin: 0 0 18px; scroll-margin-top: 16px; }
+  h2 { font-size: 21px; margin: 0 0 10px; }
+  h3 { font-size: 16px; margin: 18px 0 6px; }
+  p, li { max-width: 78ch; }
+  p { margin: 0 0 10px; }
+  ul, ol.steps { margin: 0 0 10px; padding-left: 22px; }
+  li { margin: 0 0 6px; }
+  code { font: 13px Consolas, ui-monospace, monospace; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 12px 0; }
+  .kpi { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; background: var(--bg); }
+  .kpi small { color: var(--muted); display: block; font-size: 12px; }
+  .kpi b { font-size: 22px; display: block; }
+  .up { color: var(--up); } .down { color: var(--down); }
+  .box { border-left: 4px solid var(--warn-line); background: var(--warn-bg); border-radius: 8px; padding: 10px 14px; margin: 12px 0; }
+  .box.info { border-color: var(--accent); background: var(--accent-soft); }
+  .tbl { overflow-x: auto; margin: 10px 0 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; }
+  td.n, th.n { text-align: right; }
+  tr.reg td { font-weight: 700; background: var(--chip); }
+  tr.sub td:first-child { padding-left: 24px; }
+  dl { margin: 0; } dt { font-weight: 700; margin-top: 10px; } dd { margin: 2px 0 0 0; color: var(--ink); max-width: 78ch; }
+  .muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Marketing Dashboard · Products · DoW: Region vs Shop</div>
+    <h1>Deal of the Week: region-based vs shop-based</h1>
+    <p class="lede">This guide explains the "DoW: Region vs Shop" page: the question it answers, how every number is counted,
+      what the results say, and what they do not say. Figures are from the build of 15 Dec 2026 (complete weeks to Sat 12 Dec).</p>
+  </header>
+
+  <nav aria-label="Sections">
+    <ol>
+      <li><a href="#question">1. The question</a></li>
+      <li><a href="#answer">2. The short answer</a></li>
+      <li><a href="#periods">3. The two periods</a></li>
+      <li><a href="#counting">4. How a DoW sale is counted</a></li>
+      <li><a href="#measures">5. The measures</a></li>
+      <li><a href="#kpis">6. Headline figures</a></li>
+      <li><a href="#waterfall">7. "Why did we move?" chart</a></li>
+      <li><a href="#weeks">8. Week by week, in pairs</a></li>
+      <li><a href="#regions">9. Regions and shops</a></li>
+      <li><a href="#cautions">10. Cautions</a></li>
+      <li><a href="#use">11. How to use the page</a></li>
+      <li><a href="#excel">11a. Excel export</a></li>
+      <li><a href="#tech">12. Technical notes</a></li>
+      <li><a href="#terms">13. Terms</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <section id="question">
+      <h2>1. The question</h2>
+      <p>Deal of the Week (DoW) started on 1 Sep 2026. Up to Sat 24 Oct, each shop had its <b>own list</b> of DoW bags
+        (shop-based). From Sun 25 Oct, Marketing set one list per <b>region</b> (region-based), held as deals in Odoo.</p>
+      <p>The page answers one question: <b>does region-based DoW sell more than shop-based DoW did?</b> It compares the
+        same number of weeks on each side, and it shows which regions and shops caused the change.</p>
+    </section>
+
+    <section id="answer">
+      <h2>2. The short answer</h2>
+      <ul>
+        <li>Region-based DoW sold <b class="up">22% more units per shop per week</b> (26.3 against 21.6) and
+          <b class="up">16% more units in total</b> (2,987 against 2,569).</li>
+        <li>The gain comes from <b>one region: Nairobi</b> (+737 units). Hilton alone gave +454.
+          Central also rose, but only because Nyeri joined.</li>
+        <li><b>Five of the seven regions sold less.</b> Website stopped DoW (−208 units). Mombasa, Kisumu, Meru and
+          Kitengela fell the most.</li>
+        <li>DoW's <b>share of bag sales rose only 0.4 points</b> (9.3% to 9.7%). Most of the unit gain came in the
+          Black Friday and festive weeks, when all sales rose.</li>
+        <li>The Nairobi gain depends on a counting rule for the four CBD shops (<a href="#cautions">section 10</a>).
+          Without that rule, region-based DoW is <b class="down">17% lower</b> per shop per week, not 22% higher.</li>
+      </ul>
+      <div class="box"><b>In one line:</b> region-based DoW works very well in Nairobi CBD, but not yet in the other regions.
+        The overall gain is real in units, small in share, and depends on how the CBD shops are counted.</div>
+    </section>
+
+    <section id="periods">
+      <h2>3. The two periods</h2>
+      <p>The region-based period has 7 complete Sunday–Saturday weeks so far. It is compared with the <b>7 shop-based weeks
+        just before the switch</b>.</p>
+      <div class="tbl"><table>
+        <tr><th></th><th>Dates</th><th class="n">Weeks</th><th class="n">DoW days</th><th class="n">Shop-days</th></tr>
+        <tr><td><b>Before</b> (shop-based)</td><td>Sun 6 Sep – Sat 24 Oct</td><td class="n">7</td><td class="n">49</td><td class="n">833</td></tr>
+        <tr><td><b>After</b> (region-based)</td><td>Sun 25 Oct – Sat 12 Dec</td><td class="n">7</td><td class="n">48</td><td class="n">794</td></tr>
+      </table></div>
+      <ul>
+        <li>The week of 30 Aug is not used: DoW started on Tue 1 Sep, so that week is not complete.</li>
+        <li>The page can also compare with the <b>best</b> 7 shop-based weeks. Shop-based DoW ran only 8 weeks, so the
+          best 7 weeks are the same as the 7 weeks before the switch. The two comparisons are the same.</li>
+        <li>No DoW deal ran on Sun 8 Nov (one wave ended on 7 Nov, the next started on 9 Nov). So "after" has 48 DoW days, not 49.</li>
+        <li>Each week the page gets older, "after" grows by one week, and "before" stays the 7 weeks to 24 Oct
+          (it cannot grow, because shop-based DoW had only 8 weeks).</li>
+      </ul>
+    </section>
+
+    <section id="counting">
+      <h2>4. How a DoW sale is counted</h2>
+      <p>A <b>DoW sale</b> is a single bag sold at its Deal of the Week price. A bag sold inside a combo counts as a
+        <b>Combo sale</b>, not as DoW. Sinza, Dar-es-Salaam and Uganda are not in this report (Kenya only).</p>
+      <h3>Before (to 24 Oct): the shop lists</h3>
+      <p>The page uses the Product Sales page's rule. A sale is DoW when the bag is on <b>that shop's</b> DoW list, in its
+        tier's weeks (Tier 1 = weeks 1–2 of the month, Tier 2 = week 3 on). The lists come from the dashboard's monthly
+        offer snapshots.</p>
+      <h3>After (from 25 Oct): the Odoo deals</h3>
+      <p>The page uses Marketing's Odoo rule. A sale is DoW when the till, the product and the day are inside an approved
+        "Deals of the Week" deal in Odoo (POS Requests → Deals). When two deals overlap, the <b>shortest</b> deal wins.</p>
+      <h3>Two extra rules</h3>
+      <ul>
+        <li><b>Power Deal first.</b> A bag that is also a Power Deal that month stays a Power Deal (Marketing's order).
+          This moved 156 units (KES 236,300) out of DoW in the "after" period.</li>
+        <li><b>Nairobi CBD shares one deal set.</b> Hilton, Starmall, KTDA and Hazina run one DoW list. Odoo holds it on one
+          CBD till, so a deal on any CBD till counts at all four. The Product Sales page counts it the same way since
+          15 Dec 2026. Marketing's own page does not, so it shows less DoW for these four shops.</li>
+      </ul>
+    </section>
+
+    <section id="measures">
+      <h2>5. The measures</h2>
+      <dl>
+        <dt>DoW units / DoW KES</dt>
+        <dd>The raw totals: bags sold as DoW and the money from them (including VAT, after discount).</dd>
+        <dt>Units per shop per week (the main measure)</dt>
+        <dd>DoW units ÷ shop-days that DoW ran × 7. It makes the periods fair when shops join or leave:
+          Website left DoW on 25 Oct and Nyeri joined on 9 Nov. Example: 2,987 units ÷ 794 shop-days × 7 = 26.3.</dd>
+        <dt>KES per shop per week</dt>
+        <dd>The same, with KES.</dd>
+        <dt>Share of bag sales</dt>
+        <dd>DoW KES ÷ all bag and combo sales at the shops that ran DoW, on the days they ran it. When all sales rise
+          (Black Friday, Christmas), DoW sales rise too, but the share stays the same. So the share removes most of the
+          festive lift and shows whether DoW grew <i>faster</i> than the rest of the shop.</dd>
+      </dl>
+    </section>
+
+    <section id="kpis">
+      <h2>6. Headline figures</h2>
+      <p>The five tiles at the top of the page. "After" is the big number; the change and "before" are under it.</p>
+      <div class="kpis">
+        <div class="kpi"><small>Units per shop per week</small><b>26.3</b><span class="up">+22.0%</span> <span class="muted">from 21.6</span></div>
+        <div class="kpi"><small>KES per shop per week</small><b>49,417</b><span class="up">+22.6%</span> <span class="muted">from 40,292</span></div>
+        <div class="kpi"><small>Share of bag sales</small><b>9.7%</b><span class="up">+0.4 pts</span> <span class="muted">from 9.3%</span></div>
+        <div class="kpi"><small>DoW units</small><b>2,987</b><span class="up">+16.3%</span> <span class="muted">from 2,569</span></div>
+        <div class="kpi"><small>DoW KES</small><b>5,605,300</b><span class="up">+16.9%</span> <span class="muted">from 4,794,700</span></div>
+      </div>
+      <p>The per-shop figures (+22%) rise more than the totals (+16%), because "after" has fewer shop-days: Website left,
+        and there was no DoW on 8 Nov.</p>
+      <p>The amber box under the tiles shows the same period <b>without</b> the CBD rule: 17.9 units per shop per week
+        (<span class="down">−17.1%</span>), 1,698 units, 7.9% of bag sales.</p>
+    </section>
+
+    <section id="waterfall">
+      <h2>7. The "Why did we move?" chart</h2>
+      <p>This is a <b>waterfall chart</b>. It starts at the "before" total (2,569 units). Each bar is one region's plus
+        (green) or minus (red), and the last bar is the "after" total (2,987). The bars add up exactly.</p>
+      <ul>
+        <li>The amber <b>Selling days</b> bar is the effect of 48 DoW days against 49 (−52 units).</li>
+        <li>Each region's bar is its "after" units minus its "before" units scaled to 48 days.</li>
+        <li>The bar in the amber frame is <b>the reason</b>: the biggest move in the same direction as the total.
+          The line under the chart names it and its top shops (★ = the shop went up).</li>
+        <li>Use <b>DoW units / DoW KES</b> to switch the measure. Hover a bar to see every shop in that region.</li>
+      </ul>
+      <div class="tbl"><table>
+        <tr><th>Step</th><th class="n">Units</th><th class="n">KES</th></tr>
+        <tr><td>Before (6 Sep – 24 Oct)</td><td class="n">2,569</td><td class="n">4,794,700</td></tr>
+        <tr><td>Selling days (48 vs 49)</td><td class="n down">−52</td><td class="n down">−97,851</td></tr>
+        <tr><td><b>Nairobi</b> (the reason)</td><td class="n up">+737</td><td class="n up">+1,263,441</td></tr>
+        <tr><td>Central</td><td class="n up">+62</td><td class="n up">+155,265</td></tr>
+        <tr><td>Rift Valley</td><td class="n down">−2</td><td class="n down">−2,445</td></tr>
+        <tr><td>Nairobi Metropolitan</td><td class="n down">−31</td><td class="n down">−118</td></tr>
+        <tr><td>Western &amp; Nyanza</td><td class="n down">−31</td><td class="n down">−43,084</td></tr>
+        <tr><td>Coastal</td><td class="n down">−57</td><td class="n down">−72,771</td></tr>
+        <tr><td>Website</td><td class="n down">−208</td><td class="n down">−391,837</td></tr>
+        <tr><td>After (25 Oct – 12 Dec)</td><td class="n">2,987</td><td class="n">5,605,300</td></tr>
+      </table></div>
+    </section>
+
+    <section id="weeks">
+      <h2>8. Week by week, in pairs</h2>
+      <p>This chart compares the <b>same number of weeks</b> on each side, as pairs: week 1 before the switch against
+        week 1 after it, week 2 against week 2, and so on. The label above each pair is the change. The table under the
+        chart lists the dates, the values and a total row for all 7 weeks.</p>
+      <div class="tbl"><table>
+        <tr><th>Pair</th><th>Before</th><th class="n">Units / shop-week</th><th>After</th><th class="n">Units / shop-week</th><th class="n">Change</th></tr>
+        <tr><td>Week 1</td><td>6–12 Sep</td><td class="n">8.7</td><td>25–31 Oct</td><td class="n">25.9</td><td class="n up">+197%</td></tr>
+        <tr><td>Week 2</td><td>13–19 Sep</td><td class="n">24.3</td><td>1–7 Nov</td><td class="n">20.8</td><td class="n down">−15%</td></tr>
+        <tr><td>Week 3</td><td>20–26 Sep</td><td class="n">24.2</td><td>8–14 Nov *</td><td class="n">24.2</td><td class="n up">0%</td></tr>
+        <tr><td>Week 4</td><td>27 Sep–3 Oct</td><td class="n">21.1</td><td>15–21 Nov</td><td class="n">20.6</td><td class="n down">−3%</td></tr>
+        <tr><td>Week 5</td><td>4–10 Oct</td><td class="n">26.5</td><td>22–28 Nov</td><td class="n">31.3</td><td class="n up">+18%</td></tr>
+        <tr><td>Week 6</td><td>11–17 Oct</td><td class="n">24.8</td><td>29 Nov–5 Dec</td><td class="n">29.0</td><td class="n up">+17%</td></tr>
+        <tr><td>Week 7</td><td>18–24 Oct</td><td class="n">21.6</td><td>6–12 Dec</td><td class="n">31.8</td><td class="n up">+47%</td></tr>
+        <tr class="reg"><td>All 7</td><td>6 Sep–24 Oct</td><td class="n">21.6</td><td>25 Oct–12 Dec</td><td class="n">26.3</td><td class="n up">+22%</td></tr>
+      </table></div>
+      <p class="muted">* DoW ran on 6 days that week (no deal on Sun 8 Nov). The per-shop-week figure allows for this.</p>
+      <h3>What the pairs say</h3>
+      <ul>
+        <li><b>Weeks 2 to 4 are flat or down.</b> In normal weeks, region-based DoW sold about the same as shop-based.</li>
+        <li><b>Weeks 5 to 7 are up.</b> These are the Black Friday and festive weeks (from 22 Nov).</li>
+        <li><b>Week 1 is not a fair pair.</b> 6–12 Sep was DoW's second week and its weakest full week (8.7).
+          It makes the +197% very large.</li>
+        <li>On <b>share of bag sales</b>, only 3 of 7 pairs went up. This supports the point above: much of the gain
+          follows the festive lift.</li>
+      </ul>
+      <h3>One region or one shop</h3>
+      <p>Use the picker above the chart to show one region or one shop. For a region or a shop, only <b>Units</b> and
+        <b>KES</b> are available. The data has no shop-days or bag sales per shop, so the per-shop-week and share buttons
+        are greyed out. The summary line names the region or shop: for example "Hilton: 7 of 7 paired weeks went up".</p>
+    </section>
+
+    <section id="regions">
+      <h2>9. Regions and shops</h2>
+      <p>The table "Regions and shops: 7 weeks before vs after" lists every region, with its shops under it. It shows units
+        and KES before and after, the change, and in how many of the 7 week pairs the after week sold more units.
+        Click a row to show its weeks in the chart.</p>
+      <div class="tbl"><table>
+        <tr><th>Region / shop</th><th class="n">Units before</th><th class="n">Units after</th><th class="n">Change</th><th class="n">KES change</th><th class="n">Weeks up</th></tr>
+        <tr class="reg"><td>Nairobi</td><td class="n">987</td><td class="n">1,703</td><td class="n up">+72.5%</td><td class="n up">+62.7%</td><td class="n">7 of 7</td></tr>
+        <tr class="sub"><td>Hilton</td><td class="n">495</td><td class="n">939</td><td class="n up">+89.7%</td><td class="n up">+81.4%</td><td class="n">7 of 7</td></tr>
+        <tr class="sub"><td>KTDA</td><td class="n">252</td><td class="n">363</td><td class="n up">+44.0%</td><td class="n up">+34.7%</td><td class="n">5 of 7</td></tr>
+        <tr class="sub"><td>Hazina</td><td class="n">116</td><td class="n">209</td><td class="n up">+80.2%</td><td class="n up">+67.2%</td><td class="n">6 of 7</td></tr>
+        <tr class="sub"><td>Starmall</td><td class="n">124</td><td class="n">192</td><td class="n up">+54.8%</td><td class="n up">+40.2%</td><td class="n">5 of 7</td></tr>
+        <tr class="reg"><td>Western &amp; Nyanza</td><td class="n">358</td><td class="n">320</td><td class="n down">−10.6%</td><td class="n down">−8.2%</td><td class="n">1 of 7</td></tr>
+        <tr class="sub"><td>Kisumu</td><td class="n">147</td><td class="n">104</td><td class="n down">−29.3%</td><td class="n down">−29.8%</td><td class="n">1 of 7</td></tr>
+        <tr class="sub"><td>Kisii</td><td class="n">111</td><td class="n">96</td><td class="n down">−13.5%</td><td class="n down">−9.6%</td><td class="n">2 of 7</td></tr>
+        <tr class="sub"><td>Kakamega</td><td class="n">54</td><td class="n">67</td><td class="n up">+24.1%</td><td class="n up">+33.6%</td><td class="n">4 of 7</td></tr>
+        <tr class="sub"><td>Busia</td><td class="n">46</td><td class="n">53</td><td class="n up">+15.2%</td><td class="n up">+22.2%</td><td class="n">4 of 7</td></tr>
+        <tr class="reg"><td>Rift Valley</td><td class="n">303</td><td class="n">295</td><td class="n down">−2.6%</td><td class="n down">−2.5%</td><td class="n">2 of 7</td></tr>
+        <tr class="sub"><td>Eldoret</td><td class="n">158</td><td class="n">161</td><td class="n up">+1.9%</td><td class="n down">−3.6%</td><td class="n">4 of 7</td></tr>
+        <tr class="sub"><td>Nakuru</td><td class="n">145</td><td class="n">134</td><td class="n down">−7.6%</td><td class="n down">−1.0%</td><td class="n">2 of 7</td></tr>
+        <tr class="reg"><td>Central</td><td class="n">211</td><td class="n">269</td><td class="n up">+27.5%</td><td class="n up">+41.6%</td><td class="n">6 of 7</td></tr>
+        <tr class="sub"><td>Nyeri (joined 9 Nov)</td><td class="n">0</td><td class="n">118</td><td class="n up">new</td><td class="n up">new</td><td class="n">5 of 7</td></tr>
+        <tr class="sub"><td>Meru</td><td class="n">154</td><td class="n">96</td><td class="n down">−37.7%</td><td class="n down">−33.4%</td><td class="n">1 of 7</td></tr>
+        <tr class="sub"><td>Nanyuki</td><td class="n">57</td><td class="n">55</td><td class="n down">−3.5%</td><td class="n up">+4.5%</td><td class="n">3 of 7</td></tr>
+        <tr class="reg"><td>Nairobi Metropolitan</td><td class="n">269</td><td class="n">233</td><td class="n down">−13.4%</td><td class="n down">−2.1%</td><td class="n">3 of 7</td></tr>
+        <tr class="sub"><td>Thika</td><td class="n">130</td><td class="n">130</td><td class="n">0.0%</td><td class="n up">+7.2%</td><td class="n">4 of 7</td></tr>
+        <tr class="sub"><td>Kitengela</td><td class="n">82</td><td class="n">58</td><td class="n down">−29.3%</td><td class="n down">−6.8%</td><td class="n">3 of 7</td></tr>
+        <tr class="sub"><td>Rongai</td><td class="n">57</td><td class="n">45</td><td class="n down">−21.1%</td><td class="n down">−17.2%</td><td class="n">3 of 7</td></tr>
+        <tr class="reg"><td>Coastal (Mombasa)</td><td class="n">229</td><td class="n">167</td><td class="n down">−27.1%</td><td class="n down">−20.8%</td><td class="n">4 of 7</td></tr>
+        <tr class="reg"><td>Website (left DoW 25 Oct)</td><td class="n">212</td><td class="n">0</td><td class="n down">−100%</td><td class="n down">−100%</td><td class="n">0 of 7</td></tr>
+        <tr class="reg"><td>All shops</td><td class="n">2,569</td><td class="n">2,987</td><td class="n up">+16.3%</td><td class="n up">+16.9%</td><td class="n">4 of 7</td></tr>
+      </table></div>
+      <h3>What the table says</h3>
+      <ul>
+        <li><b>Nairobi CBD is the whole story.</b> All four CBD shops rose, and Nairobi went up in all 7 week pairs.</li>
+        <li><b>Central rose only because of Nyeri.</b> Without Nyeri, Central fell from 211 to 151 units, mainly Meru (−38%).</li>
+        <li><b>Western &amp; Nyanza, Coastal and Nairobi Metropolitan fell.</b> Kisumu (−29%), Mombasa (−27%) and
+          Kitengela (−29%) lost the most. In these regions, one list for many shops may fit local demand less well than
+          each shop's own list did.</li>
+        <li><b>KES fell less than units</b> in most falling regions (for example Kitengela −29% units, −7% KES).
+          The region lists sold fewer, but dearer, bags there.</li>
+      </ul>
+      <p class="muted">"Weeks up" counts raw units, so for All shops it shows 4 of 7, while the chart's per-shop-week
+        measure shows 5 of 7. The difference is the shop-days (Website left).</p>
+    </section>
+
+    <section id="cautions">
+      <h2>10. Cautions: read before you quote a number</h2>
+      <ol class="steps">
+        <li><b>The CBD rule decides the answer.</b> With the shared CBD deal set, region-based is +22% per shop per week.
+          With each CBD till on its own Odoo deals, it is −17%. Confirm with Marketing that the four CBD shops really run
+          one list before you quote the +22%.</li>
+        <li><b>The two periods use different counting rules.</b> "Before" uses the shop lists; "after" uses the Odoo deals.
+          For the same December days, the shop-list rule finds 497 DoW units and the Odoo rule finds 914. Part of the
+          rise can come from the change of rule, not from more selling.</li>
+        <li><b>The festive season is in "after" only.</b> Black Friday and December are in the region-based weeks.
+          The share of bag sales (+0.4 pts) is the fairest measure here; it shows a small gain.</li>
+        <li><b>Week 1 of "before" was a launch week.</b> DoW was one week old, so that pair overstates the gain.</li>
+        <li><b>The shop mix changed.</b> Website left and Nyeri joined. The per-shop-week measure allows for this;
+          the raw totals do not.</li>
+        <li><b>Power Deal first.</b> 156 units that were both DoW and Power Deal count as Power Deal.
+          With "DoW first", the after figures would be higher.</li>
+        <li><b>Seven weeks is a short time.</b> One strong week (Hilton sold 276 in 22–28 Nov) moves the result a lot.</li>
+      </ol>
+    </section>
+
+    <section id="use">
+      <h2>11. How to use the page</h2>
+      <ol class="steps">
+        <li>Open the dashboard and click <b>Products → DoW: Region vs Shop</b>.</li>
+        <li>Read the title and the five tiles for the overall result.</li>
+        <li>Read the amber box. It gives the result without the CBD rule.</li>
+        <li>In "Why did we move?", click <b>DoW KES</b> to see the money view. Hover a region bar to see its shops.</li>
+        <li>In "Week by week", pick a measure. Use <b>Share of bag sales</b> to remove the festive lift.</li>
+        <li>Pick a region or a shop in the drop-down to see its own week pairs.</li>
+        <li>In "Regions and shops", click a row to send it to the chart.</li>
+      </ol>
+      <div class="box info">The page does not get new weeks by itself. Refresh only remakes the Excel file from the page.
+        To get new weeks, rebuild the page (<a href="#tech">section 12</a>).</div>
+    </section>
+
+    <section id="excel">
+      <h2>11a. Excel export</h2>
+      <p>Click <b>Excel</b> at the top right of the page (next to Refresh). The file <code>dow_region_vs_shop.xlsx</code>
+        has the same numbers as the page, in five sheets:</p>
+      <div class="tbl"><table>
+        <tr><th>Sheet</th><th>What is in it</th></tr>
+        <tr><td>Summary</td><td>Before, after and change for every measure; the same with each CBD till on its own deals; the dates.</td></tr>
+        <tr><td>Waterfall</td><td>The steps of "Why did we move?", in units and KES.</td></tr>
+        <tr><td>Week pairs</td><td>Week 1–7 before vs after, for all five measures, with a total row.</td></tr>
+        <tr><td>Regions and shops</td><td>Each region and shop: units and KES before and after, change, weeks up.</td></tr>
+        <tr><td>Weekly detail</td><td>One row per week, region and shop (DoW units and KES), from 30 Aug. Use it for your own pivot tables.</td></tr>
+      </table></div>
+      <p class="muted">In Summary, the change for "Share of bag sales" is in points (after minus before), shown with a % sign.</p>
+    </section>
+
+    <section id="tech">
+      <h2>12. Technical notes</h2>
+      <dl>
+        <dt>Files</dt>
+        <dd><code>html/dow_region_vs_shop.html</code>: the page, with its data inside it (a static page).<br>
+            <code>dashboard_pages.json</code>: the menu entry "DoW: Region vs Shop" (order 6.6).<br>
+            <code>generators/dow_region_vs_shop.py</code>: reads the data out of the page (no database call) and writes
+            <code>data/dow_region_vs_shop_export.xlsx</code>. Refresh runs it. <code>streamlit_app.py</code> (<code>_EXPORTS</code>)
+            shows the Excel button.</dd>
+        <dt>Where the data comes from</dt>
+        <dd>The script <code>sql/dow_region_vs_shop.py</code> in the <b>Denri-dashboard</b> repo, not in this repo.
+          It reads Odoo till sales, the monthly offer snapshots (<code>lib/offer_status</code> in Denri-dashboard),
+          Odoo's weekly deal requests and this repo's <code>data/deals_kenya.csv</code> (Power Deals).
+          Its page template is <code>sql/dow_region_vs_shop.html</code> in the same repo.</dd>
+        <dt>To rebuild with new weeks</dt>
+        <dd>
+          <ol class="steps">
+            <li>Open a terminal in the Denri-dashboard folder.</li>
+            <li>Run <code>python sql/dow_region_vs_shop.py OUT_DIR</code>, with an output folder of your choice.</li>
+            <li>Copy <code>OUT_DIR/dow_region_vs_shop.html</code> to <code>Marketing_dashboard/html/</code>.</li>
+            <li>In the dashboard, open the page and click <b>Refresh</b>. This remakes the Excel file.</li>
+          </ol>
+          Options: <code>--no-cbd-share</code> counts each CBD till on its own deals; <code>--dow-first</code> counts a
+          bag that is both DoW and Power Deal as DoW.</dd>
+        <dt>Checks in the script</dt>
+        <dd>Each window equals the sum of its weeks, and each waterfall adds up exactly (then + steps = now).
+          The script stops if either check fails.</dd>
+        <dt>Not in the IT copy</dt>
+        <dd>The page is not in the Weekly Dashboard view, so <code>scripts/export_it.py</code> does not copy it.</dd>
+      </dl>
+    </section>
+
+    <section id="terms">
+      <h2>13. Terms</h2>
+      <dl>
+        <dt>Shop-based DoW</dt><dd>Each shop had its own DoW list (1 Sep – 24 Oct 2026).</dd>
+        <dt>Region-based DoW</dt><dd>One DoW list per region, set as deals in Odoo (from 25 Oct 2026).</dd>
+        <dt>Cut-over date</dt><dd>The day the method changed: Sun 25 Oct 2026.</dd>
+        <dt>Shop-day</dt><dd>One shop running DoW on one day. 17 shops × 7 days = 119 shop-days in a full week.</dd>
+        <dt>Paired comparison</dt><dd>Week N before against week N after, so both sides have the same number of weeks.</dd>
+        <dt>Waterfall chart</dt><dd>A chart that walks from one total to another, one plus or minus bar at a time.</dd>
+        <dt>Power Deal</dt><dd>A monthly Kenya offer. A bag that is a Power Deal and a DoW bag counts as Power Deal.</dd>
+        <dt>CBD shared deal set</dt><dd>Hilton, Starmall, KTDA and Hazina run one DoW list, held on one CBD till in Odoo.</dd>
+      </dl>
+    </section>
+  </main>
+</div>
+</body>
+</html>

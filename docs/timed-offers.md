@@ -33,6 +33,11 @@ read by `lib/odoo_deals.py`:
   its price before the deal (`deal_incl < was_incl` — 31 such lines in Nov sold at the normal price).
 - `pos_monthly_offer` (state `active`) — a product or a whole family at one till, or at every till of that currency
   when `config_id` is empty (the 6 Nov 2026 offer).
+- **CBD shared deals (from 25 Oct 2026, user's rule).** The Nairobi CBD shops — HILTON, STARMALL, KTDA SHOP,
+  HAZINA — share one Deal of the Week set. Odoo often holds the request at one CBD till only, so `DEALS_SQL`
+  (`_CBD_COPIES_SQL`) copies every Deal-of-the-Week row at a CBD till to the other three. Other deals (Bag of the
+  Month, Final Takeover, monthly offers) are not copied. Denri-dashboard's Product Sales uses the same rule
+  (`offer_status.dow_runs`).
 
 **The on-offer rule** (the same on Bags on Offer): a till line is on offer when its **till** (`pos_config`), **product**
 (`product_id`, the exact colour) and **Kenya-time day** (`date_order AT TIME ZONE 'UTC' AT TIME ZONE 'Africa/Nairobi'`)
