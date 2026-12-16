@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DoW poster folders — the rules</title>
+<style>
+  /* Self-contained: system fonts only, no external files. Same look as dow-region-vs-shop.html. */
+  :root {
+    --bg: #f3f5f8; --surface: #ffffff; --ink: #18202c; --muted: #5a6577; --line: #dde2ea;
+    --accent: #0e7490; --chip: #eef1f5; --warn-bg: #fff7e6; --warn-line: #f59e0b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141c; --surface: #161d28; --ink: #e6ebf2; --muted: #9aa6b8; --line: #263142;
+      --accent: #5ec8de; --chip: #1d2634; --warn-bg: #2a2212; --warn-line: #f59e0b; color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.65 "Segoe UI", system-ui, sans-serif; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 28px 16px 64px; }
+  .eyebrow { font: 600 12px/1 Consolas, ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: clamp(26px, 3.6vw, 36px); line-height: 1.15; margin: 10px 0 8px; }
+  .lede { color: var(--muted); max-width: 72ch; margin: 0 0 20px; }
+  section { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px 24px; margin: 0 0 18px; }
+  h2 { font-size: 20px; margin: 0 0 10px; }
+  p, li { max-width: 80ch; }
+  p { margin: 0 0 10px; }
+  ol, ul { margin: 0 0 10px; padding-left: 22px; }
+  li { margin: 0 0 6px; }
+  code { font: 13px Consolas, ui-monospace, monospace; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+  pre { font: 13px/1.5 Consolas, ui-monospace, monospace; background: var(--chip); padding: 12px 14px; border-radius: 8px; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { color: var(--muted); font-weight: 600; }
+  .warn { background: var(--warn-bg); border-left: 4px solid var(--warn-line); padding: 10px 14px; border-radius: 6px; }
+  .cols { columns: 2 260px; column-gap: 28px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Deal of the Week · poster folders</div>
+  <h1>How a poster folder becomes DoW data</h1>
+  <p class="lede">Before the DoW lists began (September 2026), Marketing ran "Denri's Weekly Hot Picks": one poster of bags per shop.
+    The posters are not in Odoo. This page gives the rules that turn one folder of posters into rows of the poster register, so that the
+    DoW report counts them. The first folder was "9th jan" (deal 11–24 Jan 2026).</p>
+
+  <section>
+    <h2>1. The rules</h2>
+    <ol>
+      <li><strong>One folder = one deal.</strong> The folder name is the post date: "9th jan" = Friday 9 January 2026.
+        The year is 2026 unless the folder name gives another year.</li>
+      <li><strong>Start:</strong> the deal starts on the first Sunday after the share date (Fri 9 Jan → Sun 11 Jan; shared on a Sunday → the next Sunday).</li>
+      <li><strong>End:</strong> the deal runs 2 weeks, Sunday to Saturday. It ends on the second Saturday (→ Sat 24 Jan).
+        Leave <code>deal_start</code> and <code>deal_end</code> empty: the report sets them from the share date by rules 2 and 3.
+        Fill them only when Marketing gives other dates. Other dates are not refused, but the check compares them with the Odoo till prices (rule 9),
+        and you must tell Marketing when the till does not agree.</li>
+      <li><strong>One poster = one location.</strong> Use the shop keys of the DoW lists:
+        HAZINA, STARMALL, HILTON, KTDA, THIKA, KITENGELA, RONGAI, MERU, NANYUKI, NYERI, ELDORET, NAKURU, BUSIA, KAKAMEGA, KISUMU, KISII, MOMBASA, WEBSITE.</li>
+      <li><strong>A city-centre poster ("CBD stores" or "Nairobi Town stores") = the shops whose addresses are printed on it</strong>, one set of rows per shop.
+        Jan–5 Mar: Hazina, Starmall, Hilton (KTDA had its own poster). From 26 Mar: Hazina, Starmall, Hilton and KTDA.
+        Two posters for one shop in one folder (a reprint): use every bag on either poster (confirmed 16 Dec 2026). A shop with no poster ran no deal.</li>
+      <li><strong>One row per shop per bag.</strong> <code>poster_name</code> = the name printed on the poster. <code>family</code> = the Odoo bag family
+        (all colours as one, for example "Man bag" → <code>MAN BAG</code>). <code>was</code> = the struck-through or "Was" price; <code>now</code> = the green or "NOW" price.</li>
+      <li><strong>Unknown name:</strong> leave <code>family</code> empty and run the check (section 3). It lists the families that sold at the poster "now" price
+        during the deal and at the "was" price after it. Take the top one and confirm it with Marketing ("Laptop backpack" = <code>CODE 3</code> was found this way).</li>
+      <li><strong>What counts:</strong> single-bag sales of the poster bags at the poster shop, on every day of the deal. A bag sold in a combo is a combo sale, not DoW.
+        A poster shop with no sale in the deal is taken as closed.</li>
+      <li><strong>Date check (Odoo):</strong> the check prints the Odoo till span: the days when most poster-bag units sold at the poster "now" price,
+        as the receipts were printed. The rule's end day must match the end of that span. In the check's price table, the deal weeks must sell mostly at the "now" price. If the "now" price was already there
+        weeks before, the posters only advertised it. The report keeps the rule dates and prints the Odoo till span next to each deal where it differs. The report then shows "no lift" for that deal (January: 69.6 bags per shop-week before, 64.4 during, 45.8 after).</li>
+      <li><strong>Limits:</strong> a poster deal must end before 30 Aug 2026 (the DoW lists start there), must be whole Sunday–Saturday weeks,
+        and must not overlap another folder. These are the only rules that stop the build; date differences only give a warning.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>2. The poster register</h2>
+    <p>File: <code>Marketing_dashboard/data/dow_posters.csv</code>. One row per shop per poster bag:</p>
+    <pre>folder,posted,deal_start,deal_end,shop,poster_name,family,was,now
+9th jan,2026-01-09,,,THIKA,Laptop backpack,CODE 3,2100,1700</pre>
+    <p>The DoW report (<code>Denri-dashboard/sql/dow_region_vs_shop.py</code>) reads every folder in it. Each folder becomes a "Hot Picks" deal in the
+      "Best shop-based DoW 1–4" filter and in the deal ranking table.</p>
+  </section>
+
+  <section>
+    <h2>3. Procedure for a new folder</h2>
+    <ol>
+      <li>Put the folder in Downloads. Give Claude its path.</li>
+      <li>Claude reads each poster and adds its rows to the register, by the rules in section 1.</li>
+      <li>Run the check from the Denri-dashboard folder:
+        <pre>python sql/dow_poster_check.py "9th jan"</pre></li>
+      <li>Fill each empty <code>family</code> from the check's list, then confirm it with Marketing.</li>
+      <li>Run the check again. Continue only when it says <code>Rule check: OK</code>. Read each WARNING and tell Marketing about it.</li>
+      <li>Rebuild the report, copy the page, and rebuild the Excel export:
+        <pre>python sql/dow_region_vs_shop.py &lt;output folder&gt;
+copy &lt;output folder&gt;\dow_region_vs_shop.html  Marketing_dashboard\html\
+python Marketing_dashboard\generators\dow_region_vs_shop.py</pre></li>
+      <li>Open the page. Select "Best shop-based DoW 1–4". Read the deal ranking table and its baseline line.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>4. Poster names already matched</h2>
+    <p>Use these again. Add a new name when Marketing confirms it.</p>
+    <div class="cols">
+      <table>
+        <thead><tr><th>Poster name</th><th>Odoo family</th></tr></thead>
+        <tbody>
+          <tr><td>Laptop backpack</td><td><code>CODE 3</code></td></tr>
+          <tr><td>Man bag</td><td><code>MAN BAG</code></td></tr>
+          <tr><td>Big man bag</td><td><code>BIG MAN BAG</code></td></tr>
+          <tr><td>Neo man bag</td><td><code>NEO MAN</code></td></tr>
+          <tr><td>Standard travel</td><td><code>TRAVEL</code></td></tr>
+          <tr><td>Bonita travel</td><td><code>BONITA</code></td></tr>
+          <tr><td>Liam travel</td><td><code>LIAM</code></td></tr>
+          <tr><td>Gym bag</td><td><code>GYM BAG</code></td></tr>
+          <tr><td>Antitheft backpack</td><td><code>ANTITHEFT</code></td></tr>
+          <tr><td>Doublepress backpack</td><td><code>DOUBLE PRESS</code></td></tr>
+          <tr><td>Cairo backpack</td><td><code>CAIRO BP</code></td></tr>
+          <tr><td>Moon bag</td><td><code>MOON BAG</code></td></tr>
+          <tr><td>Butterfly sling</td><td><code>BUTTERFLY SLING</code></td></tr>
+        </tbody>
+      </table>
+      <table>
+        <thead><tr><th>Poster name</th><th>Odoo family</th></tr></thead>
+        <tbody>
+          <tr><td>Oval handbag</td><td><code>OVAL HANDBAG</code></td></tr>
+          <tr><td>Aurora handbag</td><td><code>AURORA</code></td></tr>
+          <tr><td>Cathy handbag</td><td><code>CATHY HANDBAG</code></td></tr>
+          <tr><td>Claire handbag</td><td><code>CLAIRE HANDBAG</code></td></tr>
+          <tr><td>Sierra handbag</td><td><code>SIERRA HANDBAG</code></td></tr>
+          <tr><td>Lola handbag</td><td><code>LOLA</code></td></tr>
+          <tr><td>Jamela handbag</td><td><code>JAMELA</code></td></tr>
+          <tr><td>Elyse handbag</td><td><code>ELYSE</code></td></tr>
+          <tr><td>Zuri handbag</td><td><code>ZURI</code></td></tr>
+          <tr><td>Skye handbag</td><td><code>SKYE HB</code></td></tr>
+          <tr><td>Avana</td><td><code>AVANA HB</code></td></tr>
+          <tr><td>Avana sling</td><td><code>AVANA HB</code></td></tr>
+          <tr><td>Nizana</td><td><code>NIZANA</code></td></tr>
+          <tr><td>Trecento</td><td><code>TRECENTO</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Added from the "to share" folders and confirmed by the user on 16 Dec 2026. A poster price that does not match the other posters of the same bag is checked against the Odoo till (4 Jun Kisumu Belt bag: printed 1600/1200, the till sold at 1,000, so the row uses 1400/1000).</p>
+    <div class="cols">
+      <table>
+        <thead><tr><th>Poster name</th><th>Odoo family</th></tr></thead>
+        <tbody>
+          <tr><td>Kate sling</td><td><code>KATE</code></td></tr>
+          <tr><td>Mini umbra</td><td><code>MINI UMBRA</code></td></tr>
+          <tr><td>Remi backpack</td><td><code>REMI</code></td></tr>
+          <tr><td>Fayola messenger</td><td><code>FAYOLA</code></td></tr>
+          <tr><td>Fabela travel</td><td><code>FABELA</code></td></tr>
+          <tr><td>Kai backpack</td><td><code>KAI</code></td></tr>
+          <tr><td>Pioneer backpack</td><td><code>PIONEER</code></td></tr>
+          <tr><td>Prime backpack</td><td><code>PRIME</code></td></tr>
+          <tr><td>Zelus backpack</td><td><code>ZELUS</code></td></tr>
+          <tr><td>Mega backpack</td><td><code>MEGA</code></td></tr>
+          <tr><td>Monah backpack</td><td><code>MONAH BP</code></td></tr>
+          <tr><td>Briefcase</td><td><code>BRIEF CASE</code></td></tr>
+          <tr><td>Jade briefcase</td><td><code>JADE</code></td></tr>
+          <tr><td>Feroz briefcase</td><td><code>FEROZ</code></td></tr>
+          <tr><td>Reo travel</td><td><code>REO TRAVEL</code></td></tr>
+          <tr><td>Kaz travel</td><td><code>KAZ</code></td></tr>
+          <tr><td>Jumbo travel</td><td><code>JUMBO</code></td></tr>
+          <tr><td>Safiri travel</td><td><code>SAFIRI TRAVEL</code></td></tr>
+          <tr><td>Sarai travel</td><td><code>SARAI</code></td></tr>
+          <tr><td>Taji travel</td><td><code>TAJI</code></td></tr>
+          <tr><td>Pocket travel</td><td><code>POCKET TRAVEL</code></td></tr>
+          <tr><td>Luna man bag</td><td><code>LUNA</code></td></tr>
+          <tr><td>Zane man bag</td><td><code>ZANE MAN</code></td></tr>
+        </tbody>
+      </table>
+      <table>
+        <thead><tr><th>Poster name</th><th>Odoo family</th></tr></thead>
+        <tbody>
+          <tr><td>Mini man bag</td><td><code>MINI MANBAG</code></td></tr>
+          <tr><td>Don man bag</td><td><code>DON</code></td></tr>
+          <tr><td>Aria sling</td><td><code>ARIA SLING</code></td></tr>
+          <tr><td>Ace sling</td><td><code>ACE</code></td></tr>
+          <tr><td>Belt bag</td><td><code>BELT BAG</code></td></tr>
+          <tr><td>Wash bag</td><td><code>WASHBAG</code></td></tr>
+          <tr><td>Zipped lunch bag</td><td><code>ZIPPED LUNCHSET</code></td></tr>
+          <tr><td>Lunch set</td><td><code>LUNCHSET</code></td></tr>
+          <tr><td>School bag</td><td><code>SCHOOL BAG</code></td></tr>
+          <tr><td>Baby bag</td><td><code>BABY BAG</code></td></tr>
+          <tr><td>Zoezi bag</td><td><code>ZOEZI</code></td></tr>
+          <tr><td>Mini zuri</td><td><code>MINI ZURI</code></td></tr>
+          <tr><td>Amaya handbag</td><td><code>AMAYA</code></td></tr>
+          <tr><td>College handbag</td><td><code>COLLEGE HB</code></td></tr>
+          <tr><td>Imani handbag</td><td><code>IMANI</code></td></tr>
+          <tr><td>Karina handbag</td><td><code>KARINA</code></td></tr>
+          <tr><td>Cess handbag</td><td><code>CESS</code></td></tr>
+          <tr><td>Mandy handbag</td><td><code>MANDY HB</code></td></tr>
+          <tr><td>Leila handbag</td><td><code>LEILA</code></td></tr>
+          <tr><td>Cosmo backpack</td><td><code>COSMO</code></td></tr>
+          <tr><td>Tyler backpack</td><td><code>TYLER</code></td></tr>
+          <tr><td>Scooby backpack</td><td><code>SCOOBY</code></td></tr>
+          <tr><td>Modern backpack</td><td><code>CODE 9</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>5. How to read the result</h2>
+    <p class="warn">A poster deal with the shop's best sellers gets a high rate even when the deal did nothing. Always read the baseline line
+      under the deal ranking table: poster bags per shop-week in the week before, during and the week after. If "during" is not above "before",
+      the deal shows strong bags, not a DoW effect.</p>
+  </section>
+</div>
+</body>
+</html>
