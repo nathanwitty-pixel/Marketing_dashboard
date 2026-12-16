@@ -54,6 +54,10 @@ def rows(D):
         summ += [[], ["Without the CBD shared deal set (each CBD till on its own Odoo deals)", "", "", ""]]
         summ += [[name, bef[k], alt[k], (alt[k] - bef[k]) if k == "share" else pct(alt[k], bef[k])]
                  for name, k in measures if k in alt]
+    best = W.get("best")
+    if best and best.get("weeks") != bef.get("weeks"):
+        summ += [[], [f"Against the best {D['weeksN']} shop-based weeks (weeks of {', '.join(best['weeks'])})", "", "", ""]]
+        summ += [[name, best[k], aft[k], (aft[k] - best[k]) if k == "share" else pct(aft[k], best[k])] for name, k in measures]
     summ += [[], ["Before", f"{bef['start']} to {bef['end']} (shop-based)", "", ""],
              ["After", f"{aft['start']} to {aft['end']} (region-based)", "", ""],
              ["Built", D["built"], "", ""],
@@ -115,6 +119,37 @@ def rows(D):
                             w["days"], reg, shop, v["units"], v["kes"]])
     out["Weekly detail"] = (["Week start", "Week end", "Period", "DoW days that week", "Region", "Shop",
                              "DoW units", "DoW KES"], det)
+
+    # Bags: all shops, then each shop; per window units, bag shop-days on DoW, units per shop-week, stock.
+    if D.get("bags"):
+        wins = [("Best 7", "best"), ("Before", "before"), ("After", "region")]
+        rate = lambda u, sd: u / sd * 7 if sd else 0  # noqa: E731
+        cols = ["Bag", "Region", "Shop"] + [f"{n} {c}" for n, _ in wins
+                                           for c in ("units", "shop-days", "per shop-week", "stock at week starts")]
+        cols += ["Change vs best", "Change vs before"]
+        br = []
+        for b in D["bags"]:
+            shops = sorted({s for _, k in wins for s in b[k].get("byShop", {})})
+            for shop in [None] + shops:
+                r = [b["bag"], D.get("shopRegion", {}).get(shop, "") if shop else "", shop or "All shops"]
+                rates = {}
+                for _, k in wins:
+                    x = b[k]
+                    u, sd, st = ((x["units"], x["shopDays"], (x.get("stock") or [0])[0]) if shop is None else
+                                 (lambda v: (v[0], v[2], v[3] if len(v) > 3 else 0))(x.get("byShop", {}).get(shop, [0, 0, 0])))
+                    rates[k] = rate(u, sd)
+                    r += [u, sd, rates[k], st]
+                r += [pct(rates["region"], rates["best"]), pct(rates["region"], rates["before"])]
+                br.append(r)
+        out["Bags"] = (cols, br)
+
+    if D.get("year"):
+        rank = {w["start"]: i for i, w in enumerate(sorted(D["year"], key=lambda w: -w["unitsPerShopWeek"]), 1)}
+        era = lambda w: "Region-based DoW" if w["start"] >= aft["start"] else "Shop-based DoW" if w["start"] >= D["weeks"][0]["start"] else "No DoW yet"  # noqa: E731
+        out["Year (all bag sales)"] = (["Week start", "Week end", "Shops", "Bag units", "Bag KES", "Units per shop-week",
+                                        "KES per shop-week", "Rank", "Period"],
+                                       [[w["start"], w["end"], w["shops"], w["units"], w["kes"], w["unitsPerShopWeek"],
+                                         w["kesPerShopWeek"], rank[w["start"]], era(w)] for w in D["year"]])
     return out
 
 
