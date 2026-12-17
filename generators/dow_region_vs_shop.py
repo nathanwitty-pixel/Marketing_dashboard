@@ -213,7 +213,7 @@ def rows(D):
         per.sort(key=lambda p: -p["ups"])
         used, top = set(), set()
         for p in per:
-            if len(top) < D["weeksN"] and not p["wk"] & used:
+            if len(top) < D["weeksN"] and p["end"] < aft["start"] and not p["wk"] & used:   # benchmark: before the switch
                 top.add(p["start"])
                 used |= p["wk"]
         deal_at = {w["start"]: f"Shop-based DoW deal {i // 2 + 1}" for i, w in enumerate(w for w in D["weeks"] if w["era"] == "shop") if i % 2 == 0}
@@ -245,6 +245,22 @@ def rows(D):
                                     "Same bags sell anyway, per shop-week", "Lift per shop-week", "These bags, all sales per shop-week"], mix)
 
     if D.get("year"):
+        # Months and quarters (user, 17 Dec), the page's rule: a Sun-Sat week counts in its Wednesday's month.
+        import datetime as _dt
+        grp = {}
+        for w in (w for w in D["year"] if w["shopDays"]):
+            m = _dt.date.fromisoformat(w["start"]) + _dt.timedelta(days=3)
+            for key in ((0, m.year, m.month, m.strftime("%B")), (1, m.year, (m.month - 1) // 3 + 1, f"Q{(m.month - 1) // 3 + 1}")):
+                g = grp.setdefault(key, [0, 0.0, 0.0, 0])
+                g[0] += 1; g[1] += w["units"]; g[2] += w["kes"]; g[3] += w["shopDays"]  # noqa: E702
+        mq = [[k[3], n, u, u / sd * 7 if sd else 0, kes / sd * 7 if sd else 0] for k, (n, u, kes, sd) in sorted(grp.items())]
+        for kind in (0, 1):
+            part = [r for (k, _v), r in zip(sorted(grp.items()), mq) if k[0] == kind]
+            best = max(part, key=lambda r: r[3])
+            for r in part:
+                r.append("Best" if r is best else "")
+        out["Months and quarters"] = (["Month / quarter", "DoW weeks", "DoW units (single bags)", "Units per shop-week",
+                                       "KES per shop-week", "Best"], mq)
         rank = {w["start"]: i for i, w in enumerate(sorted((w for w in D["year"] if w["shopDays"]), key=lambda w: -w["unitsPerShopWeek"]), 1)}
         jan = {w["start"] for w in D.get("posterWeeks", [])}
         era = lambda w: "Region-based DoW" if w["start"] >= aft["start"] else "Shop-based DoW" if w["start"] >= D["weeks"][0]["start"] else "Hot Picks (shop-based)" if w["start"] in jan else "No DoW"  # noqa: E731
@@ -275,6 +291,7 @@ def write(D, path=EXPORT_XLSX, D3=None):
           for r in data:
               ws.append(r)
           ws.freeze_panes = "A2"
+          ws.auto_filter.ref = ws.dimensions   # Excel's filter arrows on the header row
           for j, col in enumerate(cols, 1):
               low = col.lower()
               fmt = ("0.0%" if "change" in low or "share" in low and "kes" not in low
