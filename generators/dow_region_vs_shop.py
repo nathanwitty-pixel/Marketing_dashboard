@@ -8,7 +8,9 @@ writes the Excel export the dashboard's Excel button serves (streamlit_app.py _E
 Guide: docs/dow-region-vs-shop.html.
 
 Sheets: Summary, Waterfall, Week pairs, Regions and shops, Weekly detail, Bags, Deal by deal (with the
-best shop-based DoW deals from January), Best 2-week periods, Year (DoW units).
+best shop-based DoW deals from January), Best 2-week periods, Bag mix and lift, Year (DoW units).
+The page's toggle (CODE 3, MAN BAG, ANTITHEFT left out) is the second data block `const D3 = {...}`: the
+same sheets again, named "No3 ..." with amber tabs (Excel has no toggle that swaps a whole workbook).
 """
 import json
 import os
@@ -29,6 +31,13 @@ def load(html_path=HTML):
     if not m:
         raise SystemExit("dow_region_vs_shop.html has no `const D = {...};` data block")
     return json.loads(m.group(1))
+
+
+def load_no3(html_path=HTML):
+    """The toggle's data D3 (CODE 3, MAN BAG, ANTITHEFT left out), or None for an older page."""
+    with open(html_path, encoding="utf-8") as f:
+        m = re.search(r"const D3 = (\{.*?\}), NO3", f.read(), re.S)
+    return json.loads(m.group(1)) if m else None
 
 
 def pct(a, b):
@@ -246,7 +255,7 @@ def rows(D):
     return out
 
 
-def write(D, path=EXPORT_XLSX):
+def write(D, path=EXPORT_XLSX, D3=None):
     from openpyxl import Workbook
     from openpyxl.styles import Font, PatternFill
     from openpyxl.utils import get_column_letter
@@ -254,36 +263,41 @@ def write(D, path=EXPORT_XLSX):
     wb = Workbook()
     wb.remove(wb.active)
     bold, head = Font(bold=True), PatternFill("solid", fgColor="DDE7F0")
-    for name, (cols, data) in rows(D).items():
-        ws = wb.create_sheet(name)
-        ws.append(cols)
-        for c in ws[1]:
-            c.font, c.fill = bold, head
-        for r in data:
-            ws.append(r)
-        ws.freeze_panes = "A2"
-        for j, col in enumerate(cols, 1):
-            low = col.lower()
-            fmt = ("0.0%" if "change" in low or "share" in low and "kes" not in low
-                   else "#,##0.0" if "shop-week" in low or "per week" in low else "#,##0")
-            for (c,) in ws.iter_rows(min_row=2, min_col=j, max_col=j):
-                if isinstance(c.value, float) or isinstance(c.value, int):
-                    c.number_format = fmt
-            width = max([len(str(col))] + [len(str(r[j - 1])) for r in data if len(r) >= j]) + 2
-            ws.column_dimensions[get_column_letter(j)].width = min(width, 48)
-        for r in ws.iter_rows(min_row=2):
-            if r[0].value in ("Region", "All shops") or str(r[0].value).startswith(("All ", "Before:", "After:")):
-                for c in r:
-                    c.font = bold
+    sets = [("", D)] + ([("No3 ", D3)] if D3 else [])
+    for pre, X in sets:
+        for name, (cols, data) in rows(X).items():
+          ws = wb.create_sheet((pre + name)[:31])
+          if pre:
+              ws.sheet_properties.tabColor = "F59E0B"
+          ws.append(cols)
+          for c in ws[1]:
+              c.font, c.fill = bold, head
+          for r in data:
+              ws.append(r)
+          ws.freeze_panes = "A2"
+          for j, col in enumerate(cols, 1):
+              low = col.lower()
+              fmt = ("0.0%" if "change" in low or "share" in low and "kes" not in low
+                     else "#,##0.0" if "shop-week" in low or "per week" in low else "#,##0")
+              for (c,) in ws.iter_rows(min_row=2, min_col=j, max_col=j):
+                  if isinstance(c.value, float) or isinstance(c.value, int):
+                      c.number_format = fmt
+              width = max([len(str(col))] + [len(str(r[j - 1])) for r in data if len(r) >= j]) + 2
+              ws.column_dimensions[get_column_letter(j)].width = min(width, 48)
+          for r in ws.iter_rows(min_row=2):
+              if r[0].value in ("Region", "All shops") or str(r[0].value).startswith(("All ", "Before:", "After:")):
+                  for c in r:
+                      c.font = bold
     # Summary: per-shop-week rows are decimals, share rows are %, the rest whole numbers.
-    ws = wb["Summary"]
-    for r in ws.iter_rows(min_row=2):
-        label = str(r[0].value or "")
-        for c in r[1:3]:
-            if isinstance(c.value, (int, float)):
-                c.number_format = "0.0%" if "Share" in label else "#,##0.0" if "per week" in label else "#,##0"
-        if isinstance(r[3].value, (int, float)):
-            r[3].number_format = "0.0%"
+    for pre, _X in sets:
+        ws = wb[pre + "Summary"]
+        for r in ws.iter_rows(min_row=2):
+          label = str(r[0].value or "")
+          for c in r[1:3]:
+              if isinstance(c.value, (int, float)):
+                  c.number_format = "0.0%" if "Share" in label else "#,##0.0" if "per week" in label else "#,##0"
+          if isinstance(r[3].value, (int, float)):
+              r[3].number_format = "0.0%"
     tmp = f"{path}.{os.getpid()}.tmp"
     wb.save(tmp)
     os.replace(tmp, path)
@@ -291,4 +305,4 @@ def write(D, path=EXPORT_XLSX):
 
 
 if __name__ == "__main__":
-    print("wrote", write(load()))
+    print("wrote", write(load(), D3=load_no3()))

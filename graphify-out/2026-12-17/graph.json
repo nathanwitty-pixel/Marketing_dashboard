@@ -27732,7 +27732,7 @@
       "node_kind": "heading",
       "norm_label": "sheet: bag mix and lift",
       "source_file": "graphify-out/converted/dow_region_vs_shop_export_f629b542.md",
-      "source_location": "L932"
+      "source_location": "L929"
     },
     {
       "id": "graphify_out_converted_dow_region_vs_shop_export_f629b542_sheet_bags",
@@ -27831,16 +27831,16 @@
       "source_location": "L87"
     },
     {
-      "id": "graphify_out_converted_dow_region_vs_shop_export_f629b542_sheet_year_all_bag_sales",
-      "label": "Sheet: Year (all bag sales)",
+      "id": "graphify_out_converted_dow_region_vs_shop_export_f629b542_sheet_year_dow_units",
+      "label": "Sheet: Year (DoW units)",
       "_origin": "ast",
       "community": 183,
       "community_name": "dow_region_vs_shop_export_f629b542.md",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "sheet: year (all bag sales)",
+      "norm_label": "sheet: year (dow units)",
       "source_file": "graphify-out/converted/dow_region_vs_shop_export_f629b542.md",
-      "source_location": "L965"
+      "source_location": "L962"
     },
     {
       "id": "generators_posting_yields_rationale_203",
@@ -95082,18 +95082,18 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "graphify-out/converted/dow_region_vs_shop_export_f629b542.md",
-      "source_location": "L932",
+      "source_location": "L929",
       "weight": 1.0
     },
     {
       "source": "graphify_out_converted_dow_region_vs_shop_export_f629b542",
-      "target": "graphify_out_converted_dow_region_vs_shop_export_f629b542_sheet_year_all_bag_sales",
+      "target": "graphify_out_converted_dow_region_vs_shop_export_f629b542_sheet_year_dow_units",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "graphify-out/converted/dow_region_vs_shop_export_f629b542.md",
-      "source_location": "L965",
+      "source_location": "L962",
       "weight": 1.0
     },
     {
