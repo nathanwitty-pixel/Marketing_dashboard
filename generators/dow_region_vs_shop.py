@@ -8,7 +8,7 @@ writes the Excel export the dashboard's Excel button serves (streamlit_app.py _E
 Guide: docs/dow-region-vs-shop.html.
 
 Sheets: Summary, Waterfall, Week pairs, Regions and shops, Weekly detail, Bags, Deal by deal (with the
-best shop-based DoW deals from January), Best 2-week periods, Year (all bag sales).
+best shop-based DoW deals from January), Best 2-week periods, Year (DoW units).
 """
 import json
 import os
@@ -196,7 +196,7 @@ def rows(D):
         # share no week are marked, the same rule as the page.
         Y = D["year"]
         per = []
-        for a, b in zip(Y, Y[1:]):
+        for a, b in ((a, b) for a, b in zip(Y, Y[1:]) if a["shopDays"] and b["shopDays"]):   # DoW in both weeks
             sd = a["shopDays"] + b["shopDays"]
             per.append({"start": a["start"], "end": b["end"], "wk": {a["start"], b["start"]},
                         "units": a["units"] + b["units"], "ups": (a["units"] + b["units"]) / sd * 7 if sd else 0,
@@ -211,21 +211,38 @@ def rows(D):
         deal_at.update({d["region"]["start"]: f"Region-based DoW deal {d['n']}" for d in D.get("deals", []) if d["region"]["weeks"] == 2})
         deal_at.update({d["start"]: d["name"] + " deal" for d in D.get("shopDeals", []) if d.get("poster")})
         jan = {w["start"] for w in D.get("posterWeeks", [])}
-        era2 = lambda s: "Region-based DoW" if s >= aft["start"] else "Shop-based DoW" if s >= D["weeks"][0]["start"] or s in jan else "No DoW yet"  # noqa: E731
-        out["Best 2-week periods"] = (["Rank", "Start", "End", "Bag units", "Units per shop-week", "KES per shop-week",
+        era2 = lambda s: "Region-based DoW" if s >= aft["start"] else "Shop-based DoW" if s >= D["weeks"][0]["start"] or s in jan else "No DoW"  # noqa: E731
+        out["Best 2-week periods"] = (["Rank", "Start", "End", "DoW units (single bags)", "Units per shop-week", "KES per shop-week",
                                        f"Best {D['weeksN']} (no shared week)", "DoW deal", "Period"],
                                       [[i, p["start"], p["end"], p["units"], p["ups"], p["kps"], "Yes" if p["start"] in top else "",
                                         deal_at.get(p["start"], ""), " → ".join(dict.fromkeys(era2(s) for s in sorted(p["wk"])))]
                                        for i, p in enumerate(per, 1)])
 
+    # Bag mix and lift (user, 17 Dec): the page's box above the waterfall, per window and per deal.
+    core = list(W["region"].get("core", {}))
+    if core:
+        sw = lambda x, w: x / w["shopDays"] * 7 if w["shopDays"] else 0  # noqa: E731
+        mix = [[w["name"], w["start"], w["end"], w["unitsPerShopWeek"], *[w["core"][b] for b in core],
+                sum(w["core"].values()) / w["units"] if w["units"] else 0, w["noCorePerShopWeek"],
+                sw(w["expected"], w), w["liftPerShopWeek"], sw(sum(w["coreAll"].values()), w)]
+               for k in ("first", "bestdeal", "best", "before", "region") for w in [W[k]]]
+        mix += [[], ["Each deal: DoW units and lift per shop-week (lift = DoW units minus what the same bags sell anyway, season-adjusted)"]]
+        mix += [[d["name"] + (" *" if d["best"] else ""), d["start"], d["end"], d["unitsPerShopWeek"], *[""] * len(core), "", "", "", d["liftPerShopWeek"]]
+                for d in sorted(D.get("shopDeals", []), key=lambda d: -d["unitsPerShopWeek"])]
+        mix += [[f"Region-based deal {d['n']}", d["region"]["start"], d["region"]["end"], d["region"]["unitsPerShopWeek"],
+                 *[""] * len(core), "", "", "", d["region"]["liftPerShopWeek"]] for d in D["deals"]]
+        out["Bag mix and lift"] = (["Window", "Start", "End", "DoW units per shop-week", *[f"{b} DoW units" for b in core],
+                                    "Share of DoW units (these bags)", "Without these bags, per shop-week",
+                                    "Same bags sell anyway, per shop-week", "Lift per shop-week", "These bags, all sales per shop-week"], mix)
+
     if D.get("year"):
-        rank = {w["start"]: i for i, w in enumerate(sorted(D["year"], key=lambda w: -w["unitsPerShopWeek"]), 1)}
+        rank = {w["start"]: i for i, w in enumerate(sorted((w for w in D["year"] if w["shopDays"]), key=lambda w: -w["unitsPerShopWeek"]), 1)}
         jan = {w["start"] for w in D.get("posterWeeks", [])}
-        era = lambda w: "Region-based DoW" if w["start"] >= aft["start"] else "Shop-based DoW" if w["start"] >= D["weeks"][0]["start"] else "Hot Picks (shop-based)" if w["start"] in jan else "No DoW yet"  # noqa: E731
-        out["Year (all bag sales)"] = (["Week start", "Week end", "Shops", "Bag units", "Bag KES", "Units per shop-week",
+        era = lambda w: "Region-based DoW" if w["start"] >= aft["start"] else "Shop-based DoW" if w["start"] >= D["weeks"][0]["start"] else "Hot Picks (shop-based)" if w["start"] in jan else "No DoW"  # noqa: E731
+        out["Year (DoW units)"] = (["Week start", "Week end", "Shops on DoW", "DoW units (single bags)", "DoW KES", "Units per shop-week",
                                         "KES per shop-week", "Rank", "Period"],
                                        [[w["start"], w["end"], w["shops"], w["units"], w["kes"], w["unitsPerShopWeek"],
-                                         w["kesPerShopWeek"], rank[w["start"]], era(w)] for w in D["year"]])
+                                         w["kesPerShopWeek"], rank.get(w["start"], ""), era(w) if w["shopDays"] else "No DoW"] for w in D["year"]])
     return out
 
 

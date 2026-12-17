@@ -704,7 +704,7 @@
   "data/monthly_report_history.json": {
     "mtime": 1796111305.0918863,
     "seen": 1797436754.0325708,
-    "ast_hash": "8adadaa79145e2c153ee696ad500b3ac",
+    "ast_hash": "",
     "semantic_hash": ""
   },
   "data/monthly_sales_db.json": {
@@ -1824,15 +1824,15 @@
     "semantic_hash": ""
   },
   "html/dow_region_vs_shop.html": {
-    "mtime": 1797436687.9725707,
-    "seen": 1797436728.663581,
-    "ast_hash": "33bb00c957bf2acfa6649816582b146a",
+    "mtime": 1797493173.7944593,
+    "seen": 1797493216.4524598,
+    "ast_hash": "a98d575463012eb7fc036bf00382be18",
     "semantic_hash": ""
   },
   "generators/dow_region_vs_shop.py": {
-    "mtime": 1797435905.4234102,
-    "seen": 1797436728.6375506,
-    "ast_hash": "2e6f8dee48375af70e2b0ecc7a24d91d",
+    "mtime": 1797490427.666328,
+    "seen": 1797490918.5225968,
+    "ast_hash": "a03afe9838485c065afcf040d23a8298",
     "semantic_hash": ""
   },
   "docs/dow-region-vs-shop.html": {
@@ -1842,9 +1842,9 @@
     "semantic_hash": ""
   },
   "graphify-out/converted/dow_region_vs_shop_export_f629b542.md": {
-    "mtime": 1797436717.5555286,
-    "seen": 1797436728.6629977,
-    "ast_hash": "7564e8227f3a4b6c4a84356fe041fa19",
+    "mtime": 1797492962.090403,
+    "seen": 1797492972.7114174,
+    "ast_hash": "cbcf8a7d386e82e329aad8cb21c80428",
     "semantic_hash": ""
   },
   "docs/dow-posters.html": {
