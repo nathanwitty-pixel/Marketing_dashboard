@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "lib/db.py": {
-    "mtime": 1797228464.5623817,
-    "seen": 1797230236.058401,
-    "ast_hash": "62a94dfa9143d8997d9be4df5218268a",
+    "mtime": 1797835745.168898,
+    "seen": 1797835913.349034,
+    "ast_hash": "8f8b3e5923bbc76ec19841a950dcbc5e",
     "semantic_hash": ""
   },
   "lib/queries.py": {
@@ -1632,9 +1632,9 @@
     "semantic_hash": ""
   },
   "html/weekly_report.html": {
-    "mtime": 1797832701.809366,
-    "seen": 1797833367.8704479,
-    "ast_hash": "4da979fc6a6566cc4e998cae6f3fb961",
+    "mtime": 1797834323.0083628,
+    "seen": 1797835913.3694978,
+    "ast_hash": "a93d849ba5f5456533837b6969604d7a",
     "semantic_hash": ""
   },
   "lib/weekly_products.py": {

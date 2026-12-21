@@ -6753,7 +6753,7 @@
       "file_type": "code",
       "norm_label": "_cache_path()",
       "source_file": "lib/db.py",
-      "source_location": "L193"
+      "source_location": "L194"
     },
     {
       "id": "lib_db_run_query_cached",
@@ -6765,7 +6765,7 @@
       "file_type": "code",
       "norm_label": "run_query_cached()",
       "source_file": "lib/db.py",
-      "source_location": "L206"
+      "source_location": "L207"
     },
     {
       "id": "lib_db_run_query_snap",
@@ -6777,7 +6777,7 @@
       "file_type": "code",
       "norm_label": "run_query_snap()",
       "source_file": "lib/db.py",
-      "source_location": "L198"
+      "source_location": "L199"
     },
     {
       "id": "generators_timed_offers_day",
@@ -27613,7 +27613,7 @@
       "source_location": "L489"
     },
     {
-      "id": "lib_db_rationale_199",
+      "id": "lib_db_rationale_200",
       "label": "A till-sales query answered from the local DuckDB snapshot (lib/snapshot.py)\u2026",
       "_origin": "ast",
       "community": 185,
@@ -27621,10 +27621,10 @@
       "file_type": "rationale",
       "norm_label": "a till-sales query answered from the local duckdb snapshot (lib/snapshot.py)...",
       "source_file": "lib/db.py",
-      "source_location": "L199"
+      "source_location": "L200"
     },
     {
-      "id": "lib_db_rationale_207",
+      "id": "lib_db_rationale_208",
       "label": "run_query with a TTL disk cache. Identical to run_query for callers, but a\u2026",
       "_origin": "ast",
       "community": 185,
@@ -27632,7 +27632,7 @@
       "file_type": "rationale",
       "norm_label": "run_query with a ttl disk cache. identical to run_query for callers, but a...",
       "source_file": "lib/db.py",
-      "source_location": "L207"
+      "source_location": "L208"
     },
     {
       "id": "agent_skills_stockout_demand_skill_input_rows_one_per_enquiry_product_asked_for",
@@ -58958,7 +58958,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "lib/db.py",
-      "source_location": "L158",
+      "source_location": "L159",
       "weight": 1.0
     },
     {
@@ -58970,7 +58970,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "lib/db.py",
-      "source_location": "L160",
+      "source_location": "L161",
       "weight": 1.0
     },
     {
@@ -58982,7 +58982,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "lib/db.py",
-      "source_location": "L165",
+      "source_location": "L166",
       "weight": 1.0
     },
     {
@@ -58994,7 +58994,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "lib/db.py",
-      "source_location": "L175",
+      "source_location": "L176",
       "weight": 1.0
     },
     {
@@ -59006,7 +59006,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "lib/db.py",
-      "source_location": "L211",
+      "source_location": "L212",
       "weight": 1.0
     },
     {
@@ -59018,7 +59018,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "lib/db.py",
-      "source_location": "L219",
+      "source_location": "L220",
       "weight": 1.0
     },
     {
@@ -59030,7 +59030,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "lib/db.py",
-      "source_location": "L202",
+      "source_location": "L203",
       "weight": 1.0
     },
     {
@@ -59042,7 +59042,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "lib/db.py",
-      "source_location": "L203",
+      "source_location": "L204",
       "weight": 1.0
     },
     {
@@ -81482,7 +81482,7 @@
       "confidence_score": 1.0,
       "context": "return_type",
       "source_file": "lib/db.py",
-      "source_location": "L206",
+      "source_location": "L207",
       "weight": 1.0
     },
     {
@@ -81494,7 +81494,7 @@
       "confidence_score": 1.0,
       "context": "return_type",
       "source_file": "lib/db.py",
-      "source_location": "L198",
+      "source_location": "L199",
       "weight": 1.0
     },
     {
@@ -83870,7 +83870,7 @@
       "confidence_score": 1.0,
       "context": "submodule_import",
       "source_file": "lib/db.py",
-      "source_location": "L201",
+      "source_location": "L202",
       "weight": 1.0
     },
     {
@@ -96107,7 +96107,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lib/db.py",
-      "source_location": "L193",
+      "source_location": "L194",
       "weight": 1.0
     },
     {
@@ -96118,7 +96118,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lib/db.py",
-      "source_location": "L198",
+      "source_location": "L199",
       "weight": 1.0
     },
     {
@@ -96129,7 +96129,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lib/db.py",
-      "source_location": "L206",
+      "source_location": "L207",
       "weight": 1.0
     },
     {
@@ -111148,25 +111148,25 @@
       "weight": 1.0
     },
     {
-      "source": "lib_db_rationale_199",
+      "source": "lib_db_rationale_200",
       "target": "lib_db_run_query_snap",
       "relation": "rationale_for",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lib/db.py",
-      "source_location": "L199",
+      "source_location": "L200",
       "weight": 1.0
     },
     {
-      "source": "lib_db_rationale_207",
+      "source": "lib_db_rationale_208",
       "target": "lib_db_run_query_cached",
       "relation": "rationale_for",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lib/db.py",
-      "source_location": "L207",
+      "source_location": "L208",
       "weight": 1.0
     },
     {

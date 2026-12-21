@@ -1,7 +1,7 @@
 # Graph Report - Marketing_dashboard  (2026-12-21)
 
 ## Corpus Check
-- 274 files · ~1,644,114 words
+- 274 files · ~1,644,498 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 26 file(s) not represented in the graph (top: .csv 18, (none) 2, .toml 1)
 
