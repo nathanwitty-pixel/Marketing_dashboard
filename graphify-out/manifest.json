@@ -703,7 +703,7 @@
   },
   "data/monthly_report_history.json": {
     "mtime": 1796111305.0918863,
-    "seen": 1797836567.6985967,
+    "seen": 1797837164.3074884,
     "ast_hash": "",
     "semantic_hash": ""
   },
@@ -1632,9 +1632,9 @@
     "semantic_hash": ""
   },
   "html/weekly_report.html": {
-    "mtime": 1797836507.7090468,
-    "seen": 1797836567.6993158,
-    "ast_hash": "6fb8040939d75a1593eb1b662904ddca",
+    "mtime": 1797837672.1309812,
+    "seen": 1797837741.1052566,
+    "ast_hash": "bc2c7ef5d76d432889bd9d33a0812210",
     "semantic_hash": ""
   },
   "lib/weekly_products.py": {

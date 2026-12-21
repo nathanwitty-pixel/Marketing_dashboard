@@ -63,6 +63,11 @@
     .tchip { display: inline-flex; align-items: baseline; gap: 5px; border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; background: #f8fafc; }
     .tchip i { font-style: normal; color: var(--muted); } .tchip b { color: var(--ink); font-variant-numeric: tabular-nums; }
     .tchip.up { background: #ecfdf5; border-color: #a7f3d0; } .tchip.up b { color: #15803d; }
+    .cmpt { width: 100%; border-collapse: collapse; font-size: 0.68rem; margin: 0 0 6px; font-variant-numeric: tabular-nums; }
+    .cmpt th, .cmpt td { padding: 1px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: baseline; }
+    .cmpt tr:first-child th { color: var(--muted); font-weight: 600; } .cmpt th { white-space: nowrap; color: #334155; }
+    .cmpt td i { font-style: normal; color: var(--muted); font-weight: 400; } .cmpt td { color: var(--ink); font-weight: 700; white-space: nowrap; }
+    .cmpt td.up { color: #15803d; } .cmpt td.down { color: #b91c1c; }
     .tchip.down { background: #fef2f2; border-color: #fecaca; } .tchip.down b { color: #b91c1c; }
     table.lead td.up { color: #15803d; font-weight: 700; } table.lead td.dn { color: #b91c1c; font-weight: 700; }
     .dtog { display: inline-flex; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
@@ -588,19 +593,23 @@ const WR = {"built": "Mon 21 Dec 2026, 10:09", "weekStart": "2026-12-13", "weekE
   // 14 Dec 2026 (user): "Month vs month" (this month so far against the same days of last month) and
   // "Week vs week" chip rows, each named by its dates. pick(x) turns a side into its text and number.
   function cmpRows(g, pick) {
-    var chip = function (k, v, cls) { return '<span class="tchip' + (cls ? ' ' + cls : '') + '"><i>' + esc(k) + '</i><b>' + v + '</b></span>'; };
-    var row = function (name, c) {
-      if (!c) return '';
-      var a = pick(c.cur), b = pick(c.prev);
-      var ch = a.parts.map(function (x, i) {
-        var p = b.nums[i] ? Math.round((a.nums[i] - b.nums[i]) / b.nums[i] * 100) : null;
-        return p == null ? '' : x + ' ' + (p >= 0 ? '+' : '') + p + '%';
-      }).filter(Boolean);
-      var up = b.nums[0] ? a.nums[0] >= b.nums[0] : null;
-      return '<div class="totals"><span class="tl">' + name + '</span>' + chip(c.curLabel, a.text) + chip(c.prevLabel, b.text)
-        + (ch.length ? chip('Change', ch.join(' · '), up == null ? '' : up ? 'up' : 'down') : '') + '</div>';
-    };
-    return row('Month vs month', g.mtd) + row('Same week, last month', g.swm) + row('Week vs week', g.wow);
+    // 21 Dec 2026 (user: the chip rows wrapped to 6-7 lines and made the slides very long): one column per
+    // comparison, rows Now / Before / Change, units named once, dates short ("Wk 3 Dec (13–19 Dec)" -> "13–19 Dec")
+    var C = [['Month vs month', g.mtd], ['Same week, last month', g.swm], ['Week vs week', g.wow]].filter(function (x) { return x[1]; });
+    if (!C.length) return '';
+    var short = function (l) { var m = /\(([^)]*)\)/.exec(l); return m ? m[1] : l; };
+    var nums = function (v) { return v.nums.map(fmt).join(' · '); };
+    var cell = function (lab, v) { return '<td><i>' + esc(short(lab)) + '</i> ' + nums(v) + '</td>'; };
+    var P = C.map(function (x) { return [pick(x[1].cur), pick(x[1].prev), x[1]]; });
+    var chg = P.map(function (q) {
+      var a = q[0], b = q[1], up = b.nums[0] ? a.nums[0] >= b.nums[0] : null;
+      var t = a.nums.map(function (n, i) { return b.nums[i] ? (n >= b.nums[i] ? '+' : '') + Math.round((n - b.nums[i]) / b.nums[i] * 100) + '%' : '—'; });
+      return '<td class="' + (up == null ? '' : up ? 'up' : 'down') + '">' + t.join(' · ') + '</td>';
+    });
+    return '<table class="cmpt"><tr><th>' + esc(P[0][0].parts.join(' · ')) + '</th>' + C.map(function (x) { return '<th>' + x[0] + '</th>'; }).join('') + '</tr>'
+      + '<tr><th>Now</th>' + P.map(function (q) { return cell(q[2].curLabel, q[0]); }).join('') + '</tr>'
+      + '<tr><th>Before</th>' + P.map(function (q) { return cell(q[2].prevLabel, q[1]); }).join('') + '</tr>'
+      + '<tr><th>Change</th>' + chg.join('') + '</tr></table>';
   }
   function weekSpan(startIso) {                    // '6–12 Dec', '29 Nov–5 Dec'
     var a = new Date(startIso + 'T00:00:00'), b = new Date(a.getTime() + 6 * 864e5);

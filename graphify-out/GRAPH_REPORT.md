@@ -1,7 +1,7 @@
 # Graph Report - Marketing_dashboard  (2026-12-21)
 
 ## Corpus Check
-- 275 files · ~1,644,847 words
+- 275 files · ~1,645,025 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 26 file(s) not represented in the graph (top: .csv 18, (none) 2, .toml 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4af1ac34`
+- Built from commit: `1a93b355`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -58,9 +58,9 @@
 - Shops Efficiency Tracking spec doc
 - lib/weekly_sales.py
 - os
-- history.py
-- page_sidebar.js
 - test_week_names.py
+- page_sidebar.js
+- _bucket
 - Combos & Power Deals by Shop panel (#combo-shop)
 - fetch_posting_data
 - lib/db.py (Supabase session pooler DB access)
@@ -80,7 +80,7 @@
 - shops_dispatch.py
 - test_markets.py
 - daydream skill (Vault Daydream)
-- test_fixC_sql.py
+- reject_variants
 - Shop Stock Levels — min / max per shop, stocks report and next-month preparedness
 - _enrich_deals
 - report_period.py
@@ -103,11 +103,11 @@
 - safe_int
 - _norm_offer
 - weekly_combos.py
-- Stock record accuracy (NEGATIVE FIX LOG) — progress
+- test_fixC_sql.py
 - timed_offers.py
 - test_stockout_demand.py
 - README.md
-- fetch
+- Stock record accuracy (NEGATIVE FIX LOG) — progress
 - ns
 - new_products.py
 - Dashboard Architecture (static HTML + Python generator + injected data block)
@@ -129,8 +129,8 @@
 - Bag targets October 2026_3acbad00.md
 - weekly_foot.py
 - bag_tracking.py
-- _bucket
-- requests_block
+- fetch
+- history.py
 - reject_sales_export_302c9b30.md
 - PROFILE_README.md
 - previous_snapshot.json
@@ -144,7 +144,7 @@
 - run_scripts
 - sys
 - build
-- generators/bag_signals.py
+- requests_block
 - _fetch_sinza_monthly
 - Ralph task — "Out of stock — call back" demand per shop
 - export_it.py
@@ -161,7 +161,7 @@
 - write_atomic
 - is_bulk
 - scripts/receipt_combos.py
-- google_auth.py (shared auth module)
+- _seasonality
 - Bag signals — quant finance applied to product sales
 - norm
 - _apply_receipt_offers
@@ -174,7 +174,7 @@
 - offer_picking.py
 - Sticky controls — filter bar follows the reader (Ralph loop, started 19 Oct 2026)
 - Push Planner (`push_planner.py` → `push_planner.html`, `PP`)
-- _seasonality
+- generators/bag_signals.py
 - Product Performance — Shop breakdown: progress
 - colours.py
 - odoo_tabs.py
@@ -189,10 +189,10 @@
 - Out-of-stock demand — people, not requests
 - Ralph loop brief — Footfall and Marketing page
 - _deal_flags
-- compute_period
+- google_auth.py (shared auth module)
 - base_name
 - ambiguous_python_import_17686b6faac5
-- start_server
+- compute_period
 - Bag Tracking
 - test_np_month_window.py
 - shop_breakdown
@@ -201,23 +201,23 @@
 - test_sheet_reads.py
 - Combos from receipts — running vs self-made
 - render
-- parse_sheet
+- start_server
 - weekly_report.py
 - selling_prices
-- negative_fixes_report.py
+- parse_sheet
 - timed_offers.py (generator)
-- 7 Dec 2026 changes (user's calls)
+- negative_fixes_report.py
 - Look and exports (23 Nov 2026, user's call: trial until approved)
 - Odoo marketing data audit
 - ODOO_MARKETING_AUDIT.md
-- sendable_by_month_end
+- 7 Dec 2026 changes (user's calls)
 - week_start
 - run_query
 - _alignment_region
 - _load_combos_by_shop
-- _claim_month_end
+- sendable_by_month_end
 - posting_yields.py
-- reject_variants
+- _claim_month_end
 - _reveal_page
 - odoo_marketing_audit.py
 - deals_of_week_export_7376c36a.md
@@ -409,17 +409,17 @@ Nodes (29): _bags_between(), _corporate(), _fmt(), _gone(), _kes(), _lw(), _n(),
 Cohesion: 0.12
 Nodes (17): One-off: restore August's Offer Type figures into monthly_report_history.json…, dotenv, main(), push_to_supabase.py — run the marketing migration against Supabase. Regenerates…, json, main(), month_block(), num() (+9 more)
 
-### Community 42 - "history.py"
-Cohesion: 0.31
-Nodes (10): fetch_months(), bucket(), inject(), main(), _num(), history.py — build the dashboard History page from Supabase. Reads the…, psycopg2 numerics come back as Decimal — make them JSON-friendly. Whole numbers…, Like _num, but leaves booleans alone and renders dates as ISO strings — the… (+2 more)
+### Community 42 - "test_week_names.py"
+Cohesion: 0.20
+Nodes (17): Month vs month and week vs week (14 Dec 2026, user), 6–12 Dec', '29 Nov–5 Dec', or '6 Dec' for one day., The month's Sun–Sat weeks as (number, first day, last day), cut at the month's…, [('Wk 1 Dec', '1–5 Dec'), ('Wk 2 Dec', '6–12 Dec')]., The report week and the week with the same number in the month before (14 Dec…, Wk 2 Dec (6–12 Dec)' for a week inside one month; just the dates when it…, same_week_last_month(), span() (+9 more)
 
 ### Community 43 - "page_sidebar.js"
 Cohesion: 0.35
 Nodes (12): behaviour(), embedHost(), esc(), init(), injectCss(), parentScroller(), pin(), refresh() (+4 more)
 
-### Community 44 - "test_week_names.py"
-Cohesion: 0.20
-Nodes (17): Month vs month and week vs week (14 Dec 2026, user), 6–12 Dec', '29 Nov–5 Dec', or '6 Dec' for one day., The month's Sun–Sat weeks as (number, first day, last day), cut at the month's…, [('Wk 1 Dec', '1–5 Dec'), ('Wk 2 Dec', '6–12 Dec')]., The report week and the week with the same number in the month before (14 Dec…, Wk 2 Dec (6–12 Dec)' for a week inside one month; just the dates when it…, same_week_last_month(), span() (+9 more)
+### Community 44 - "_bucket"
+Cohesion: 0.17
+Nodes (14): _acc(), _bucket(), build_compare(), _cmp_lines(), _days(), _deal_days(), _kenya_net_moves_since(), _offer_compare() (+6 more)
 
 ### Community 45 - "Combos & Power Deals by Shop panel (#combo-shop)"
 Cohesion: 0.29
@@ -489,9 +489,9 @@ Nodes (8): market(), lib/markets.py — which tills (Odoo pos_config names, lowe
 Cohesion: 0.50
 Nodes (4): Daydream Architecture (orchestrator + Sonnet synthesis + Haiku critique), Gwern's LLM Daydreaming (inspiration source), history.json dedup tracking file, daydream skill (Vault Daydream)
 
-### Community 64 - "test_fixC_sql.py"
-Cohesion: 0.28
-Nodes (11): pytest, _bind(), _corp_db(), _dist_db(), Fix batch C (Nov 2026): SQL rules run on fake rows in DuckDB (no Odoo needed)…, _read(), test_combined_distribution_keeps_identical_moves_but_collapses_two_sources(), test_corporate_bags_instalments_add_up_to_whole_invoice() (+3 more)
+### Community 64 - "reject_variants"
+Cohesion: 0.17
+Nodes (13): kenya_stock_by_bag(), _parse_colour(), {BAG_UPPER: category} — the bag's category label only, from the product…, {BAG_UPPER: units} — physical stock summed per BAG TYPE from a repo CSV's UNITS…, First primary colour token found in a name (longest-first), Title-cased; '' if…, Word tokens, plural 's' trimmed, so 'MOON BAGS' and 'Moon Bag Black' share…, Per-[REJECT]-product variant rows for a name-filtered offer, for the filterable…, {BAG_UPPER: {stock, category}} for the configured bags. STOCK is LIVE Kenya… (+5 more)
 
 ### Community 65 - "Shop Stock Levels — min / max per shop, stocks report and next-month preparedness"
 Cohesion: 0.11
@@ -577,9 +577,9 @@ Nodes (11): Kenya timed-offer campaigns from timed_offers_config.json (normalise
 Cohesion: 0.13
 Nodes (28): rates(), {"TZ": TZS per KES, "UG": UGX per KES}: Odoo's latest rate, the fallback when…, _add_rank(), _d(), _deal_slides(), _fmt(), _gen(), _kenya() (+20 more)
 
-### Community 87 - "Stock record accuracy (NEGATIVE FIX LOG) — progress"
-Cohesion: 0.17
-Nodes (11): _negfix(), Stock record accuracy per shop for every period (docs/shops-efficiency.md ›…, 1. Spec — DONE, 2. Library — DONE, 3. Script — DONE, 4. Generator and data — DONE, 5. Page section — DONE, 6. Visual check — DONE (+3 more)
+### Community 87 - "test_fixC_sql.py"
+Cohesion: 0.28
+Nodes (11): pytest, _bind(), _corp_db(), _dist_db(), Fix batch C (Nov 2026): SQL rules run on fake rows in DuckDB (no Odoo needed)…, _read(), test_combined_distribution_keeps_identical_moves_but_collapses_two_sources(), test_corporate_bags_instalments_add_up_to_whole_invoice() (+3 more)
 
 ### Community 88 - "timed_offers.py"
 Cohesion: 0.08
@@ -593,9 +593,9 @@ Nodes (23): aggregate(), attach_stock(), collect(), _in(), stockout_demand.py �
 Cohesion: 0.17
 Nodes (7): Agent skills — retail analytics, Test a skill, Use in another project, Deliver, Sales-share targets per product, Steps, Tests
 
-### Community 91 - "fetch"
-Cohesion: 0.18
-Nodes (10): Regenerate, _load_source(), bags_offer_source.json if written in the last 15 min for this month (and it has…, _bags_not_on_offer(), fetch(), Bags with sales this month (in the market `sql` scopes to) that are on NO…, The component bag names across a region's sheet combos/singles cards (already…, Pull the Kenya offer-sheet combos + bag targets + Kenya stock from the Offer… (+2 more)
+### Community 91 - "Stock record accuracy (NEGATIVE FIX LOG) — progress"
+Cohesion: 0.17
+Nodes (11): _negfix(), Stock record accuracy per shop for every period (docs/shops-efficiency.md ›…, 1. Spec — DONE, 2. Library — DONE, 3. Script — DONE, 4. Generator and data — DONE, 5. Page section — DONE, 6. Visual check — DONE (+3 more)
 
 ### Community 93 - "new_products.py"
 Cohesion: 0.10
@@ -677,13 +677,13 @@ Nodes (7): _fmt(), date, Weekly report: walk-ins and WhatsApp week by week, Week
 Cohesion: 0.27
 Nodes (10): build(), _cfg(), _colour(), _folder(), canon(), _moves(), generators/bag_tracking.py — Bag Tracking: the chosen bags' Kenya shop stock at…, Odoo product name → the dashboard's bag name (Offer Picking's _build_catalog… (+2 more)
 
-### Community 113 - "_bucket"
-Cohesion: 0.17
-Nodes (14): _acc(), _bucket(), build_compare(), _cmp_lines(), _days(), _deal_days(), _kenya_net_moves_since(), _offer_compare() (+6 more)
+### Community 113 - "fetch"
+Cohesion: 0.18
+Nodes (10): Regenerate, _load_source(), bags_offer_source.json if written in the last 15 min for this month (and it has…, _bags_not_on_offer(), fetch(), Bags with sales this month (in the market `sql` scopes to) that are on NO…, The component bag names across a region's sheet combos/singles cards (already…, Pull the Kenya offer-sheet combos + bag targets + Kenya stock from the Offer… (+2 more)
 
-### Community 114 - "requests_block"
-Cohesion: 0.20
-Nodes (9): dispatch_shop(), leads(), {period: {SHOP: {BAG: {"n", "online", "walkin", "colours": {c: n}}}}} — people…, Dispatch-module shop name (ELDORET, DAR-ES-ALAM, NYERI…) → the page's shop name., Shop requests vs received (this month · last month) and the production approved…, requests_block(), _shop(), _offers() (+1 more)
+### Community 114 - "history.py"
+Cohesion: 0.31
+Nodes (10): fetch_months(), bucket(), inject(), main(), _num(), history.py — build the dashboard History page from Supabase. Reads the…, psycopg2 numerics come back as Decimal — make them JSON-friendly. Whole numbers…, Like _num, but leaves booleans alone and renders dates as ISO strings — the… (+2 more)
 
 ### Community 119 - "product_performance.py"
 Cohesion: 0.21
@@ -721,9 +721,9 @@ Nodes (10): openpyxl, openpyxl_comments, openpyxl_styles, openpyxl_utils, produc
 Cohesion: 0.14
 Nodes (14): build(), categories(), load_posts(), num(), tally(), posts_between(), fn(), {BAG: category} — the bag type's usual catalogue category, else its Odoo… (+6 more)
 
-### Community 128 - "generators/bag_signals.py"
-Cohesion: 0.32
-Nodes (7): build(), _posts(), bag_signals.py — the Bag Signals page: drift, volatility, reliability, trend,…, MONTHLY / WEEKLY_MARKETING_POST rows, or ([], []) if the sheet can't be read., Append last week's posts + sales per bag (one row per Sun–Sat week) — feeds the…, _save_history(), webbrowser
+### Community 128 - "requests_block"
+Cohesion: 0.20
+Nodes (9): dispatch_shop(), leads(), {period: {SHOP: {BAG: {"n", "online", "walkin", "colours": {c: n}}}}} — people…, Dispatch-module shop name (ELDORET, DAR-ES-ALAM, NYERI…) → the page's shop name., Shop requests vs received (this month · last month) and the production approved…, requests_block(), _shop(), _offers() (+1 more)
 
 ### Community 129 - "_fetch_sinza_monthly"
 Cohesion: 0.18
@@ -781,9 +781,9 @@ Nodes (10): Three countries, one page (9 Oct 2026), expand(), is_bulk(), lib/pos
 Cohesion: 0.29
 Nodes (6): bag_key(), _fits(), receipt_combos.py — find combos in till receipts that ring every item as its…, Catalogue bag type of a POS product (None = not a bag). Any sleeve → '*SLEEVE'., Bag types fill the offer's slots one-to-one in some order (alternatives per…, itertools
 
-### Community 160 - "google_auth.py (shared auth module)"
+### Community 160 - "_seasonality"
 Cohesion: 0.25
-Nodes (8): google_auth.py (shared auth module), google_credentials.json (OAuth desktop client), google_token.json (OAuth token), main.py (refresh + serve dashboard), OAuth token expiry issue (Testing mode, ~7 day expiry), reauth.py (re-login script), service_account.json (recommended, permanent auth), Service account chosen for zero-maintenance auth + enabling in-dashboard Refresh
+Nodes (9): Per combo in the 2025 monthly calendar: planned months, actual sales by…, _region_of(), _seasonality(), best_match(), price_of(), _combo_odoo_slots(), _combo_sheet_slots(), Sheet label "AMAYA/ELYSE+MOON/NIZANA" → [ {AMAYA,ELYSE}, {MOON,NIZANA} ]. (+1 more)
 
 ### Community 161 - "Bag signals — quant finance applied to product sales"
 Cohesion: 0.33
@@ -825,9 +825,9 @@ Nodes (33): _alt_cost(), _apply_alias(), build(), _build_catalog(), _combo_cost(
 Cohesion: 0.17
 Nodes (12): Inputs (read only — nothing is written to Odoo or the sheet), Laya model (`lib/laya.py`), Laya's second opinion (`lib/push_laya.py`), Per bag × market: the facts (`push_rules.facts`, `add_peers`), Push Planner (`push_planner.py` → `push_planner.html`, `PP`), Regenerate, Shop birthdays, The page (+4 more)
 
-### Community 173 - "_seasonality"
-Cohesion: 0.25
-Nodes (9): Per combo in the 2025 monthly calendar: planned months, actual sales by…, _region_of(), _seasonality(), best_match(), price_of(), _combo_odoo_slots(), _combo_sheet_slots(), Sheet label "AMAYA/ELYSE+MOON/NIZANA" → [ {AMAYA,ELYSE}, {MOON,NIZANA} ]. (+1 more)
+### Community 173 - "generators/bag_signals.py"
+Cohesion: 0.32
+Nodes (7): build(), _posts(), bag_signals.py — the Bag Signals page: drift, volatility, reliability, trend,…, MONTHLY / WEEKLY_MARKETING_POST rows, or ([], []) if the sheet can't be read., Append last week's posts + sales per bag (one row per Sun–Sat week) — feeds the…, _save_history(), webbrowser
 
 ### Community 174 - "Product Performance — Shop breakdown: progress"
 Cohesion: 0.22
@@ -885,17 +885,17 @@ Nodes (7): DATA FACTS (verified 21 Oct 2026), DONE, ESCAPE HATCH, PROJECT RULES 
 Cohesion: 0.40
 Nodes (5): _day(), _deal_flags(), (deal, pair, anydeal) for a query row with cfg / pid / d: on one of `srcs` that…, deal_on(), The ONE deal a till line counts for, or None. Deals overlap (a Deals of the…
 
-### Community 189 - "compute_period"
-Cohesion: 0.29
-Nodes (4): compute_period(), Total per location across all bag rows (Kenya shops by default)., Build every per-shop metric + the summary rows for one period., sum_by_shop()
+### Community 189 - "google_auth.py (shared auth module)"
+Cohesion: 0.25
+Nodes (8): google_auth.py (shared auth module), google_credentials.json (OAuth desktop client), google_token.json (OAuth token), main.py (refresh + serve dashboard), OAuth token expiry issue (Testing mode, ~7 day expiry), reauth.py (re-login script), service_account.json (recommended, permanent auth), Service account chosen for zero-maintenance auth + enabling in-dashboard Refresh
 
 ### Community 191 - "base_name"
 Cohesion: 0.33
 Nodes (7): base_name(), dispatch_by_product_shop(), _num(), The catalogue key for an Odoo product name: norm() without the "[REJECT]" tag…, {NORM(product): {SHOP: bags}} of POS bag sales in [start, end]; None if DB…, {NORM(product): {SHOP: bags distributed in}} from combined_distribution.sql's…, sales_by_product_shop()
 
-### Community 193 - "start_server"
-Cohesion: 0.33
-Nodes (6): start_server(), copyfile(), end_headers(), finish(), handle_one_request(), _json()
+### Community 193 - "compute_period"
+Cohesion: 0.29
+Nodes (4): compute_period(), Total per location across all bag rows (Kenya shops by default)., Build every per-shop metric + the summary rows for one period., sum_by_shop()
 
 ### Community 194 - "Bag Tracking"
 Cohesion: 0.33
@@ -929,9 +929,9 @@ Nodes (4): Combos from receipts — running vs self-made, Inputs, Receipt rule (
 Cohesion: 0.60
 Nodes (5): growthData(), render(), drawGrowth(), table(), wf()
 
-### Community 207 - "parse_sheet"
-Cohesion: 0.40
-Nodes (3): parse_sheet(), Return (data, meta) for the Kenya shops, locating columns by header name…, safe_int()
+### Community 207 - "start_server"
+Cohesion: 0.33
+Nodes (6): start_server(), copyfile(), end_headers(), finish(), handle_one_request(), _json()
 
 ### Community 208 - "weekly_report.py"
 Cohesion: 0.08
@@ -941,25 +941,25 @@ Nodes (22): fmt(), _ft_band(), day_(), full_(), tile_(), kes_m(), month_weeks(),
 Cohesion: 0.25
 Nodes (8): Bulk orders, Data, Popover waterfall — why the units moved (26 Oct 2026, user's call), Product Performance — which bags, categories and colours carry the sales, and why, Give each combo's till money to its bags, one receipt at a time. wrappers:…, {BAG: {"now", "full", "lines", "days"}} — the Kenya price a bag is selling at:…, selling_prices(), split_combo_money()
 
-### Community 210 - "negative_fixes_report.py"
-Cohesion: 0.50
-Nodes (3): argparse, main(), negative_fixes_report.py — rank the shops on stock-record accuracy from the…
+### Community 210 - "parse_sheet"
+Cohesion: 0.40
+Nodes (3): parse_sheet(), Return (data, meta) for the Kenya shops, locating columns by header name…, safe_int()
 
 ### Community 211 - "timed_offers.py (generator)"
 Cohesion: 0.14
 Nodes (14): month_end.py (rollover archiver), monthly_report_history.json, monthly_report.py._read_timed_offers(), renderOffer(TO, root) function, Timed Offers Analytics (doc), timed_offers_config.json (config), timed_offers.html (output), timed_offers.py (generator) (+6 more)
 
-### Community 212 - "7 Dec 2026 changes (user's calls)"
+### Community 212 - "negative_fixes_report.py"
 Cohesion: 0.50
-Nodes (4): 7 Dec 2026 changes (user's calls), Not counted / Undercounted: which shop and day (7 Dec 2026), Weakest bags: actionable only; Stock to act on removed (7 Dec 2026), WhatsApp walk-ins tile, "Came in" (7 Dec 2026)
+Nodes (3): argparse, main(), negative_fixes_report.py — rank the shops on stock-record accuracy from the…
 
 ### Community 213 - "Look and exports (23 Nov 2026, user's call: trial until approved)"
 Cohesion: 0.15
 Nodes (13): Complete sentences (23 Nov 2026, user's call), Denri brand (23 Nov 2026, user's call), Every offer/combo/post suggestion says what drives it (23 Nov 2026, user's call), Exports: one set of slide pictures, three files (23 Nov 2026, user's call), Kenya Insight explained (23 Nov 2026, user's call), Look and exports (23 Nov 2026, user's call: trial until approved), Offers working, counted in full (23 Nov 2026), Walk-ins and WhatsApp, week by week (23 Nov 2026, user's call) (+5 more)
 
-### Community 216 - "sendable_by_month_end"
+### Community 216 - "7 Dec 2026 changes (user's calls)"
 Cohesion: 0.50
-Nodes (4): {shop: units} — `left` units shared over {shop: gap} in proportion, leftovers…, What can still be sent (docs › Shop requests — realistic performance): per shop…, sendable_by_month_end(), _share_out()
+Nodes (4): 7 Dec 2026 changes (user's calls), Not counted / Undercounted: which shop and day (7 Dec 2026), Weakest bags: actionable only; Stock to act on removed (7 Dec 2026), WhatsApp walk-ins tile, "Came in" (7 Dec 2026)
 
 ### Community 217 - "week_start"
 Cohesion: 0.50
@@ -977,17 +977,17 @@ Nodes (7): _alignment_region(), _for(), _sold(), _stk(), _units(), _align(), Mar
 Cohesion: 0.67
 Nodes (4): _load_combos_by_shop(), _from_file(), _nonempty(), Per-shop combo / power-deal view for the panel — built **live from Odoo** via…
 
-### Community 221 - "_claim_month_end"
+### Community 221 - "sendable_by_month_end"
 Cohesion: 0.50
-Nodes (4): _claim_month_end(), _month_end_running(), A month_end run for `key` started in the last 3 hours (the lock holds…, Take the month-end lock for `key`. Only one caller wins, also when both…
+Nodes (4): {shop: units} — `left` units shared over {shop: gap} in proportion, leftovers…, What can still be sent (docs › Shop requests — realistic performance): per shop…, sendable_by_month_end(), _share_out()
 
 ### Community 222 - "posting_yields.py"
 Cohesion: 0.27
 Nodes (8): _mkt_perfect_week_index(), _mkt_week_label(), posting_yields.py…, Ordinal of d's Sun–Sat week within the month, counting every week that has at…, vals = {kenya,sinza,uganda} %; sig = [kenya_posts, sinza_posts, uganda_posts]., current = {region: {key: {productName,colour,category,bagType,stock}}}. A new…, update_clearance(), update_mkt_history()
 
-### Community 223 - "reject_variants"
-Cohesion: 0.17
-Nodes (13): kenya_stock_by_bag(), _parse_colour(), {BAG_UPPER: category} — the bag's category label only, from the product…, {BAG_UPPER: units} — physical stock summed per BAG TYPE from a repo CSV's UNITS…, First primary colour token found in a name (longest-first), Title-cased; '' if…, Word tokens, plural 's' trimmed, so 'MOON BAGS' and 'Moon Bag Black' share…, Per-[REJECT]-product variant rows for a name-filtered offer, for the filterable…, {BAG_UPPER: {stock, category}} for the configured bags. STOCK is LIVE Kenya… (+5 more)
+### Community 223 - "_claim_month_end"
+Cohesion: 0.50
+Nodes (4): _claim_month_end(), _month_end_running(), A month_end run for `key` started in the last 3 hours (the lock holds…, Take the month-end lock for `key`. Only one caller wins, also when both…
 
 ### Community 224 - "_reveal_page"
 Cohesion: 0.50
@@ -1017,12 +1017,12 @@ Nodes (11): _combo_button_usage(), _matches_sheet(), _opt_close(), Two normalise
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `run_query()` connect `run_query` to `month_extras.py`, `build`, `lib/receipt_combos.py`, `foot_traffic.py`, `shop_requests.py`, `current_performance.py`, `forward_projections.py`, `fetch`, `check_connection`, `shops_efficiency.py`, `is_bulk`, `runway_bags.py`, `_apply_receipt_offers`, `self_made_combos.py`, `build_payload`, `lib/weekly_sales.py`, `offer_picking.py`, `_seasonality`, `fetch_posting_data`, `shop_launch.py`, `test_offers_odoo.py`, `product_targets.py`, `_enrich_deals`, `shop_breakdown`, `stock.py`, `odoo_marketing.py`, `shop_stock_levels.py`, `excluded_products`, `chronos_train.py`, `weekly_report.py`, `offer_check.py`, `weekly_combos.py`, `fetch`, `new_products.py`, `negative_fixes.py`, `odoo_marketing_audit.py`, `bag_key_fn`, `why_moved.py`, `bag_tracking.py`, `_combo_button_usage`, `product_performance.py`?**
+- **Why does `run_query()` connect `run_query` to `month_extras.py`, `build`, `lib/receipt_combos.py`, `foot_traffic.py`, `shop_requests.py`, `current_performance.py`, `forward_projections.py`, `fetch`, `check_connection`, `shops_efficiency.py`, `is_bulk`, `_seasonality`, `runway_bags.py`, `_apply_receipt_offers`, `self_made_combos.py`, `build_payload`, `lib/weekly_sales.py`, `offer_picking.py`, `fetch_posting_data`, `shop_launch.py`, `test_offers_odoo.py`, `product_targets.py`, `_enrich_deals`, `shop_breakdown`, `stock.py`, `odoo_marketing.py`, `shop_stock_levels.py`, `excluded_products`, `chronos_train.py`, `weekly_report.py`, `offer_check.py`, `weekly_combos.py`, `new_products.py`, `negative_fixes.py`, `odoo_marketing_audit.py`, `bag_key_fn`, `why_moved.py`, `bag_tracking.py`, `fetch`, `_combo_button_usage`, `product_performance.py`?**
   _High betweenness centrality (0.041) - this node is a cross-community bridge._
-- **Why does `Shops & Regions (doc — source of truth)` connect `Bags on offer vs not on offer` to `Chart type switcher (every chart, every menu)`, `Denri Africa Dashboard Design System (skill)`, `self_made_combos.py`?**
-  _High betweenness centrality (0.027) - this node is a cross-community bridge._
 - **Why does `build_payload()` connect `build_payload` to `monthly_report.py`, `_apply_receipt_offers`, `self_made_combos.py`, `fetch`, `_combo_button_usage`, `run_query`, `_combo_norm_option`, `get_gspread_client`?**
   _High betweenness centrality (0.021) - this node is a cross-community bridge._
+- **Why does `Shops & Regions (doc — source of truth)` connect `Bags on offer vs not on offer` to `Chart type switcher (every chart, every menu)`, `Denri Africa Dashboard Design System (skill)`, `self_made_combos.py`?**
+  _High betweenness centrality (0.019) - this node is a cross-community bridge._
 - **What connects `The rule`, `Steps`, `Preventing it` to the rest of the system?**
   _309 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `month_extras.py` be split into smaller, more focused modules?**
