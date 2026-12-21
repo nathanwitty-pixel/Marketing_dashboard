@@ -21,6 +21,7 @@ Rules (as on the Foot Traffic page):
 from __future__ import annotations
 
 import datetime as _dt
+import functools
 
 import numpy as np
 import pandas as pd
@@ -166,7 +167,7 @@ def shop_days(start: _dt.date, end: _dt.date) -> pd.DataFrame:
     df = counts.merge(sales, on=["Date", "Location"], how="outer")
     cols = ["Walk-in Orders", "Walk-in Revenue", "Online Orders", "Other Orders", "Refunds"]
     for c in cols:
-        df[c] = pd.to_numeric(df.get(c), errors="coerce").fillna(0)
+        df[c] = pd.to_numeric(df.get(c, pd.Series(0, index=df.index)), errors="coerce").fillna(0)   # failed SALES_SQL = no column
     df["Visitors"] = pd.to_numeric(df["Visitors"], errors="coerce")
     df["Visitors"] = df["Visitors"].mask((df["Visitors"] == 0) & (df["Walk-in Orders"] > 0))
     df["Didn't Buy"] = np.where(df["Visitors"].isna(), np.nan,
@@ -185,8 +186,13 @@ def _day_list(rows: pd.DataFrame) -> list:
     return out
 
 
+# One run per period per process: the weekly report asks for the same week up to 4 times (slide 2, the band, the
+# week table), and each run of WA_TILL_SQL is one more chance of a replica "conflict with recovery" cancel.
+# shortcut: the cache lives as long as the process, fine for the report generator; clear it (summary.cache_clear())
+# if a long-running page ever calls this.
+@functools.lru_cache(maxsize=None)
 def summary(start: _dt.date, end: _dt.date) -> dict:
-    """The Foot Traffic page's three KPI rows for each market over [start, end]."""
+    """The Foot Traffic page's three KPI rows for each market over [start, end]. Read-only: callers share the result."""
     days = shop_days(start, end)
     days = days[days["Location"].str.strip().str.upper() != "HILTON"]
     wa = db.run_query(WA_SQL, {"start_date": start.isoformat(), "end_date": end.isoformat()})
