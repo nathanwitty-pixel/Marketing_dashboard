@@ -24,15 +24,19 @@ def _base_sql():
 def live():
     if not db.check_connection()[0]:
         pytest.skip("Odoo unreachable")
-    return oc.oos_by_bag_shop()
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setenv("DENRI_FORCE_FRESH", "1")   # live vs live: a 20-min cached copy misses the newest leads
+        return oc.oos_by_bag_shop()
 
 
 @pytest.fixture(scope="module")
 def online(live):
     """Lifetime {product: {shop: people}} from the WhatsApp channel only — oos_callbacks.sql's rows
     (live also holds walk-in leads, which that SQL doesn't see)."""
-    return {k: {s: len(v) for s, v in shops.items()}
-            for k, shops in oc.collect(oc._online_rows())["lifetime"].items()}
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setenv("DENRI_FORCE_FRESH", "1")
+        rows = oc._online_rows()
+    return {k: {s: len(v) for s, v in shops.items()} for k, shops in oc.collect(rows)["lifetime"].items()}
 
 
 # ── reconciliation against raw SQL ───────────────────────────

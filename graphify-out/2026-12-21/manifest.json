@@ -1650,9 +1650,9 @@
     "semantic_hash": ""
   },
   "lib/foot_traffic.py": {
-    "mtime": 1796784895.3682554,
-    "seen": 1796785996.6716206,
-    "ast_hash": "d61fd073fdb9cce514ae707e34a83c25",
+    "mtime": 1797836725.7709706,
+    "seen": 1797836839.5908165,
+    "ast_hash": "c5958cfedbfbe002dfe66562a17e2bf2",
     "semantic_hash": ""
   },
   "lib/follower_test.py": {
@@ -1851,6 +1851,12 @@
     "mtime": 1797436713.1802292,
     "seen": 1797436728.6595452,
     "ast_hash": "dce2fa413da6c566eee7b7b9d6e3615a",
+    "semantic_hash": ""
+  },
+  "tests/test_foot_traffic_cache.py": {
+    "mtime": 1797836710.5790572,
+    "seen": 1797836839.5909667,
+    "ast_hash": "c8a823780a08bf79b1230d169644cba6",
     "semantic_hash": ""
   }
 }
