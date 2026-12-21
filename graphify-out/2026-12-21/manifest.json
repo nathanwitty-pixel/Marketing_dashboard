@@ -704,7 +704,7 @@
   "data/monthly_report_history.json": {
     "mtime": 1796111305.0918863,
     "seen": 1797837164.3074884,
-    "ast_hash": "8adadaa79145e2c153ee696ad500b3ac",
+    "ast_hash": "",
     "semantic_hash": ""
   },
   "data/monthly_sales_db.json": {
@@ -1632,9 +1632,9 @@
     "semantic_hash": ""
   },
   "html/weekly_report.html": {
-    "mtime": 1797837114.3530605,
-    "seen": 1797837164.3080924,
-    "ast_hash": "0a761142c121676e650b26c6a18e076e",
+    "mtime": 1797838496.6220636,
+    "seen": 1797838532.9853866,
+    "ast_hash": "be172613c3947fb46a38abc86dfa3629",
     "semantic_hash": ""
   },
   "lib/weekly_products.py": {

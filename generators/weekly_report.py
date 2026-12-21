@@ -1103,6 +1103,14 @@ page = re.sub(r"<!-- WR_DATA_START -->.*?<!-- WR_DATA_END -->", lambda _m: block
 paths.write_atomic(html_path, page)
 print(f"  Weekly report: week {WR['weekLabel']}, {len(WR['slides'])} slides"
       + ("" if slide2.get("ok") else " (followers slide has no data)"))
+# 21 Dec 2026 (user: "make sure it doesn't go bad again"): open the page in Edge and flag a squashed chart or a
+# comparison row that wraps (lib/report_layout.py; tests/test_weekly_report_layout.py runs the same check)
+try:
+    from lib import report_layout
+    for _p in report_layout.problems(html_path):
+        print(f"  WARNING: layout: {_p}")
+except Exception as _le:                                     # noqa: BLE001 — no Edge here: skip the check, keep the report
+    print(f"  Layout check skipped: {_le}")
 
 if not os.environ.get("DENRI_LAUNCHER"):
     import webbrowser
