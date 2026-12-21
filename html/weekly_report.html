@@ -40,6 +40,11 @@
     .bandnote { grid-column: 1 / -1; margin: 0; padding: 5px 10px; font-size: 0.66rem; line-height: 1.45; color: #475569;
                 background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; }
     .bandnote b { color: #0f172a; }
+    /* 21 Dec 2026 (user): the definitions fold to one line ending in "…"; click (or Enter) shows all. Print and PDF show all. */
+    .bandnote { cursor: pointer; } .bandnote:not(.open) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bandnote::before { content: '\25B8  Show all \00B7  '; color: #b45309; font-weight: 700; }
+    .bandnote.open::before { content: '\25BE  Hide \00B7  '; }
+    @media print { .bandnote:not(.open) { white-space: normal; } .bandnote::before { content: none; } }
     .slide.has-band { grid-template-rows: auto auto 1fr auto; }
     .slide.has-band .box ul { font-size: 0.76rem; line-height: 1.3; }
     .slide.has-band .box { padding: 9px 14px; } .slide.has-band .box h3 { margin-bottom: 4px; }
@@ -161,6 +166,9 @@
        stretched to ~730px. Wide pages are left as they were: there both rules made the follower charts taller. */
     /* Sales has 5 chip rows over its chart (14 Dec 2026): the slide takes its content's height so the chart keeps 260px */
     #slide-sales { aspect-ratio: auto; } #slide-sales .graph .cv { min-height: 260px; }
+    /* 21 Dec 2026 (user): the Sinza and Uganda daily charts were squashed flat under the two bands and the table:
+       the slide grows instead (beats the has-table 110px rule) */
+    #slide-followers-tzug { aspect-ratio: auto; } #slide-followers-tzug .graph .cv { min-height: 280px !important; }
     @media (max-width: 1100px) { .slide { aspect-ratio: auto; } .graph .cv:not(:has(.ft)) { max-height: 460px; } .graph:not(.has-table) .cv { min-height: 260px; } }
     .side { display: grid; grid-template-rows: 1fr auto; min-height: 0; }
     .box { padding: 12px 16px; min-height: 0; overflow: hidden; }
@@ -514,7 +522,7 @@ const WR = {"built": "Mon 21 Dec 2026, 10:09", "weekStart": "2026-12-13", "weekE
               var g = null; band.forEach(function (m) { m.groups.forEach(function (x) { if (x.explain && !g) g = x; }); });
               if (!g) return '';
               var SH = { 'Online orders': 'Online', 'Activation & employee': 'Activation', 'Days not counted': 'Not counted', 'Undercounted days': 'Undercounted' };
-              return '<div class="bandnote"><b>' + esc(g.label) + '</b> = ' + esc(g.note) + '. '
+              return '<div class="bandnote" tabindex="0" title="Click to show or hide the definitions"><b>' + esc(g.label) + '</b> = ' + esc(g.note) + '. '
                 + g.items.map(function (it) { return '<b>' + esc(SH[it[0]] || it[0]) + '</b>: ' + esc(it[2]) + '.'; }).join(' ')
                 // the WhatsApp walk-ins tile's meaning, once (7 Dec 2026)
                 + (function () { var t = null; band.forEach(function (m) { m.groups.forEach(function (x) { x.items.forEach(function (it) {
@@ -1731,6 +1739,11 @@ const WR = {"built": "Mon 21 Dec 2026, 10:09", "weekStart": "2026-12-13", "weekE
       }, function (e) { box.remove(); throw e; });
   });
 })();
+</script>
+<script>
+  // fold / unfold the band's definitions note (21 Dec 2026)
+  document.addEventListener('click', function (e) { var n = e.target.closest && e.target.closest('.bandnote'); if (n && !String(getSelection())) n.classList.toggle('open'); });
+  document.addEventListener('keydown', function (e) { var n = e.target.closest && e.target.closest('.bandnote'); if (n && e.key === 'Enter') n.classList.toggle('open'); });
 </script>
 </body>
 </html>
