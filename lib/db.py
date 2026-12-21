@@ -145,7 +145,7 @@ def _drop_shared_conn():
             pass
 
 
-RETRY_WAIT = 5    # seconds before the one retry of a failed read
+RETRY_WAIT = 5    # seconds before the 1st retry of a failed read; the 2nd waits 4x as long (20 s)
 
 
 def run_query(sql: str, params: dict | None = None) -> pd.DataFrame | None:
@@ -153,18 +153,19 @@ def run_query(sql: str, params: dict | None = None) -> pd.DataFrame | None:
 
     Matches lib.db.run_query from the Streamlit app so report code is portable.
     Queries reuse one per-process connection (see _shared_conn); if it has gone stale
-    the query is retried once on a fresh connection.
+    the query is retried twice on a fresh connection (a replica "conflict with recovery" cancel can
+    last longer than one short wait).
     """
     if get_engine() is None:
         return None
     sql = pos_lines.expand(sql)          # POS_LINES(p) → till lines with refunded combos fixed
     last_err = None
-    for attempt in (1, 2):
-        if attempt == 2:
-            time.sleep(RETRY_WAIT)                           # a replica read cancel or a dropped link is usually a blip
+    for attempt in (1, 2, 3):
+        if attempt > 1:
+            time.sleep(RETRY_WAIT * (attempt - 1) ** 2)     # 5 s, then 20 s: a replica read cancel or a dropped link is usually a blip
         conn = _shared_conn()
         if conn is None:
-            if attempt == 1:
+            if attempt < 3:
                 continue
             return None
         try:
@@ -176,7 +177,7 @@ def run_query(sql: str, params: dict | None = None) -> pd.DataFrame | None:
             raise
         except Exception as e:                               # noqa: BLE001
             last_err = e
-            _drop_shared_conn()                              # maybe stale — reconnect & retry once
+            _drop_shared_conn()                              # maybe stale — reconnect & retry
     print(f"  DB query failed: {last_err}")
     return None
 
