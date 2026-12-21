@@ -451,10 +451,10 @@ if not live:
         if done >= 14:                                       # two weeks at least, so the best and worst 7 days differ
             wk7 = [sum(daily[i:i + 7]) for i in range(done - 6)]
             lo, hi, avg = wk7.index(min(wk7)), wk7.index(max(wk7)), sum(daily) / done
-            span = lambda i: f"{i + 1}–{i + 7} {month_start:%b}"   # noqa: E731
-            rec1.append(f"Check {span(lo)}, the slowest 7 days ({fmt(wk7[lo] / 7)} bags a day against {fmt(avg)} on average): "
+            days7 = lambda i: f"{i + 1}–{i + 7} {month_start:%b}"   # noqa: E731 — not `span`: that would hide report_period.span (slide 2)
+            rec1.append(f"Check {days7(lo)}, the slowest 7 days ({fmt(wk7[lo] / 7)} bags a day against {fmt(avg)} on average): "
                         "stock, offers and posts on those days.")
-            rec1.append(f"Repeat what ran on {span(hi)}, the best 7 days ({fmt(wk7[hi] / 7)} bags a day): "
+            rec1.append(f"Repeat what ran on {days7(hi)}, the best 7 days ({fmt(wk7[hi] / 7)} bags a day): "
                         "the posts, offers and stock of that week.")
 
 # ── Slide 2: Did new followers sell bags? (Kenya) ─────────────────────────────
