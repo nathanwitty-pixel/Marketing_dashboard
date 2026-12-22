@@ -4,7 +4,8 @@ Opens html/weekly_report.html in the installed Microsoft Edge (Playwright, no br
 use (phone-ish 875, the dashboard 1200, a wide screen 1400) and returns every problem found:
   - a chart whose plot area (bars and lines, without title and legend) is under MIN_PLOT px: squashed flat, like the
     Sinza / Uganda daily charts were;
-  - a "Month vs month / Week vs week" comparison row (cmpRows) that wraps to a second line: the slides grow long again.
+  - a "Month vs month / Week vs week" comparison row (cmpRows) that wraps to a second line: the slides grow long again;
+  - a slide the PDF / PowerPoint export would stretch to 16:9 (fitIn must keep each slide's own shape).
 """
 from __future__ import annotations
 
@@ -26,6 +27,12 @@ _JS = """() => {
     [...t.rows].slice(1).forEach(r => {
       if (r.getBoundingClientRect().height > one * 1.5) out.push((t.closest('.slide') || {}).id + ' comparison row wraps: ' + r.cells[0].textContent);
     });
+  });
+  if (typeof window.fitIn !== 'function') out.push('exports: fitIn is missing, so PDF / PowerPoint may stretch slides');
+  else document.querySelectorAll('section.slide').forEach(s => {   // each slide keeps its shape on a 16:9 page
+    const r = s.getBoundingClientRect(); if (!r.height) return;
+    const f = window.fitIn(r.width, r.height, 13.333, 7.5);
+    if (Math.abs(f.w / f.h - r.width / r.height) > 0.01 || f.w > 13.334 || f.h > 7.501) out.push(s.id + ': export would distort it');
   });
   return out;
 }""" % MIN_PLOT
