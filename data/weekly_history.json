@@ -43,14 +43,14 @@
       "weekStart": "2026-12-20",
       "label": "Wk 4",
       "month": "Dec",
-      "salesPct": 41.11,
-      "salesBags": 15562,
+      "salesPct": 43.76,
+      "salesBags": 16566,
       "prevSalesPct": 39.98,
       "prevSalesBags": 15134,
-      "weeklySales": 428,
-      "posBags": 428,
+      "weeklySales": 1432,
+      "posBags": 1432,
       "corporateBags": 0,
-      "declinedBy": -7143
+      "declinedBy": -6139
     }
   ]
 }
