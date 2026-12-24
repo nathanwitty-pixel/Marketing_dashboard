@@ -3,13 +3,13 @@
   "monthLabel": "December 2026",
   "monthStart": "2026-12-01",
   "monthEnd": "2026-12-31",
-  "monthlyBags": 16038,
-  "monthlyValue": 28783922,
+  "monthlyBags": 19220,
+  "monthlyValue": 34676858,
   "rejectBags": 1,
-  "giftBags": 224,
+  "giftBags": 250,
   "samples": 0,
   "customBags": 0,
-  "customFees": 0,
-  "lines": 16372,
-  "computedOn": "2026-12-22"
+  "customFees": 1,
+  "lines": 19597,
+  "computedOn": "2026-12-24"
 }
